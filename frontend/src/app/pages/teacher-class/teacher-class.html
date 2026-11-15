@@ -116,7 +116,7 @@
                       <span class="material-symbols-outlined">edit</span>
                       Edit Lesson
                     </button>
-                    <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="openDeleteModal(view)" title="Delete Lesson">
+                    <button type="button" class="btn btn-danger btn-icon btn-sm" (click)="openDeleteModal(view)" title="Delete Lesson">
                       <span class="material-symbols-outlined">delete</span>
                     </button>
                   </div>
@@ -349,7 +349,7 @@
                       <span class="truncate strong">{{ staged.name }}</span>
                       <span class="tiny muted">{{ staged.size | fileSize }}</span>
                     </div>
-                    <button type="button" class="btn btn-ghost btn-sm" [disabled]="creatingLesson()" (click)="selectedMaterialFile.set(null)">Remove</button>
+                    <button type="button" class="btn btn-danger btn-sm" [disabled]="creatingLesson()" (click)="selectedMaterialFile.set(null)">Remove</button>
                   </div>
                 }
 

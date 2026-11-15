@@ -165,9 +165,19 @@
 
                       @if (canModeratePhotos()) {
                         <div class="photo-review-actions row">
-                          <button type="button" class="btn btn-ghost btn-sm" [disabled]="deletingPhotoId() !== null" (click)="deletePhoto(file)">
+                          <button type="button" class="btn btn-danger btn-sm" [disabled]="deletingPhotoId() !== null" (click)="deletePhoto(file)">
                             @if (deletingPhotoId() === file.id) { <span class="spinner"></span> Removing… } @else { <span class="material-symbols-outlined">delete</span> Delete Photo }
                           </button>
+                        </div>
+                      }
+
+                      @if (photoPendingDelete()?.id === file.id) {
+                        <div class="photo-delete-confirm" role="group" aria-label="Confirm photo deletion">
+                          <span>Delete this photo from the lesson?</span>
+                          <div class="row">
+                            <button type="button" class="btn btn-outline btn-sm" (click)="cancelPhotoDelete()">Cancel</button>
+                            <button type="button" class="btn btn-danger btn-sm" (click)="confirmPhotoDelete()">Delete photo</button>
+                          </div>
                         </div>
                       }
 

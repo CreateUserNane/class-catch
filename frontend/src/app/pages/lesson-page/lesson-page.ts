@@ -51,6 +51,7 @@ export class LessonPage implements OnInit {
   protected readonly moderatingPhotoId = signal<number | null>(null);
   protected readonly photoModerationErrorId = signal<number | null>(null);
   protected readonly deletingPhotoId = signal<number | null>(null);
+  protected readonly photoPendingDelete = signal<LessonFile | null>(null);
   protected readonly photoDeleteErrorId = signal<number | null>(null);
 
   protected readonly uploadModalOpen = signal(false);
@@ -273,10 +274,20 @@ export class LessonPage implements OnInit {
       return;
     }
 
-    if (!window.confirm(`Delete "${file.original_name}" from this lesson?`)) {
+    this.photoPendingDelete.set(file);
+  }
+
+  protected cancelPhotoDelete(): void {
+    this.photoPendingDelete.set(null);
+  }
+
+  protected confirmPhotoDelete(): void {
+    const file = this.photoPendingDelete();
+    if (!file || this.deletingPhotoId() !== null) {
       return;
     }
 
+    this.photoPendingDelete.set(null);
     this.deletingPhotoId.set(file.id);
     this.photoDeleteErrorId.set(null);
     this.classService.deleteFile(file.id).subscribe({
