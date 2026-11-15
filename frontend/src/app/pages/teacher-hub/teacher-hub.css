@@ -61,9 +61,8 @@
 @media (max-width: 700px) {
   .hub-heading { align-items: flex-start; flex-direction: column; }
   .hub-row, .photo-review-row { align-items: flex-start; flex-wrap: wrap; }
-  .photo-review-actions { width: 100%; justify-content: flex-end; margin-left: 72px; }
-  .review-actions { width: 100%; justify-content: flex-end; }
+  .photo-review-actions, .review-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
   .hub-lesson { align-items: flex-start; flex-wrap: wrap; }
   .hub-lesson .hub-row-copy { flex: 1 1 calc(100% - 54px); }
-  .hub-lesson-actions { width: 100%; justify-content: flex-end; margin-left: 54px; }
+  .hub-lesson-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
 }

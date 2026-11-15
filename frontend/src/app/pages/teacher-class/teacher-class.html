@@ -34,7 +34,7 @@
               </button>
               <span class="section-meta muted small">Instructor: {{ teacherName() }}</span>
               <span class="dot">·</span>
-              <span class="strong small">{{ studentCount() }} Enrolled Students</span>
+              <span class="strong small">{{ studentCount() }} Enrolled Student{{ studentCount() === 1 ? '' : 's' }}</span>
             </div>
           </div>
           <button type="button" class="btn btn-dark" (click)="openLessonModalCreate()">

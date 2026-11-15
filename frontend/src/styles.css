@@ -892,7 +892,7 @@ textarea:focus-visible {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 130;
   display: grid;
   place-items: center;
   overflow-y: auto;

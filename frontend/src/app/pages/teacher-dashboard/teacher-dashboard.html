@@ -56,7 +56,7 @@
                   </div>
                   <span class="enrolled">
                     <span class="material-symbols-outlined">group</span>
-                    {{ schoolClass.students_count ?? 0 }} Students
+                    {{ schoolClass.students_count ?? 0 }} {{ schoolClass.students_count === 1 ? 'Student' : 'Students' }}
                   </span>
                 </div>
 
