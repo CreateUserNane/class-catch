@@ -12,9 +12,10 @@ import { StudentHub } from './pages/student-hub/student-hub';
 import { TeacherHub } from './pages/teacher-hub/teacher-hub';
 import { AuthGuard } from './guards/auth.guard';
 import { AnyAuthenticatedGuard } from './guards/auth.guard';
+import { LandingPage } from './pages/landing/landing';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', component: LandingPage },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   {
