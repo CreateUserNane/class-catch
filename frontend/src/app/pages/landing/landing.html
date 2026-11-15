@@ -1,41 +1,39 @@
 <div class="landing-page">
-  <div class="landing-grain" aria-hidden="true"></div>
-  <div class="landing-orb landing-orb-one" aria-hidden="true"></div>
-  <div class="landing-orb landing-orb-two" aria-hidden="true"></div>
-
   <header class="landing-nav">
     <a class="landing-brand" routerLink="/" aria-label="ClassCatch home">
       <img src="/brand/classcatch-mark.svg" alt="" />
       <span>ClassCatch</span>
     </a>
+
     <nav aria-label="Main navigation">
-      <a class="landing-nav-link" href="#features">How it works</a>
+      <a class="landing-nav-link" href="#workflow"><span class="nav-link-full">How it works</span><span class="nav-link-short">Steps</span></a>
       <a class="landing-nav-link" routerLink="/login">Log in</a>
-      <a class="btn btn-dark landing-nav-cta" routerLink="/register">Get started <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+      <a class="btn btn-dark landing-nav-cta" routerLink="/register">Sign up</a>
     </nav>
   </header>
 
   <main>
     <section class="landing-hero" aria-labelledby="hero-title">
       <div class="landing-copy">
-        <p class="landing-eyebrow"><span class="eyebrow-dot"></span> A brighter way to learn together</p>
-        <h1 id="hero-title">Every class has a story.<br /><span>Catch every moment.</span></h1>
-        <p class="landing-description">Bring lessons, classroom moments, and helpful AI notes together in one shared space for teachers and students.</p>
+        <p class="landing-audience"><span aria-hidden="true"></span> For teachers and students</p>
+        <h1 id="hero-title">Keep class<br />in the loop.</h1>
+        <p class="landing-description">Keep lessons, class files, teacher-reviewed photos, and study notes together—so everyone can pick up where class left off.</p>
         <div class="landing-actions">
-          <a class="btn btn-dark landing-primary" routerLink="/register">Create your classroom <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
-          <a class="landing-secondary" routerLink="/login">I already have an account</a>
+          <a class="btn btn-dark landing-primary" routerLink="/register">
+            Create an account <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a class="landing-secondary" routerLink="/login">Log in to your class</a>
         </div>
-        <div class="landing-proof">
-          <span class="material-symbols-outlined" aria-hidden="true">groups</span>
-          <span>Made for teachers and students, together.</span>
-        </div>
+        <p class="landing-reassurance">One shared space for the work that happens before and after class.</p>
       </div>
 
-      <div class="landing-visual" role="img" aria-label="Preview of the ClassCatch teacher dashboard">
-        <div class="orbit orbit-one" aria-hidden="true"></div>
-        <div class="orbit orbit-two" aria-hidden="true"></div>
-        <div class="dashboard-preview">
-          <aside class="dashboard-preview-sidebar" aria-hidden="true">
+      <figure class="product-showcase" aria-labelledby="preview-caption">
+        <figcaption id="preview-caption">
+          <span class="showcase-indicator" aria-hidden="true"></span>
+          Teacher workspace preview
+        </figcaption>
+        <div class="dashboard-preview" aria-hidden="true">
+          <aside class="dashboard-preview-sidebar">
             <div class="dashboard-preview-brand"><img src="/brand/classcatch-mark.svg" alt="" /><strong>ClassCatch</strong></div>
             <div class="dashboard-preview-nav active"><span class="material-symbols-outlined">grid_view</span><span>Dashboard</span></div>
             <div class="dashboard-preview-nav"><span class="material-symbols-outlined">folder</span><span>My Classes</span></div>
@@ -47,68 +45,90 @@
             <div class="dashboard-preview-topbar">
               <span>Dashboard</span>
               <span class="dashboard-preview-workspace"><i></i> Teacher Workspace</span>
-              <span class="dashboard-preview-avatar">A</span>
+              <span class="dashboard-preview-avatar">T</span>
             </div>
             <div class="dashboard-preview-content">
               <div class="dashboard-preview-heading">
-                <div><span class="dashboard-preview-eyebrow">TEACHER WORKSPACE</span><h2>Welcome back, Alex</h2><p>A quick view of your classes and what needs attention.</p></div>
+                <div>
+                  <span class="dashboard-preview-eyebrow">TEACHER WORKSPACE</span>
+                  <h2>Your classes, at a glance</h2>
+                  <p>Recent lessons and requests in one place.</p>
+                </div>
                 <span class="dashboard-preview-button"><span class="material-symbols-outlined">folder_open</span> My Classes</span>
               </div>
 
-              <div class="dashboard-preview-stats">
-                <div class="dashboard-preview-stat"><span class="dashboard-stat-icon"><span class="material-symbols-outlined">school</span></span><strong>3</strong><small>Classes</small></div>
-                <div class="dashboard-preview-stat"><span class="dashboard-stat-icon lessons"><span class="material-symbols-outlined">groups</span></span><strong>24</strong><small>Enrolled students</small></div>
-                <div class="dashboard-preview-stat"><span class="dashboard-stat-icon pending"><span class="material-symbols-outlined">how_to_reg</span></span><strong>2</strong><small>Join requests</small></div>
+              <div class="dashboard-preview-shortcuts">
+                <div><span class="shortcut-icon"><span class="material-symbols-outlined">school</span></span><span>Classes</span></div>
+                <div><span class="shortcut-icon students"><span class="material-symbols-outlined">groups</span></span><span>Students</span></div>
+                <div><span class="shortcut-icon requests"><span class="material-symbols-outlined">how_to_reg</span></span><span>Join requests</span></div>
               </div>
 
-              <div class="dashboard-preview-section-heading"><div><span class="dashboard-preview-eyebrow">YOUR CLASSROOMS</span><h3>Recent lessons</h3></div><span>Manage classes <span class="material-symbols-outlined">arrow_forward</span></span></div>
-              <div class="dashboard-preview-lesson lesson-one"><span class="material-symbols-outlined lesson-row-icon">description</span><div><small><i></i> Biology · Period 4</small><strong>Inside the cell</strong><small>Nov 14, 2026</small></div><span class="dashboard-preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></div>
-              <div class="dashboard-preview-lesson lesson-two"><span class="material-symbols-outlined lesson-row-icon">description</span><div><small><i></i> Chemistry · Period 2</small><strong>States of matter</strong><small>Nov 12, 2026</small></div><span class="dashboard-preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></div>
+              <div class="dashboard-preview-section-heading">
+                <div><span class="dashboard-preview-eyebrow">YOUR CLASSROOMS</span><h3>Recent lessons</h3></div>
+                <span>Manage classes <span class="material-symbols-outlined">arrow_forward</span></span>
+              </div>
+              <div class="dashboard-preview-lesson">
+                <span class="material-symbols-outlined lesson-row-icon">description</span>
+                <div><small><i></i> Biology · Period 4</small><strong>Inside the cell</strong><small>Lesson materials</small></div>
+                <span class="dashboard-preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span>
+              </div>
+              <div class="dashboard-preview-lesson lesson-two">
+                <span class="material-symbols-outlined lesson-row-icon">description</span>
+                <div><small><i></i> Chemistry · Period 2</small><strong>States of matter</strong><small>Lesson materials</small></div>
+                <span class="dashboard-preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </figure>
     </section>
 
-    <section class="landing-features" id="features" aria-labelledby="features-title">
-      <div class="features-heading">
-        <p class="landing-eyebrow">LESS BUSYWORK, MORE LEARNING</p>
-        <h2 id="features-title">Everything your class needs<br /><span>to stay in sync.</span></h2>
+    <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+      <div class="workflow-heading">
+        <p class="section-kicker">One class, carried forward</p>
+        <h2 id="workflow-title">From class code<br />to catch-up.</h2>
+        <p>ClassCatch keeps the handoffs clear, from joining a class to revisiting its lessons.</p>
       </div>
-      <div class="feature-grid">
-        <article class="feature-card feature-card-lessons">
-          <span class="feature-icon material-symbols-outlined" aria-hidden="true">library_books</span>
-          <h3>Lessons in one place</h3>
-          <p>Keep class materials organized and easy for everyone to find.</p>
-          <span class="feature-decoration lesson-decoration" aria-hidden="true"><i></i><i></i><i></i></span>
-        </article>
-        <article class="feature-card feature-card-moments">
-          <span class="feature-icon material-symbols-outlined" aria-hidden="true">photo_library</span>
-          <h3>Catch class moments</h3>
-          <p>Share classroom photos with a simple teacher review flow.</p>
-          <span class="feature-decoration photo-decoration" aria-hidden="true"><i></i><i></i><i></i></span>
-        </article>
-        <article class="feature-card feature-card-learning">
-          <span class="feature-icon material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-          <h3>Make ideas click</h3>
-          <p>Use AI summaries and explanations to revisit key concepts.</p>
-          <span class="feature-decoration idea-decoration" aria-hidden="true"><i>✦</i><i>✳</i><i>✧</i></span>
-        </article>
-      </div>
+
+      <ol class="workflow-steps">
+        <li>
+          <span class="step-number">01</span>
+          <span class="step-icon material-symbols-outlined" aria-hidden="true">key</span>
+          <h3>Set up the class</h3>
+          <p>Teachers share a class code. Students request to join, and teachers approve access.</p>
+        </li>
+        <li>
+          <span class="step-number">02</span>
+          <span class="step-icon material-symbols-outlined" aria-hidden="true">post_add</span>
+          <h3>Share the lesson</h3>
+          <p>Keep presentations and lesson files with the class. Teachers review classroom photos before publishing.</p>
+        </li>
+        <li>
+          <span class="step-number">03</span>
+          <span class="step-icon material-symbols-outlined" aria-hidden="true">history_edu</span>
+          <h3>Pick it back up</h3>
+          <p>Students can find approved lessons, save them for later, and revisit available AI notes.</p>
+        </li>
+      </ol>
     </section>
 
-    <section class="landing-endcap">
+    <section class="landing-close" aria-labelledby="close-title">
       <div>
-        <p class="landing-eyebrow">READY WHEN YOU ARE</p>
-        <h2>Let’s make room for<br /><span>more good class days.</span></h2>
+        <p class="section-kicker">Keep the class connected</p>
+        <h2 id="close-title">Make the next lesson<br />easier to come back to.</h2>
       </div>
-      <a class="btn btn-dark landing-primary" routerLink="/register">Join ClassCatch <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+      <a class="btn btn-dark landing-primary" routerLink="/register">
+        Create an account <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </a>
     </section>
   </main>
 
   <footer class="landing-footer">
-    <a class="landing-brand footer-brand" routerLink="/" aria-label="ClassCatch home"><img src="/brand/classcatch-mark.svg" alt="" /><span>ClassCatch</span></a>
-    <span>A little more connected, every class.</span>
+    <a class="landing-brand footer-brand" routerLink="/" aria-label="ClassCatch home">
+      <img src="/brand/classcatch-mark.svg" alt="" />
+      <span>ClassCatch</span>
+    </a>
+    <span>Lessons, materials, and the class in one place.</span>
     <a routerLink="/login">Log in</a>
   </footer>
 </div>
