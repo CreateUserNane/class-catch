@@ -75,7 +75,7 @@
   margin: 0;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .join-request-row {
     align-items: flex-start;
     flex-direction: column;
@@ -560,4 +560,4 @@
 .material-delete-btn:hover { background:#fee2e2; }
 .lesson-delete-btn { color:#b91c1c; background:transparent; }
 .lesson-delete-btn:hover { color:#991b1b; background:#fee2e2; }
-@media (max-width: 650px) { .assignment-form { grid-template-columns: 1fr; } .teacher-assignment-row { flex-direction: column; } }
+@media (max-width: 700px) { .assignment-form { grid-template-columns: 1fr; } .teacher-assignment-row { flex-direction: column; } }

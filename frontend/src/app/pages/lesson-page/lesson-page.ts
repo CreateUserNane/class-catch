@@ -64,6 +64,7 @@ export class LessonPage implements OnInit {
   protected readonly pendingPowerPoint = signal<{ file: File; lessonId: number } | null>(null);
   protected readonly newlyApprovedPhotoId = signal<number | null>(null);
   protected readonly materialUploadError = signal('');
+  protected readonly photoPreviews = signal<Record<number, string>>({});
 
   protected readonly shellRole = computed(() => this.user()?.role ?? 'student');
 
@@ -113,8 +114,10 @@ export class LessonPage implements OnInit {
   protected readonly canGenerateExplanation = computed(() => {
     const lesson = this.lesson();
     const user = this.user();
-
-    return !!lesson && !!user && user.role === 'teacher' && Number(lesson.teacher_id) === Number(user.id);
+    if (!lesson || !user) return false;
+    if (user.role === 'teacher') return Number(lesson.teacher_id) === Number(user.id);
+    const representativeId = lesson.school_class?.representative_id ?? lesson.school_class?.representative?.id;
+    return user.role === 'student' && Number(representativeId) === Number(user.id);
   });
 
   protected readonly lessonId = computed(() => this.lesson()?.id ?? null);
@@ -133,6 +136,7 @@ export class LessonPage implements OnInit {
     this.destroyRef.onDestroy(() => {
       subscription.unsubscribe();
       this.realtimeSubscription.unsubscribe();
+      Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
     });
   }
 
@@ -350,12 +354,12 @@ export class LessonPage implements OnInit {
     return this.explanations()[file.id] ?? null;
   }
 
-  protected openFile(url: string | undefined): void {
-    if (!url) {
-      return;
-    }
+  protected openFile(file: LessonFile): void {
+    this.classService.downloadLessonFile(file.id, file.original_name);
+  }
 
-    window.open(url, '_blank');
+  protected photoPreview(fileId: number): string | null {
+    return this.photoPreviews()[fileId] ?? null;
   }
 
   protected openUploadModal(): void {
@@ -450,6 +454,8 @@ export class LessonPage implements OnInit {
 
     this.classService.getLesson(lessonId).subscribe({
       next: (lesson) => {
+        Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
+        this.photoPreviews.set({});
         this.lesson.set(lesson);
         if (this.watchedClassId !== lesson.class_id) {
           this.realtimeSubscription.unsubscribe();
@@ -464,6 +470,14 @@ export class LessonPage implements OnInit {
         this.loading.set(false);
 
         this.loadExplanations(lesson);
+        (lesson.files ?? []).filter((file) => file.type === 'photo').forEach((file) => {
+          this.classService.getLessonFileContent(file.id).subscribe({
+            next: (blob) => {
+              const preview = URL.createObjectURL(blob);
+              this.photoPreviews.update((current) => ({ ...current, [file.id]: preview }));
+            },
+          });
+        });
       },
       error: (error) => {
         this.loading.set(false);

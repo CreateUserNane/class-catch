@@ -149,9 +149,8 @@ export class TeacherClass implements OnInit {
     return this.schoolClass()?.teacher?.name ?? this.user()?.name ?? 'Teacher';
   }
 
-  protected openFileUrl(url: string | undefined): void {
-    if (!url) return;
-    window.open(url, '_blank');
+  protected openFileUrl(file: LessonFile): void {
+    this.classService.downloadLessonFile(file.id, file.original_name);
   }
 
   ngOnInit(): void {

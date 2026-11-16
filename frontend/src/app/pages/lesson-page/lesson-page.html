@@ -114,7 +114,7 @@
                         </span>
                       </div>
                       <div class="material-file-actions">
-                        <button type="button" class="btn btn-ghost btn-sm btn-icon material-download-btn" (click)="openFile(file.url)" [attr.aria-label]="'Download or open ' + file.original_name" title="Download or open file">
+                        <button type="button" class="btn btn-ghost btn-sm btn-icon material-download-btn" (click)="openFile(file)" [attr.aria-label]="'Download ' + file.original_name" title="Download file">
                           <span class="material-symbols-outlined" aria-hidden="true">download</span>
                         </button>
                         @if (canGenerateSummary()) {
@@ -160,7 +160,7 @@
                 @for (file of photos(); track file.id) {
                   <article class="photo-card" [class.activity-enter]="newlyApprovedPhotoId() === file.id">
                     <div class="photo-wrap">
-                      <img [src]="file.url" [alt]="file.original_name" loading="lazy" />
+                      <img [src]="photoPreview(file.id)" [alt]="file.original_name" loading="lazy" />
                     </div>
                     <div class="photo-card-body">
                       <div class="photo-card-meta">

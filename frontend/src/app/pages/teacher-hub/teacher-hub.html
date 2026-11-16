@@ -64,9 +64,9 @@
           <div class="hub-list">
             @for (entry of pendingPhotos(); track entry.file.id) {
               <article class="card photo-review-row">
-                <a class="photo-review-thumb" [href]="entry.file.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'View ' + entry.file.original_name">
-                  <img [src]="entry.file.url" [alt]="entry.file.original_name" />
-                </a>
+                <button type="button" class="photo-review-thumb" (click)="downloadPhoto(entry.file)" [attr.aria-label]="'Download ' + entry.file.original_name" title="Download photo">
+                  <img [src]="photoPreview(entry.file.id)" [alt]="entry.file.original_name" />
+                </button>
                 <div class="hub-row-copy"><span class="hub-class-name"><span class="class-accent-dot" [attr.data-accent]="classAccent(entry.schoolClass.id)" aria-hidden="true"></span>{{ entry.schoolClass.name }}</span><h3>{{ entry.lessonTitle }}</h3><small>{{ entry.file.original_name }} · {{ entry.file.created_at | date: 'MMM d, y' }}</small></div>
                 <div class="photo-review-actions">
                   <button type="button" class="btn btn-outline btn-sm reject-btn" [disabled]="busyPhotoId() !== null" (click)="moderatePhoto(entry, 'rejected')">

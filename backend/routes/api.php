@@ -54,6 +54,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/lessons/{lesson}/files', [LessonFileController::class, 'uploadMaterial']);
     Route::post('/lessons/{lesson}/photos', [LessonFileController::class, 'uploadPhoto']);
     Route::delete('/lesson-files/{lessonFile}', [LessonFileController::class, 'destroy']);
+    Route::get('/lesson-files/{lessonFile}/content', [LessonFileController::class, 'content'])->name('lesson-files.content');
     Route::patch('/lesson-files/{lessonFile}/moderation', [LessonFileController::class, 'moderatePhoto']);
 
     Route::post('/lessons/{lesson}/summary', [AiSummaryController::class, 'generate']);

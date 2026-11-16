@@ -22,7 +22,8 @@ class LessonPhotoExplanationService
             throw new RuntimeException('The selected file is not an image.');
         }
 
-        $path = Storage::disk('public')->path($file->path);
+        $disk = Storage::disk('private')->exists($file->path) ? 'private' : 'public';
+        $path = Storage::disk($disk)->path($file->path);
 
         $ocrText = $this->ocr->extractor()->extract($path);
 

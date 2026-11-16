@@ -42,7 +42,7 @@ class LessonFileController extends Controller
         ]);
 
         $file = $validated['file'];
-        $path = $file->store('lesson-materials', 'public');
+        $path = $file->store('lesson-materials', 'private');
 
         $lessonFile = LessonFile::create([
             'lesson_id' => $lesson->id,
@@ -88,7 +88,7 @@ class LessonFileController extends Controller
         ]);
 
         $file = $validated['file'];
-        $path = $file->store('classroom-photos', 'public');
+        $path = $file->store('classroom-photos', 'private');
 
         $lessonFile = LessonFile::create([
             'lesson_id' => $lesson->id,
@@ -115,6 +115,7 @@ class LessonFileController extends Controller
             abort(403, 'Only the class teacher can delete lesson files.');
         }
 
+        Storage::disk('private')->delete($lessonFile->path);
         Storage::disk('public')->delete($lessonFile->path);
         $lessonFile->delete();
 
@@ -147,6 +148,35 @@ class LessonFileController extends Controller
         ClassUpdated::dispatchSafely($schoolClass->id, 'photo.moderated');
 
         return response()->json($lessonFile->load('uploader'));
+    }
+
+    public function content(Request $request, LessonFile $lessonFile)
+    {
+        $user = $request->user();
+        $lesson = $lessonFile->lesson;
+        $schoolClass = $lesson->schoolClass;
+        $isTeacher = $user->role === 'teacher' && $schoolClass->teacher_id === $user->id;
+        $isMember = $user->role === 'student' && ClassMembership::where('class_id', $schoolClass->id)
+            ->where('student_id', $user->id)
+            ->where('status', 'approved')
+            ->exists();
+
+        abort_unless($isTeacher || $isMember, 403, 'You cannot access this file.');
+        if (! $isTeacher && $lesson->published_at === null) {
+            abort(404, 'This recap is not published.');
+        }
+        if ($lessonFile->type === 'photo' && $lessonFile->status !== 'approved'
+            && ! $isTeacher && (int) $lessonFile->uploaded_by !== (int) $user->id) {
+            abort(404, 'This photo is not available.');
+        }
+
+        $disk = Storage::disk('private')->exists($lessonFile->path) ? 'private' : 'public';
+        abort_unless(Storage::disk($disk)->exists($lessonFile->path), 404, 'File not found.');
+
+        return Storage::disk($disk)->download($lessonFile->path, $lessonFile->original_name, [
+            'Content-Type' => $lessonFile->mime_type ?: 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     private function canView(User $user, SchoolClass $schoolClass): bool

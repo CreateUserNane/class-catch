@@ -7,12 +7,13 @@ import { LessonFile } from '../models/lesson-file';
 import { AiSummary } from '../models/ai-summary';
 import { User } from '../models/user';
 import { Assignment, Paginated, TaskProgressStatus } from '../models/assignment';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ClassService {
-  private readonly apiUrl = 'http://127.0.0.1:8000/api';
+  private readonly apiUrl = environment.apiUrl;
 
   constructor(private readonly http: HttpClient) {}
 
@@ -171,6 +172,27 @@ export class ClassService {
   getLessonFiles(lessonId: number): Observable<LessonFile[]> {
     return this.http.get<LessonFile[]>(`${this.apiUrl}/lessons/${lessonId}/files`, {
       headers: this.authHeaders(),
+    });
+  }
+
+  getLessonFileContent(fileId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/lesson-files/${fileId}/content`, {
+      headers: this.authHeaders(),
+      responseType: 'blob',
+    });
+  }
+
+  downloadLessonFile(fileId: number, fileName: string): void {
+    this.getLessonFileContent(fileId).subscribe({
+      next: (blob) => {
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = fileName;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
+      },
+      error: () => window.alert('Could not download this file. Please refresh and try again.'),
     });
   }
 

@@ -52,6 +52,7 @@ export class TeacherHub implements OnInit {
   protected readonly resourceFilter = signal<LessonResourceFilter>('all');
   protected readonly dateOrder = signal<LessonDateOrder>('newest');
   protected readonly classAccent = classAccentToken;
+  protected readonly photoPreviews = signal<Record<number, string>>({});
 
   protected readonly title = computed(() => this.page() === 'review' ? 'Review Queue' : 'Lessons');
   protected readonly description = computed(() => this.page() === 'review'
@@ -89,7 +90,10 @@ export class TeacherHub implements OnInit {
   );
 
   ngOnInit(): void {
-    this.destroyRef.onDestroy(() => this.realtimeSubscriptions.unsubscribe());
+    this.destroyRef.onDestroy(() => {
+      this.realtimeSubscriptions.unsubscribe();
+      Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
+    });
     this.route.data.subscribe((data) => {
       const page = data['teacherHubPage'];
       if (page === 'lessons' || page === 'review') this.page.set(page);
@@ -103,6 +107,14 @@ export class TeacherHub implements OnInit {
 
   protected openClass(classId: number): void {
     this.router.navigate(['/classes', classId]);
+  }
+
+  protected photoPreview(fileId: number): string | null {
+    return this.photoPreviews()[fileId] ?? null;
+  }
+
+  protected downloadPhoto(file: LessonFile): void {
+    this.classService.downloadLessonFile(file.id, file.original_name);
   }
 
   protected resetFilters(): void {
@@ -188,6 +200,16 @@ export class TeacherHub implements OnInit {
           this.realtimeSubscriptions.add(this.realtime.watchClass(schoolClass.id).subscribe(() => this.load()));
         }
         this.lessons.set(workspace.lessons);
+        Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
+        this.photoPreviews.set({});
+        workspace.lessons.flatMap(({ lesson }) => lesson.files ?? [])
+          .filter((file) => file.type === 'photo' && file.status === 'pending')
+          .forEach((file) => this.classService.getLessonFileContent(file.id).subscribe({
+            next: (blob) => this.photoPreviews.update((current) => ({
+              ...current,
+              [file.id]: URL.createObjectURL(blob),
+            })),
+          }));
         this.joinRequests.set(workspace.joinRequests);
         this.loading.set(false);
       },

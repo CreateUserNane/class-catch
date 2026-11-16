@@ -1,89 +1,75 @@
 import { Routes } from '@angular/router';
-import { Login } from './pages/login/login';
-import { Register } from './pages/register/register';
-import { TeacherDashboard } from './pages/teacher-overview/teacher-overview';
-import { TeacherClasses } from './pages/teacher-dashboard/teacher-dashboard';
-import { StudentDashboard } from './pages/student-overview/student-overview';
-import { StudentClasses } from './pages/student-dashboard/student-dashboard';
-import { TeacherClass } from './pages/teacher-class/teacher-class';
-import { StudentClass } from './pages/student-class/student-class';
-import { LessonPage } from './pages/lesson-page/lesson-page';
-import { StudentHub } from './pages/student-hub/student-hub';
-import { TeacherHub } from './pages/teacher-hub/teacher-hub';
 import { AuthGuard } from './guards/auth.guard';
 import { AnyAuthenticatedGuard } from './guards/auth.guard';
-import { LandingPage } from './pages/landing/landing';
-import { CatchUp } from './pages/catch-up/catch-up';
-import { Evaluation } from './pages/system-evaluation/evaluation';
 
 export const routes: Routes = [
-  { path: '', component: LandingPage },
-  { path: 'login', component: Login },
-  { path: 'register', component: Register },
-  { path: 'system-evaluation/results', component: Evaluation, canActivate: [AnyAuthenticatedGuard] },
-  { path: 'system-evaluation', component: Evaluation, canActivate: [AnyAuthenticatedGuard] },
+  { path: '', loadComponent: () => import('./pages/landing/landing').then((m) => m.LandingPage) },
+  { path: 'login', loadComponent: () => import('./pages/login/login').then((m) => m.Login) },
+  { path: 'register', loadComponent: () => import('./pages/register/register').then((m) => m.Register) },
+  { path: 'system-evaluation/results', loadComponent: () => import('./pages/system-evaluation/evaluation').then((m) => m.Evaluation), canActivate: [AnyAuthenticatedGuard] },
+  { path: 'system-evaluation', loadComponent: () => import('./pages/system-evaluation/evaluation').then((m) => m.Evaluation), canActivate: [AnyAuthenticatedGuard] },
   {
     path: 'dashboard/teacher/classes',
-    component: TeacherClasses,
+    loadComponent: () => import('./pages/teacher-dashboard/teacher-dashboard').then((m) => m.TeacherClasses),
     canActivate: [AuthGuard('teacher')],
   },
   {
     path: 'dashboard/teacher/lessons',
-    component: TeacherHub,
+    loadComponent: () => import('./pages/teacher-hub/teacher-hub').then((m) => m.TeacherHub),
     data: { teacherHubPage: 'lessons' },
     canActivate: [AuthGuard('teacher')],
   },
   {
     path: 'dashboard/teacher/review',
-    component: TeacherHub,
+    loadComponent: () => import('./pages/teacher-hub/teacher-hub').then((m) => m.TeacherHub),
     data: { teacherHubPage: 'review' },
     canActivate: [AuthGuard('teacher')],
   },
   {
     path: 'dashboard/teacher',
-    component: TeacherDashboard,
+    loadComponent: () => import('./pages/teacher-overview/teacher-overview').then((m) => m.TeacherDashboard),
     canActivate: [AuthGuard('teacher')],
   },
   {
     path: 'dashboard/student/catch-up',
-    component: CatchUp,
+    loadComponent: () => import('./pages/catch-up/catch-up').then((m) => m.CatchUp),
     canActivate: [AuthGuard('student')],
   },
   {
     path: 'dashboard/student/lessons',
-    component: StudentHub,
+    loadComponent: () => import('./pages/student-hub/student-hub').then((m) => m.StudentHub),
     data: { studentHubPage: 'lessons' },
     canActivate: [AuthGuard('student')],
   },
   {
     path: 'dashboard/student/saved',
-    component: StudentHub,
+    loadComponent: () => import('./pages/student-hub/student-hub').then((m) => m.StudentHub),
     data: { studentHubPage: 'saved' },
     canActivate: [AuthGuard('student')],
   },
   {
     path: 'dashboard/student/classes',
-    component: StudentClasses,
+    loadComponent: () => import('./pages/student-dashboard/student-dashboard').then((m) => m.StudentClasses),
     canActivate: [AuthGuard('student')],
   },
   {
     path: 'dashboard/student',
-    component: StudentDashboard,
+    loadComponent: () => import('./pages/student-overview/student-overview').then((m) => m.StudentDashboard),
     canActivate: [AuthGuard('student')],
   },
   {
     path: 'classes/:id',
-    component: TeacherClass,
+    loadComponent: () => import('./pages/teacher-class/teacher-class').then((m) => m.TeacherClass),
     canActivate: [AuthGuard('teacher')],
   },
   {
     path: 'student/classes/:id',
-    component: StudentClass,
+    loadComponent: () => import('./pages/student-class/student-class').then((m) => m.StudentClass),
     canActivate: [AuthGuard('student')],
   },
   {
     path: 'lessons/:id',
-    component: LessonPage,
+    loadComponent: () => import('./pages/lesson-page/lesson-page').then((m) => m.LessonPage),
     canActivate: [AnyAuthenticatedGuard],
   },
 ];

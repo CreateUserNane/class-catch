@@ -43,7 +43,7 @@ class LessonSummaryService
         }
 
         $imagePaths = $photos
-            ->map(fn ($photo) => Storage::disk('public')->path($photo->path))
+            ->map(fn ($photo) => Storage::disk(Storage::disk('private')->exists($photo->path) ? 'private' : 'public')->path($photo->path))
             ->filter(fn ($path) => is_file($path))
             ->values()
             ->all();

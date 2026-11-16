@@ -496,7 +496,7 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .class-switcher { width: 118px; }
   .class-switcher .switcher-icon { display: none; }
   .switcher-trigger { font-size: 0.64rem; }

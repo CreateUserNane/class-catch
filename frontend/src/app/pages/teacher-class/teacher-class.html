@@ -133,7 +133,7 @@
                         <span class="file-chip material-file-chip" [title]="file.original_name">
                           <span class="material-symbols-outlined">{{ materialIcon(file.original_name) }}</span>
                           <span class="material-file-name">{{ file.original_name }}</span>
-                          <button type="button" class="btn btn-icon material-download-btn" (click)="openFileUrl(file.url)" [attr.aria-label]="'Download or open ' + file.original_name" title="Download or open file">
+                          <button type="button" class="btn btn-icon material-download-btn" (click)="openFileUrl(file)" [attr.aria-label]="'Download ' + file.original_name" title="Download file">
                             <span class="material-symbols-outlined" aria-hidden="true">download</span>
                           </button>
                           <button type="button" class="btn btn-icon material-delete-btn" (click)="removeMaterial(file)" [attr.aria-label]="'Delete ' + file.original_name" title="Delete material">

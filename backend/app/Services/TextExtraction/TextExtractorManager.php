@@ -32,7 +32,8 @@ class TextExtractorManager
 
     public function extract(LessonFile $file): string
     {
-        $path = Storage::disk('public')->path($file->path);
+        $disk = Storage::disk('private')->exists($file->path) ? 'private' : 'public';
+        $path = Storage::disk($disk)->path($file->path);
 
         return $this->for($file)->extract($path, $file->mime_type);
     }

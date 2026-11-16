@@ -74,7 +74,16 @@ class AiExplanationController extends Controller
 
     private function canGenerate($user, $schoolClass): bool
     {
-        return $user->role === 'teacher' && $schoolClass->teacher_id === $user->id;
+        if ($user->role === 'teacher') {
+            return $schoolClass->teacher_id === $user->id;
+        }
+
+        return $user->role === 'student'
+            && $schoolClass->representative_id === $user->id
+            && ClassMembership::where('class_id', $schoolClass->id)
+                ->where('student_id', $user->id)
+                ->where('status', 'approved')
+                ->exists();
     }
 
     private function canView($user, $schoolClass): bool

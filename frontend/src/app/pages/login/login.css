@@ -273,7 +273,7 @@ select:focus {
 }
 
 .password-field input {
-  padding-right: 42px;
+  padding-right: 54px;
 }
 
 .password-toggle {
@@ -284,8 +284,8 @@ select:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   margin-top: 0;
   padding: 0;
   border: 0;
@@ -304,7 +304,7 @@ select:focus {
   font-size: 20px;
 }
 
-.auth-submit { margin-top: 8px; }
+.auth-submit { min-height: 44px; margin-top: 8px; }
 
 .auth-error {
   margin: 0 0 12px;
