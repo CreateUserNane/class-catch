@@ -175,9 +175,7 @@ export class UploadPhotoModal {
         } else if (event.type === HttpEventType.Response && event.body) {
           this.uploadProgress.set(100);
           this.revokePreview();
-          this.toast.show(event.body.status === 'pending'
-            ? 'Photo uploaded. It will be published after teacher approval.'
-            : 'Photo uploaded and published to the class.');
+          this.toast.show('Photo uploaded and published to the class.');
           this.uploaded.emit(event.body);
           this.dismissed.emit();
         }

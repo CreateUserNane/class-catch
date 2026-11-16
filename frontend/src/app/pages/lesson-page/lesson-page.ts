@@ -48,6 +48,7 @@ export class LessonPage implements OnInit {
   protected readonly explanations = signal<Record<number, AiSummary>>({});
   protected readonly generatingExplanationId = signal<number | null>(null);
   protected readonly explanationErrorId = signal<number | null>(null);
+  protected readonly explanationErrorMessage = signal('');
   protected readonly moderatingPhotoId = signal<number | null>(null);
   protected readonly photoModerationErrorId = signal<number | null>(null);
   protected readonly deletingPhotoId = signal<number | null>(null);
@@ -95,6 +96,17 @@ export class LessonPage implements OnInit {
 
     return !!lesson && !!user && user.role === 'teacher' && lesson.teacher_id === user.id;
   });
+
+  protected canDeletePhoto(file: LessonFile): boolean {
+    const lesson = this.lesson();
+    const user = this.user();
+    if (!lesson || !user || file.type !== 'photo') return false;
+    if (user.role === 'teacher' && Number(lesson.teacher_id) === Number(user.id)) return true;
+    const representativeId = lesson.school_class?.representative_id ?? lesson.school_class?.representative?.id;
+    return user.role === 'student'
+      && Number(representativeId) === Number(user.id)
+      && Number(file.uploaded_by) === Number(user.id);
+  }
 
   protected readonly canUploadPhoto = computed(() => {
     const lesson = this.lesson();
@@ -221,7 +233,9 @@ export class LessonPage implements OnInit {
       },
       error: (error) => {
         this.generatingSummary.set(false);
-        this.summaryError.set(error?.error?.message || 'Could not generate the lesson summary.');
+        const message = this.aiErrorMessage(error, 'lesson summary');
+        this.summaryError.set(message);
+        this.toast.error(message);
       },
     });
   }
@@ -235,6 +249,7 @@ export class LessonPage implements OnInit {
 
     this.generatingExplanationId.set(fileId);
     this.explanationErrorId.set(null);
+    this.explanationErrorMessage.set('');
 
     this.classService.generateExplanation(fileId).subscribe({
       next: (explanation) => {
@@ -245,9 +260,23 @@ export class LessonPage implements OnInit {
       error: (error) => {
         this.generatingExplanationId.set(null);
         this.explanationErrorId.set(fileId);
-        console.error('[LessonPage] explanation error', error);
+        const message = this.aiErrorMessage(error, 'photo explanation');
+        this.explanationErrorMessage.set(message);
+        this.toast.error(message);
       },
     });
+  }
+
+  private aiErrorMessage(error: { status?: number; message?: string; error?: { message?: string } }, task: string): string {
+    const serverMessage = error?.error?.message?.trim();
+    const rawMessage = serverMessage || error?.message?.trim() || '';
+    const networkFailure = error?.status === 0 || /failed to fetch|network(error| request failed)?|timed? ?out|connection (was )?(lost|interrupted)/i.test(rawMessage);
+
+    if (networkFailure) {
+      return 'The connection seems slow or interrupted. Check your internet connection and try again.';
+    }
+
+    return rawMessage || `We couldn’t generate the ${task}. Please try again in a moment.`;
   }
 
   protected moderatePhoto(file: LessonFile, status: 'approved' | 'rejected'): void {
@@ -277,7 +306,7 @@ export class LessonPage implements OnInit {
   }
 
   protected deletePhoto(file: LessonFile): void {
-    if (!this.canModeratePhotos() || file.type !== 'photo' || this.deletingPhotoId() !== null) {
+    if (!this.canDeletePhoto(file) || this.deletingPhotoId() !== null) {
       return;
     }
 

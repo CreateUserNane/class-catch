@@ -25,7 +25,7 @@
           </a>
           <a class="landing-secondary" routerLink="/login">Log in to your class</a>
         </div>
-        <p class="landing-reassurance">Teachers control class access and review student-submitted classroom photos before sharing them.</p>
+        <p class="landing-reassurance">Teachers control class access, and class representatives can share classroom photos with everyone.</p>
       </div>
 
       <figure class="product-showcase" aria-labelledby="preview-caption">
@@ -126,7 +126,7 @@
             <span class="step-number">01</span><span class="step-icon material-symbols-outlined" aria-hidden="true">key</span><h3>Join the class</h3><p>Students request access with a class code. Teachers approve requests and assign a class representative.</p>
           </button></li>
           <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 1" [attr.aria-pressed]="workflowStep() === 1" (click)="setWorkflowStep(1)">
-            <span class="step-number">02</span><span class="step-icon material-symbols-outlined" aria-hidden="true">post_add</span><h3>Share the lesson</h3><p>Teachers post recaps, files, and assignments. Representative photos stay private until a teacher approves them.</p>
+            <span class="step-number">02</span><span class="step-icon material-symbols-outlined" aria-hidden="true">post_add</span><h3>Share the lesson</h3><p>Teachers post recaps, files, and assignments. Class representatives share classroom photos directly with their classmates.</p>
           </button></li>
           <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 2" [attr.aria-pressed]="workflowStep() === 2" (click)="setWorkflowStep(2)">
             <span class="step-number">03</span><span class="step-icon material-symbols-outlined" aria-hidden="true">history_edu</span><h3>Pick it back up</h3><p>Students revisit approved lessons, save them for later, read available AI notes, and keep track of due dates.</p>

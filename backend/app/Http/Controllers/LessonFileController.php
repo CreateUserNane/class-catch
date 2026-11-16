@@ -98,7 +98,7 @@ class LessonFileController extends Controller
             'path' => $path,
             'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
-            'status' => $isTeacher ? 'approved' : 'pending',
+            'status' => 'approved',
         ]);
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'photo.uploaded');
@@ -111,8 +111,18 @@ class LessonFileController extends Controller
         $user = $request->user();
         $schoolClass = $lessonFile->lesson->schoolClass;
 
-        if ($user->role !== 'teacher' || $schoolClass->teacher_id !== $user->id) {
-            abort(403, 'Only the class teacher can delete lesson files.');
+        $isTeacher = $user->role === 'teacher' && $schoolClass->teacher_id === $user->id;
+        $isRepresentativeDeletingOwnPhoto = $user->role === 'student'
+            && $schoolClass->representative_id === $user->id
+            && $lessonFile->type === 'photo'
+            && (int) $lessonFile->uploaded_by === (int) $user->id
+            && ClassMembership::where('class_id', $schoolClass->id)
+                ->where('student_id', $user->id)
+                ->where('status', 'approved')
+                ->exists();
+
+        if (! $isTeacher && ! $isRepresentativeDeletingOwnPhoto) {
+            abort(403, 'Only the class teacher or the representative who uploaded this photo can delete it.');
         }
 
         Storage::disk('private')->delete($lessonFile->path);

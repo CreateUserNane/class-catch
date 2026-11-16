@@ -188,7 +188,7 @@
                         </div>
                       }
 
-                      @if (canModeratePhotos()) {
+                      @if (canDeletePhoto(file)) {
                         <div class="photo-review-actions row">
                           <button type="button" class="btn btn-danger btn-sm" [disabled]="deletingPhotoId() !== null" (click)="deletePhoto(file)">
                             @if (deletingPhotoId() === file.id) { <span class="spinner"></span> Removing… } @else { <span class="material-symbols-outlined">delete</span> Delete Photo }
@@ -246,7 +246,7 @@
                       @if (explanationErrorId() === file.id) {
                         <div class="alert alert-error">
                           <span class="material-symbols-outlined">error</span>
-                          <span>Could not generate an explanation for this photo.</span>
+                          <span>{{ explanationErrorMessage() }}</span>
                         </div>
                       }
                     </div>
