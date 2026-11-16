@@ -117,6 +117,42 @@ a {
 .feedback-link-copy small { color: var(--muted); font-size: 0.72rem; line-height: 1.35; }
 .feedback-link-arrow { margin-left: 5px; color: var(--accent-ink); font-size: 18px; }
 
+.auth-brand {
+  text-decoration: none;
+}
+
+.auth-brand:focus-visible,
+.auth-home-link a:focus-visible {
+  outline: 3px solid rgba(79, 70, 229, 0.3);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.auth-home-link {
+  margin: 9px 0 0;
+  text-align: center;
+  font-size: 0.76rem;
+}
+
+.auth-home-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.auth-home-link .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.auth-home-link a:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 900px) {
   .evaluation-link { display: block; }
 }
@@ -160,8 +196,8 @@ select {
 
 .paper-grain {
   background-image:
-    radial-gradient(rgba(91, 82, 64, 0.07) 0.35px, transparent 0.6px),
-    radial-gradient(rgba(255, 255, 255, 0.55) 0.4px, transparent 0.7px);
+    radial-gradient(rgba(91, 82, 64, 0.13) 0.4px, transparent 0.7px),
+    radial-gradient(rgba(255, 255, 255, 0.72) 0.45px, transparent 0.8px);
   background-size: 5px 5px, 7px 7px;
   background-position: 0 0, 2px 3px;
 }

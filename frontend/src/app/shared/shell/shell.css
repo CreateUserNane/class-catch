@@ -5,7 +5,12 @@
   --shell-accent: #4f46e5;
   display: block;
   min-height: 100vh;
-  background: #f5f5f2;
+  background-color: #f5f5f2;
+  background-image:
+    radial-gradient(rgba(91, 82, 64, 0.13) 0.4px, transparent 0.7px),
+    radial-gradient(rgba(255, 255, 255, 0.72) 0.45px, transparent 0.8px);
+  background-size: 5px 5px, 7px 7px;
+  background-position: 0 0, 2px 3px;
 }
 
 .sidebar {
