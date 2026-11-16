@@ -6,6 +6,7 @@ use App\Models\ClassMembership;
 use App\Models\Lesson;
 use App\Models\MissedClassDate;
 use App\Models\SchoolClass;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class MissedClassDateController extends Controller
@@ -33,11 +34,29 @@ class MissedClassDateController extends Controller
         ]);
         abort_unless(ClassMembership::where('class_id', $validated['class_id'])->where('student_id', $user->id)->where('status', 'approved')->exists(), 403);
         $date = date('Y-m-d', strtotime($validated['missed_date']));
-        $missedDate = MissedClassDate::firstOrCreate([
-            'class_id' => $validated['class_id'],
-            'student_id' => $user->id,
-            'missed_date' => $date,
-        ]);
+        $missedDateQuery = MissedClassDate::query()
+            ->where('class_id', $validated['class_id'])
+            ->where('student_id', $user->id)
+            ->whereDate('missed_date', $date);
+        $missedDate = $missedDateQuery->first();
+        $created = false;
+
+        if (! $missedDate) {
+            try {
+                $missedDate = MissedClassDate::create([
+                    'class_id' => $validated['class_id'],
+                    'student_id' => $user->id,
+                    'missed_date' => $date,
+                ]);
+                $created = true;
+            } catch (QueryException $exception) {
+                // A concurrent request may have inserted the same date after our lookup.
+                $missedDate = $missedDateQuery->first();
+                if (! $missedDate) {
+                    throw $exception;
+                }
+            }
+        }
         $schoolClass = SchoolClass::findOrFail($validated['class_id']);
         $recap = Lesson::where('class_id', $schoolClass->id)
             ->whereDate('session_date', $date)
@@ -55,6 +74,6 @@ class MissedClassDateController extends Controller
             'missed_date' => $missedDate,
             'recap' => $recap,
             'message' => $recap ? null : 'No published recap is available for this class and date yet.',
-        ], 201);
+        ], $created ? 201 : 200);
     }
 }

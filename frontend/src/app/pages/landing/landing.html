@@ -1,4 +1,5 @@
 <div class="landing-page">
+  <canvas #pencilTrail class="landing-pencil-trail" aria-hidden="true"></canvas>
   <header class="landing-nav">
     <a class="landing-brand" routerLink="/" aria-label="ClassCatch home">
       <img src="/brand/classcatch-mark.svg" alt="" />
@@ -16,15 +17,15 @@
     <section class="landing-hero" aria-labelledby="hero-title">
       <div class="landing-copy">
         <p class="landing-audience"><span aria-hidden="true"></span> For teachers and students</p>
-        <h1 id="hero-title">Keep class<br />in the loop.</h1>
-        <p class="landing-description">Keep lessons, class files, teacher-reviewed photos, and study notes together—so everyone can pick up where class left off.</p>
+        <h1 id="hero-title">Missed class?<br />Catch up.</h1>
+        <p class="landing-description">Find teacher recaps, lesson files, approved classroom photos, and assignment deadlines in one place—so you can get back to class with confidence.</p>
         <div class="landing-actions">
           <a class="btn btn-dark landing-primary" routerLink="/register">
             Create an account <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
           </a>
           <a class="landing-secondary" routerLink="/login">Log in to your class</a>
         </div>
-        <p class="landing-reassurance">One shared space for the work that happens before and after class.</p>
+        <p class="landing-reassurance">Teachers control class access and review student-submitted classroom photos before sharing them.</p>
       </div>
 
       <figure class="product-showcase" aria-labelledby="preview-caption">
@@ -92,10 +93,10 @@
                 <p class="preview-empty"><span class="material-symbols-outlined">task_alt</span>{{ previewRole() === 'teacher' ? 'No upcoming assignments found.' : 'You’re all caught up. No upcoming tasks found.' }}</p>
               </section>
               @if (previewRole() === 'teacher') {
-                <section class="preview-lessons"><div class="preview-section-heading"><div><small>YOUR CLASSROOMS</small><h3>Recent lessons</h3></div><a>Manage classes <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">description</span><div><small><i></i> Class example</small><strong>Recent lesson</strong><small>Nov 16, 2026</small></div><span class="preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
+                <section class="preview-lessons"><div class="preview-section-heading"><div><small>YOUR CLASSROOMS</small><h3>Recent lessons</h3></div><a>Manage classes <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">description</span><div><small><i></i> Biology · Period 4</small><strong>Cell structure</strong><small>Teacher recap · PDF slides</small></div><span class="preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
               } @else {
-                <section class="preview-lessons"><div class="preview-section-heading"><div><small>PICK UP WHERE YOU LEFT OFF</small><h3>Recently viewed</h3></div><a>All lessons <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">history</span><div><small><i></i> Class example</small><strong>Recent lesson</strong><small>Viewed recently</small></div><span class="preview-open">Continue <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
-                <section class="preview-lessons preview-latest"><div class="preview-section-heading"><div><small>LATEST FROM YOUR CLASSES</small><h3>Recent lessons</h3></div><a>Browse classes <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">description</span><div><small><i></i> Class example</small><strong>Recent lesson</strong><small>Lesson materials</small></div><span class="preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
+                <section class="preview-lessons"><div class="preview-section-heading"><div><small>PICK UP WHERE YOU LEFT OFF</small><h3>Recently viewed</h3></div><a>All lessons <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">history</span><div><small><i></i> Biology · Period 4</small><strong>Cell structure</strong><small>Recap and slides saved</small></div><span class="preview-open">Continue <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
+                <section class="preview-lessons preview-latest"><div class="preview-section-heading"><div><small>LATEST FROM YOUR CLASSES</small><h3>Recent lessons</h3></div><a>Browse classes <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">description</span><div><small><i></i> Chemistry · Period 2</small><strong>States of matter</strong><small>Lesson materials</small></div><span class="preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
               }
             </div>
           </div>
@@ -115,20 +116,20 @@
     <section class="workflow" id="workflow" aria-labelledby="workflow-title">
       <div class="workflow-heading">
         <p class="section-kicker">One class, carried forward</p>
-        <h2 id="workflow-title">From class code<br />to catch-up.</h2>
-        <p>ClassCatch keeps the handoffs clear, from joining a class to revisiting its lessons.</p>
+        <h2 id="workflow-title">From class code<br />to caught up.</h2>
+        <p>Teachers share the lesson; students get a clear path back into the work they missed.</p>
       </div>
 
       <div class="workflow-experience">
         <ol class="workflow-steps" aria-label="ClassCatch workflow">
           <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 0" [attr.aria-pressed]="workflowStep() === 0" (click)="setWorkflowStep(0)">
-            <span class="step-number">01</span><span class="step-icon material-symbols-outlined" aria-hidden="true">key</span><h3>Set up the class</h3><p>Teachers share a class code. Students request to join, and teachers approve access.</p>
+            <span class="step-number">01</span><span class="step-icon material-symbols-outlined" aria-hidden="true">key</span><h3>Join the class</h3><p>Students request access with a class code. Teachers approve requests and assign a class representative.</p>
           </button></li>
           <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 1" [attr.aria-pressed]="workflowStep() === 1" (click)="setWorkflowStep(1)">
-            <span class="step-number">02</span><span class="step-icon material-symbols-outlined" aria-hidden="true">post_add</span><h3>Share the lesson</h3><p>Keep presentations and lesson files with the class. Teachers review classroom photos before publishing.</p>
+            <span class="step-number">02</span><span class="step-icon material-symbols-outlined" aria-hidden="true">post_add</span><h3>Share the lesson</h3><p>Teachers post recaps, files, and assignments. Representative photos stay private until a teacher approves them.</p>
           </button></li>
           <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 2" [attr.aria-pressed]="workflowStep() === 2" (click)="setWorkflowStep(2)">
-            <span class="step-number">03</span><span class="step-icon material-symbols-outlined" aria-hidden="true">history_edu</span><h3>Pick it back up</h3><p>Students can find approved lessons, save them for later, and revisit available AI notes.</p>
+            <span class="step-number">03</span><span class="step-icon material-symbols-outlined" aria-hidden="true">history_edu</span><h3>Pick it back up</h3><p>Students revisit approved lessons, save them for later, read available AI notes, and keep track of due dates.</p>
           </button></li>
         </ol>
 
@@ -138,10 +139,10 @@
             <div class="demo-card-content demo-class-setup"><div class="demo-code"><small>CLASS CODE</small><strong>BIO-204</strong></div><div class="demo-approved"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span><strong>Join request approved</strong><small>Mika can now access the class</small></span></div></div>
           } @else if (workflowStep() === 1) {
             <div class="demo-card-heading"><span class="material-symbols-outlined demo-icon">post_add</span><div><small>LESSON SHARED</small><strong>Cell structure</strong></div><span class="demo-date">Nov 16</span></div>
-            <div class="demo-card-content demo-lesson-content"><div class="demo-recap"><span class="material-symbols-outlined" aria-hidden="true">history_edu</span><span><strong>Teacher recap</strong><small>We explored the parts of a cell and how each one works together.</small></span></div><div class="demo-file"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span> Lesson slides <span>PDF</span></div></div>
+            <div class="demo-card-content demo-lesson-content"><div class="demo-recap"><span class="material-symbols-outlined" aria-hidden="true">history_edu</span><span><strong>Teacher recap</strong><small>We explored the parts of a cell and how each one works together.</small></span></div><div class="demo-file"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span> Lesson slides <span>PDF</span></div><span class="demo-photo-status"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span> Rep photo approved</span></div>
           } @else {
             <div class="demo-card-heading"><span class="material-symbols-outlined demo-icon">face</span><div><small>STUDENT CATCH-UP</small><strong>Welcome back, Mika</strong></div><span class="demo-saved"><span class="material-symbols-outlined" aria-hidden="true">bookmark</span> Saved</span></div>
-            <div class="demo-card-content demo-student-content"><div class="demo-task"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><span><strong>Review cell notes</strong><small>Biology · Due tomorrow</small></span><span class="demo-due">Due soon</span></div><p>Recap and lesson slides are ready when you are.</p></div>
+            <div class="demo-card-content demo-student-content"><div class="demo-task"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><span><strong>Review cell notes</strong><small>Biology · Due tomorrow</small></span><span class="demo-due">Due soon</span></div><p>Recap, slides, and AI notes are ready when you are.</p></div>
           }
         </div>
       </div>

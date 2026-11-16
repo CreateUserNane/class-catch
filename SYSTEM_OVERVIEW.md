@@ -40,7 +40,7 @@ The Angular frontend owns presentation, navigation, client-side validation, and 
 - Create classes and share their unique join codes.
 - Review, approve, or reject student join requests.
 - View class rosters and assign a Student Representative.
-- Create, edit, and delete lessons and learning materials.
+- Create, edit, and delete lessons and learning materials. The assigned representative may also create published recaps for their class.
 - Create and manage assignments, including due dates.
 - Review, approve, or reject classroom photos uploaded by the assigned representative.
 - Generate lesson summaries and photo explanations when AI credentials are configured.
@@ -103,7 +103,7 @@ The Angular frontend owns presentation, navigation, client-side validation, and 
 
 ### Lessons and materials
 
-1. A teacher creates a lesson for a class they own.
+1. The class teacher or assigned representative creates a lesson recap for the class. The teacher remains the lesson owner; only the teacher can edit or delete it.
 2. The teacher uploads lesson materials (including supported PDF/PPTX source files) through multipart requests.
 3. Laravel validates and stores the file, while recording metadata such as original name, MIME type, size, uploader, and storage path.
 4. Authorized class users retrieve lesson data and file URLs from the API.
@@ -111,7 +111,7 @@ The Angular frontend owns presentation, navigation, client-side validation, and 
 
 ### Catch-up and assignments
 
-- Teachers may create a lesson recap with a class date, instructions, and publication timestamp. Students report missed dates; the API provides published recaps relevant to the student's approved classes.
+- Teachers and assigned representatives may create lesson recaps with a class date, instructions, and publication timestamp. Students report missed dates; the API provides published recaps relevant to the student's approved classes.
 - Teachers create assignments for their class, optionally linking a lesson and due date. Students update their own progress. Progress is stored per assignment/student pair.
 
 ### AI summary and photo explanation
@@ -158,7 +158,7 @@ All routes below are prefixed with `/api`. Unless identified as public, they req
 | `POST` | `/classes/{class}/join-requests/{membership}/reject` | Reject request (teacher). |
 | `GET` | `/classes/{class}/students` | List class students (authorized class teacher). |
 | `PUT` | `/classes/{class}/representative` | Assign representative (teacher). |
-| `GET`, `POST` | `/classes/{class}/lessons` | List authorized class lessons; create lesson (teacher for create). |
+| `GET`, `POST` | `/classes/{class}/lessons` | List authorized class lessons; create lesson (class teacher or assigned representative). |
 | `GET`, `PUT`, `DELETE` | `/lessons/{lesson}` | Read authorized lesson; update/delete owned lesson (teacher for mutation). |
 | `GET`, `POST` | `/lessons/{lesson}/files` | List visible files; upload lesson material (teacher for upload). |
 | `POST` | `/lessons/{lesson}/photos` | Upload classroom photo (assigned representative). |
@@ -168,7 +168,7 @@ All routes below are prefixed with `/api`. Unless identified as public, they req
 | `POST`, `GET` | `/lesson-files/{file}/explanation` | Generate explanation (teacher or assigned representative); retrieve explanation (authorized user). |
 | `POST` | `/classes/{class}/assignments` | Create class assignment (teacher). |
 | `GET` | `/assignments` | List assignments available to the authenticated user. |
-| `PUT`, `DELETE` | `/assignments/{assignment}` | Update/delete owned assignment (teacher). |
+| `PUT`, `DELETE` | `/assignments/{assignment}` | Update/delete owned assignment (teacher only). |
 | `PUT` | `/assignments/{assignment}/progress` | Update own assignment progress (student). |
 | `POST` | `/missed-dates` | Report a missed class date (student). |
 | `GET` | `/missed-dates` | List missed date records (authenticated; role checks apply). |

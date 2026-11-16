@@ -14,6 +14,16 @@
   color: var(--ink);
 }
 
+.landing-pencil-trail {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
 .landing-nav,
 .landing-nav nav,
 .landing-brand,
@@ -224,6 +234,8 @@
 .demo-file { display: inline-flex; align-items: center; gap: 5px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink-2); background: #fff; font-size: .62rem; white-space: nowrap; }
 .demo-file > .material-symbols-outlined { color: #dc2626; font-size: 16px; }
 .demo-file > span:last-child { margin-left: 3px; padding: 2px 4px; border-radius: 3px; color: #b91c1c; background: #fef2f2; font-size: .5rem; font-weight: 700; }
+.demo-photo-status { display: inline-flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 5px; color: #047857; background: #ecfdf5; font-size: .57rem; font-weight: 600; white-space: nowrap; }
+.demo-photo-status .material-symbols-outlined { font-size: 14px; }
 .demo-saved { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: #047857; font-size: .58rem; }
 .demo-saved .material-symbols-outlined { font-size: 14px; }
 .demo-task { flex: 1; }
@@ -354,6 +366,7 @@
   .demo-approved { flex: 1 1 150px; }
   .demo-recap { flex-basis: 100%; }
   .demo-file { margin-left: 26px; }
+  .demo-photo-status { margin-left: 26px; }
   .demo-student-content > p { padding-left: 26px; }
   .landing-close { align-items: flex-start; flex-direction: column; padding: 26px 0 32px; }
   .landing-close h2 { font-size: 1.9rem; }

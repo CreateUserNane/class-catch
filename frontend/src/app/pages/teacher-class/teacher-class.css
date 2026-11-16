@@ -84,6 +84,27 @@
   .join-request-actions {
     align-self: flex-end;
   }
+
+  .tabs {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tabs .tab {
+    width: 100%;
+    height: auto;
+    min-height: 42px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    line-height: 1.25;
+  }
+
+  .tabs .tab .count {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
 }
 
 .class-hero {
@@ -97,6 +118,14 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+}
+
+.hero-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .class-title {
@@ -455,6 +484,12 @@
     align-items: flex-start;
   }
 
+  .hero-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
   .lesson-actions {
     flex-wrap: wrap;
   }
@@ -482,6 +517,16 @@
 }
 
 @media (max-width: 480px) {
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
   .roster-card .card-pad-sm {
     padding: 14px 12px;
   }

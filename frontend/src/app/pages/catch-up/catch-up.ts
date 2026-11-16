@@ -16,6 +16,7 @@ export class CatchUp implements OnInit {
   private readonly api = inject(ClassService);
   protected readonly classes = signal<SchoolClass[]>([]);
   protected readonly tasks = signal<Assignment[]>([]);
+  protected readonly taskTotal = signal(0);
   protected readonly recaps = signal<Lesson[]>([]);
   protected readonly recap = signal<Lesson | null>(null);
   protected readonly notice = signal('');
@@ -67,7 +68,7 @@ export class CatchUp implements OnInit {
     if (this.taskClass()) filters['class_id'] = this.taskClass();
     filters['page'] = this.taskPage();
     this.api.getAssignments(filters).subscribe({
-      next: (response) => { this.tasks.set(response.data); this.taskLastPage.set(response.last_page); this.loading.set(false); },
+      next: (response) => { this.tasks.set(response.data); this.taskTotal.set(response.total); this.taskLastPage.set(response.last_page); this.loading.set(false); },
       error: () => { this.error.set('Could not load your assignments.'); this.loading.set(false); },
     });
   }

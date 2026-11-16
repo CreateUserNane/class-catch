@@ -66,8 +66,8 @@ class LessonController extends Controller
     {
         $user = $request->user();
 
-        if ($user->role !== 'teacher' || $schoolClass->teacher_id !== $user->id) {
-            abort(403, 'Only the class teacher can create lessons.');
+        if (! $this->canManageClassContent($user, $schoolClass)) {
+            abort(403, 'Only the class teacher or assigned class representative can create lessons.');
         }
 
         $validated = $request->validate([
@@ -80,7 +80,8 @@ class LessonController extends Controller
 
         $lesson = Lesson::create([
             'class_id' => $schoolClass->id,
-            'teacher_id' => $user->id,
+            // Keep ownership with the class teacher; representative posting is delegated content entry.
+            'teacher_id' => $schoolClass->teacher_id,
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'session_date' => $validated['session_date'] ?? null,
@@ -205,5 +206,19 @@ class LessonController extends Controller
         }
 
         return false;
+    }
+
+    private function canManageClassContent(User $user, SchoolClass $schoolClass): bool
+    {
+        if ($user->role === 'teacher' && $schoolClass->teacher_id === $user->id) {
+            return true;
+        }
+
+        return $user->role === 'student'
+            && $schoolClass->representative_id === $user->id
+            && ClassMembership::where('class_id', $schoolClass->id)
+                ->where('student_id', $user->id)
+                ->where('status', 'approved')
+                ->exists();
     }
 }

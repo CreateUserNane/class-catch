@@ -74,6 +74,25 @@
         </div>
       </section>
 
+      @if (isRepresentative()) {
+        <section class="card card-pad stack" aria-labelledby="representative-tools-title">
+          <div>
+            <p class="eyebrow">CLASS REPRESENTATIVE</p>
+            <h2 id="representative-tools-title">Post class information</h2>
+            <p class="muted small">Post a class recap so approved students can catch up.</p>
+          </div>
+          @if (createContentError()) { <div class="alert alert-error" role="alert">{{ createContentError() }}</div> }
+          <form class="stack" (ngSubmit)="createRecap()">
+            <h3>New class recap</h3>
+            <label class="field"><span>Title</span><input class="input" name="recapTitle" required maxlength="255" [ngModel]="recapTitle()" (ngModelChange)="recapTitle.set($event)" /></label>
+            <label class="field"><span>Session date</span><input class="input" type="date" name="recapDate" required [ngModel]="recapDate()" (ngModelChange)="recapDate.set($event)" /></label>
+            <label class="field"><span>Short description (optional)</span><input class="input" name="recapDescription" maxlength="2000" [ngModel]="recapDescription()" (ngModelChange)="recapDescription.set($event)" /></label>
+            <label class="field"><span>Instructions and catch-up notes</span><textarea class="textarea" name="recapInstructions" required maxlength="10000" rows="4" [ngModel]="recapInstructions()" (ngModelChange)="recapInstructions.set($event)"></textarea></label>
+            <button class="btn btn-dark" type="submit" [disabled]="creatingRecap()">{{ creatingRecap() ? 'Publishing…' : 'Publish recap' }}</button>
+          </form>
+        </section>
+      }
+
       <section class="tabs-section">
         <div class="tabs">
           <button

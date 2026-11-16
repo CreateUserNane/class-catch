@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -17,7 +18,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-student-class',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, AppShell, InitialsPipe],
+  imports: [RouterLink, DatePipe, AppShell, InitialsPipe, FormsModule],
   templateUrl: './student-class.html',
   styleUrl: './student-class.css',
 })
@@ -39,6 +40,12 @@ export class StudentClass implements OnInit {
   protected readonly lessons = signal<Lesson[]>([]);
   protected readonly classmates = signal<User[]>([]);
   protected readonly activeTab = signal<'lessons' | 'classmates'>('lessons');
+  protected readonly recapTitle = signal('');
+  protected readonly recapDescription = signal('');
+  protected readonly recapDate = signal('');
+  protected readonly recapInstructions = signal('');
+  protected readonly creatingRecap = signal(false);
+  protected readonly createContentError = signal('');
 
   protected readonly className = computed(() => this.schoolClass()?.name ?? 'Class');
   protected readonly classCode = computed(() => this.schoolClass()?.code ?? '');
@@ -109,6 +116,31 @@ export class StudentClass implements OnInit {
 
   protected photoCountFor(lesson: Lesson): number {
     return (lesson.files ?? []).filter((file) => file.type === 'photo').length;
+  }
+
+  protected createRecap(): void {
+    const schoolClass = this.schoolClass();
+    if (!schoolClass || !this.isRepresentative() || !this.recapTitle().trim() || !this.recapDate() || !this.recapInstructions().trim()) return;
+    this.creatingRecap.set(true);
+    this.createContentError.set('');
+    this.classService.createLesson(schoolClass.id, {
+      title: this.recapTitle().trim(),
+      description: this.recapDescription().trim(),
+      session_date: this.recapDate(),
+      instructions: this.recapInstructions().trim(),
+      published: true,
+    }).subscribe({
+      next: (lesson) => {
+        this.lessons.update((items) => [lesson, ...items]);
+        this.recapTitle.set(''); this.recapDescription.set(''); this.recapDate.set(''); this.recapInstructions.set('');
+        this.creatingRecap.set(false);
+        this.toast.show('Recap published for your class.');
+      },
+      error: (error) => {
+        this.creatingRecap.set(false);
+        this.createContentError.set(error?.error?.message || 'Could not publish the recap.');
+      },
+    });
   }
 
   private loadClass(classId: number): void {
