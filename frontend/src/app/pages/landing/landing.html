@@ -30,56 +30,79 @@
       <figure class="product-showcase" aria-labelledby="preview-caption">
         <figcaption id="preview-caption">
           <span class="showcase-indicator" aria-hidden="true"></span>
-          Teacher workspace preview
+          <span>{{ previewRole() === 'teacher' ? 'Teacher workspace preview' : 'Student workspace preview' }}</span>
+          <div class="preview-role-switch" role="group" aria-label="Choose a workspace preview">
+            <button type="button" [class.selected]="previewRole() === 'teacher'" [attr.aria-pressed]="previewRole() === 'teacher'" (click)="setPreviewRole('teacher')">Teacher</button>
+            <button type="button" [class.selected]="previewRole() === 'student'" [attr.aria-pressed]="previewRole() === 'student'" (click)="setPreviewRole('student')">Student</button>
+          </div>
         </figcaption>
-        <span class="showcase-note showcase-note-top" aria-hidden="true"><span class="material-symbols-outlined">auto_awesome</span> A calmer class overview</span>
-        <span class="showcase-note showcase-note-bottom" aria-hidden="true"><span class="material-symbols-outlined">folder_copy</span> Lessons, all together</span>
-        <div class="dashboard-preview" aria-hidden="true">
-          <aside class="dashboard-preview-sidebar">
-            <div class="dashboard-preview-brand"><img src="/brand/classcatch-mark.svg" alt="" /><strong>ClassCatch</strong></div>
-            <div class="dashboard-preview-nav active"><span class="material-symbols-outlined">grid_view</span><span>Dashboard</span></div>
-            <div class="dashboard-preview-nav"><span class="material-symbols-outlined">folder</span><span>My Classes</span></div>
-            <div class="dashboard-preview-nav"><span class="material-symbols-outlined">menu_book</span><span>Lessons</span></div>
-            <div class="dashboard-preview-nav"><span class="material-symbols-outlined">fact_check</span><span>Review Queue</span></div>
-          </aside>
-
-          <div class="dashboard-preview-main">
-            <div class="dashboard-preview-topbar">
-              <span>Dashboard</span>
-              <span class="dashboard-preview-workspace"><i></i> Teacher Workspace</span>
-              <span class="dashboard-preview-avatar">T</span>
+        <div class="preview-floating-items preview-floating-top" aria-hidden="true">
+          <span class="preview-float-badge"><span class="material-symbols-outlined" aria-hidden="true">auto_stories</span> Lessons together</span>
+          <span class="preview-float-badge"><span class="material-symbols-outlined" aria-hidden="true">event_upcoming</span> Tasks in view</span>
+        </div>
+        <div class="landing-dashboard-preview" aria-hidden="true">
+          <div class="preview-appbar">
+            <span>Dashboard</span>
+            <div class="preview-top-actions">
+              @if (previewRole() === 'teacher') { <span class="preview-switch-class"><span class="material-symbols-outlined">swap_horiz</span> Switch class</span> }
+              <span class="preview-workspace"><i></i>{{ previewRole() === 'teacher' ? 'Teacher Workspace' : 'Student Workspace' }}</span>
+              <span class="preview-avatar">{{ previewRole() === 'teacher' ? 'T' : 'S' }}</span>
+              <span class="preview-identity"><strong>{{ previewRole() === 'teacher' ? 'Teacher' : 'Student' }}</strong><small>{{ previewRole() === 'teacher' ? 'Teacher' : 'Student' }}</small></span>
             </div>
-            <div class="dashboard-preview-content">
-              <div class="dashboard-preview-heading">
-                <div>
-                  <span class="dashboard-preview-eyebrow">TEACHER WORKSPACE</span>
-                  <h2>Your classes, at a glance</h2>
-                  <p>Recent lessons and requests in one place.</p>
+          </div>
+          <div class="preview-layout">
+            <aside class="preview-sidebar">
+              <div class="preview-brand"><img src="/brand/classcatch-mark.svg" alt="" /><strong>ClassCatch</strong></div>
+              <div class="preview-nav-item is-current"><span class="material-symbols-outlined">grid_view</span><span>Dashboard</span></div>
+              <div class="preview-nav-item"><span class="material-symbols-outlined">folder</span><span>My Classes</span></div>
+              @if (previewRole() === 'teacher') {
+                <div class="preview-nav-item"><span class="material-symbols-outlined">menu_book</span><span>Lessons</span></div>
+                <div class="preview-nav-item"><span class="material-symbols-outlined">fact_check</span><span>Review Queue</span></div>
+              } @else {
+                <div class="preview-nav-item"><span class="material-symbols-outlined">assignment</span><span>Catch Up</span></div>
+                <div class="preview-nav-item"><span class="material-symbols-outlined">menu_book</span><span>Lessons</span></div>
+                <div class="preview-nav-item"><span class="material-symbols-outlined">bookmark</span><span>Saved Lessons</span></div>
+              }
+              <div class="preview-nav-item preview-feedback"><span class="material-symbols-outlined">rate_review</span><span>Share feedback</span></div>
+              <div class="preview-logout"><span class="material-symbols-outlined">logout</span><span>Logout</span></div>
+            </aside>
+            <div class="preview-workarea paper-grain">
+              <div class="preview-dashboard-heading">
+                <div><small>{{ previewRole() === 'teacher' ? 'TEACHER WORKSPACE' : 'STUDENT WORKSPACE' }}</small><h2>{{ previewRole() === 'teacher' ? 'Welcome back, teacher' : 'Welcome back, student' }}</h2><p>{{ previewRole() === 'teacher' ? 'A quick view of your classes and what needs attention.' : 'Pick up where your classes left off.' }}</p></div>
+                <div class="preview-heading-actions">
+                  @if (previewRole() === 'student') { <span class="preview-primary-action"><span class="material-symbols-outlined">assignment</span> Catch Up</span> }
+                  <span class="preview-primary-action" [class.preview-secondary-action]="previewRole() === 'student'"><span class="material-symbols-outlined">folder_open</span> My Classes</span>
                 </div>
-                <span class="dashboard-preview-button"><span class="material-symbols-outlined">folder_open</span> My Classes</span>
               </div>
-
-              <div class="dashboard-preview-shortcuts">
-                <div><span class="shortcut-icon"><span class="material-symbols-outlined">school</span></span><span>Classes</span></div>
-                <div><span class="shortcut-icon students"><span class="material-symbols-outlined">groups</span></span><span>Students</span></div>
-                <div><span class="shortcut-icon requests"><span class="material-symbols-outlined">how_to_reg</span></span><span>Join requests</span></div>
+              <div class="preview-stats">
+                @if (previewRole() === 'teacher') {
+                  <div class="preview-stat paper-card"><span class="preview-stat-icon"><span class="material-symbols-outlined">school</span></span><span><strong>1</strong><small>Classes</small></span></div>
+                  <div class="preview-stat paper-card"><span class="preview-stat-icon is-green"><span class="material-symbols-outlined">groups</span></span><span><strong>1</strong><small>Enrolled students</small></span></div>
+                  <div class="preview-stat paper-card"><span class="preview-stat-icon is-amber"><span class="material-symbols-outlined">how_to_reg</span></span><span><strong>0</strong><small>Join requests</small></span></div>
+                } @else {
+                  <div class="preview-stat paper-card"><span class="preview-stat-icon"><span class="material-symbols-outlined">school</span></span><span><strong>1</strong><small>Enrolled classes</small></span></div>
+                  <div class="preview-stat paper-card"><span class="preview-stat-icon is-amber"><span class="material-symbols-outlined">hourglass_top</span></span><span><strong>0</strong><small>Requests pending</small></span></div>
+                  <div class="preview-stat paper-card"><span class="preview-stat-icon is-green"><span class="material-symbols-outlined">menu_book</span></span><span><strong>1</strong><small>Available lessons</small></span></div>
+                }
               </div>
-
-              <div class="dashboard-preview-section-heading">
-                <div><span class="dashboard-preview-eyebrow">YOUR CLASSROOMS</span><h3>Recent lessons</h3></div>
-                <span>Manage classes <span class="material-symbols-outlined">arrow_forward</span></span>
-              </div>
-              <div class="dashboard-preview-lesson">
-                <span class="material-symbols-outlined lesson-row-icon">description</span>
-                <div><small><i></i> Biology · Period 4</small><strong>Inside the cell</strong><small>Lesson materials</small></div>
-                <span class="dashboard-preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span>
-              </div>
-              <div class="dashboard-preview-lesson lesson-two">
-                <span class="material-symbols-outlined lesson-row-icon">description</span>
-                <div><small><i></i> Chemistry · Period 2</small><strong>States of matter</strong><small>Lesson materials</small></div>
-                <span class="dashboard-preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span>
-              </div>
+              <section class="preview-deadlines paper-card">
+                <div class="preview-panel-heading"><div><small>{{ previewRole() === 'teacher' ? 'ASSIGNMENT FOLLOW-UP' : 'STAY ON TRACK' }}</small><h3>Tasks and deadlines</h3>@if (previewRole() === 'teacher') { <p>Counts reflect assignment due dates, not individual student progress.</p> }</div><a>{{ previewRole() === 'teacher' ? 'Manage assignments' : 'View all tasks' }} <span class="material-symbols-outlined">arrow_forward</span></a></div>
+                <div class="preview-deadline-counts"><span><b>0</b> Overdue</span><span><b>0</b> Due soon</span></div>
+                <p class="preview-empty"><span class="material-symbols-outlined">task_alt</span>{{ previewRole() === 'teacher' ? 'No upcoming assignments found.' : 'You’re all caught up. No upcoming tasks found.' }}</p>
+              </section>
+              @if (previewRole() === 'teacher') {
+                <section class="preview-lessons"><div class="preview-section-heading"><div><small>YOUR CLASSROOMS</small><h3>Recent lessons</h3></div><a>Manage classes <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">description</span><div><small><i></i> Class example</small><strong>Recent lesson</strong><small>Nov 16, 2026</small></div><span class="preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
+              } @else {
+                <section class="preview-lessons"><div class="preview-section-heading"><div><small>PICK UP WHERE YOU LEFT OFF</small><h3>Recently viewed</h3></div><a>All lessons <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">history</span><div><small><i></i> Class example</small><strong>Recent lesson</strong><small>Viewed recently</small></div><span class="preview-open">Continue <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
+                <section class="preview-lessons preview-latest"><div class="preview-section-heading"><div><small>LATEST FROM YOUR CLASSES</small><h3>Recent lessons</h3></div><a>Browse classes <span class="material-symbols-outlined">arrow_forward</span></a></div><article class="preview-lesson"><span class="material-symbols-outlined preview-lesson-icon">description</span><div><small><i></i> Class example</small><strong>Recent lesson</strong><small>Lesson materials</small></div><span class="preview-open">Open <span class="material-symbols-outlined">arrow_forward</span></span></article></section>
+              }
             </div>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <p class="dashboard-preview-note">Illustrative dashboard preview based on the current teacher and student workspaces.</p>
+          <div class="preview-floating-items preview-floating-bottom" aria-hidden="true">
+            <span class="preview-float-badge"><span class="material-symbols-outlined" aria-hidden="true">history_edu</span> Recaps for catch-up</span>
           </div>
         </div>
       </figure>
