@@ -271,9 +271,14 @@ export class LessonPage implements OnInit {
     const serverMessage = error?.error?.message?.trim();
     const rawMessage = serverMessage || error?.message?.trim() || '';
     const networkFailure = error?.status === 0 || /failed to fetch|network(error| request failed)?|timed? ?out|connection (was )?(lost|interrupted)/i.test(rawMessage);
+    const providerUnavailable = /high demand|temporar|unavailable|service request failed|resource[_ ]exhausted|overloaded|(?:^|\D)503(?:\D|$)/i.test(rawMessage);
 
     if (networkFailure) {
       return 'The connection seems slow or interrupted. Check your internet connection and try again.';
+    }
+
+    if (providerUnavailable) {
+      return 'The AI service is busy right now. Please wait a moment, then try again.';
     }
 
     return rawMessage || `We couldn’t generate the ${task}. Please try again in a moment.`;
