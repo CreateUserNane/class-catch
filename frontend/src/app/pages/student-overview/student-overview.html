@@ -3,7 +3,7 @@
   <div class="page overview-page paper-grain">
     <div class="overview-heading">
       <div><p class="eyebrow">STUDENT WORKSPACE</p><h1>Welcome back, {{ user()?.name }}</h1><p class="muted">Pick up where your classes left off.</p></div>
-      <a class="btn btn-dark" routerLink="/dashboard/student/classes"><span class="material-symbols-outlined">folder_open</span> My Classes <span class="material-symbols-outlined">arrow_forward</span></a>
+      <div class="row wrap"><a class="btn btn-dark" routerLink="/dashboard/student/catch-up"><span class="material-symbols-outlined">assignment</span> Catch Up</a><a class="btn btn-outline" routerLink="/dashboard/student/classes"><span class="material-symbols-outlined">folder_open</span> My Classes</a></div>
     </div>
 
     @if (error()) { <div class="alert alert-error"><span class="material-symbols-outlined">error</span>{{ error() }}</div> }

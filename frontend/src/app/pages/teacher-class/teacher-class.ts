@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpEventType } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -7,6 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
 import { LessonFile } from '../../models/lesson-file';
 import { Lesson } from '../../models/lesson';
+import { Assignment } from '../../models/assignment';
 import { ClassJoinRequest, SchoolClass } from '../../models/class';
 import { User } from '../../models/user';
 import { AppShell } from '../../shared/shell/shell';
@@ -26,7 +28,7 @@ interface TeacherLessonView {
 @Component({
   selector: 'app-teacher-class',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, AppShell, InitialsPipe, FileSizePipe],
+  imports: [ReactiveFormsModule, RouterLink, AppShell, InitialsPipe, FileSizePipe, DatePipe],
   templateUrl: './teacher-class.html',
   styleUrl: './teacher-class.css',
 })
@@ -48,6 +50,9 @@ export class TeacherClass implements OnInit {
 
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<TeacherLessonView[]>([]);
+  protected readonly assignments = signal<Assignment[]>([]);
+  protected readonly editingAssignmentId = signal<number | null>(null);
+  protected readonly savingAssignment = signal(false);
   protected readonly students = signal<User[]>([]);
   protected readonly joinRequests = signal<ClassJoinRequest[]>([]);
   protected readonly approvingRequestId = signal<number | null>(null);
@@ -57,16 +62,22 @@ export class TeacherClass implements OnInit {
   protected readonly searchTerm = signal('');
 
   protected readonly lessonModalOpen = signal(false);
+  protected readonly classEditOpen = signal(false);
+  protected readonly savingClass = signal(false);
   protected readonly editingLessonId = signal<number | null>(null);
   protected readonly creatingLesson = signal(false);
   protected readonly stagedUploadInProgress = signal(false);
   protected readonly stagedUploadProgress = signal(0);
   protected readonly lessonError = signal('');
   protected readonly selectedMaterialFile = signal<File | null>(null);
+  protected readonly pendingMaterialFile = signal<File | null>(null);
   protected readonly uploadError = signal('');
 
   protected readonly deleteLessonView = signal<TeacherLessonView | null>(null);
   protected readonly deletingLesson = signal(false);
+  protected readonly materialPendingDelete = signal<LessonFile | null>(null);
+  protected readonly deletingMaterial = signal(false);
+  protected readonly materialDeleteError = signal('');
 
   protected readonly assignTargetId = signal<number | null>(null);
   protected readonly assigningRepresentative = signal(false);
@@ -93,6 +104,19 @@ export class TeacherClass implements OnInit {
   protected readonly form = this.formBuilder.group({
     title: ['', [Validators.required, Validators.maxLength(255)]],
     description: [''],
+    session_date: ['', Validators.required],
+    instructions: ['', [Validators.required, Validators.maxLength(10000)]],
+    published: [true],
+  });
+
+  protected readonly assignmentForm = this.formBuilder.group({
+    title: ['', [Validators.required, Validators.maxLength(255)]],
+    instructions: ['', Validators.required],
+    due_date: [''],
+    lesson_id: [''],
+  });
+  protected readonly classForm = this.formBuilder.group({
+    name: ['', [Validators.required, Validators.maxLength(255)]], subject: [''], description: [''],
   });
 
   protected className(): string {
@@ -101,6 +125,24 @@ export class TeacherClass implements OnInit {
 
   protected classCode(): string {
     return this.schoolClass()?.code ?? '';
+  }
+
+  protected openClassEdit(): void {
+    const item = this.schoolClass();
+    if (!item) return;
+    this.classForm.setValue({ name: item.name, subject: item.subject ?? '', description: item.description ?? '' });
+    this.classEditOpen.set(true);
+  }
+
+  protected saveClassDetails(): void {
+    const item = this.schoolClass();
+    if (!item || this.classForm.invalid) { this.classForm.markAllAsTouched(); return; }
+    this.savingClass.set(true);
+    const value = this.classForm.getRawValue();
+    this.classService.updateClass(item.id, { name: value.name ?? '', subject: value.subject || null, description: value.description || null }).subscribe({
+      next: (updated) => { this.schoolClass.set(updated); this.classEditOpen.set(false); this.savingClass.set(false); this.toast.show('Class details updated.'); },
+      error: (err) => { this.savingClass.set(false); this.toast.show(err?.error?.message || 'Could not update class details.'); },
+    });
   }
 
   protected teacherName(): string {
@@ -206,20 +248,77 @@ export class TeacherClass implements OnInit {
   /* ---------- Lesson modal ---------- */
 
   protected openLessonModalCreate(): void {
+    this.form.controls.session_date.setValidators(Validators.required);
+    this.form.controls.instructions.setValidators([Validators.required, Validators.maxLength(10000)]);
+    this.form.controls.session_date.updateValueAndValidity();
+    this.form.controls.instructions.updateValueAndValidity();
     this.form.reset();
+    this.form.controls.published.setValue(true);
     this.selectedMaterialFile.set(null);
+    this.pendingMaterialFile.set(null);
     this.uploadError.set('');
     this.lessonError.set('');
     this.editingLessonId.set(null);
     this.lessonModalOpen.set(true);
   }
 
+  protected saveAssignment(): void {
+    const classId = this.schoolClass()?.id;
+    if (!classId || this.assignmentForm.invalid || this.savingAssignment()) {
+      this.assignmentForm.markAllAsTouched();
+      return;
+    }
+    this.savingAssignment.set(true);
+    const value = this.assignmentForm.getRawValue();
+    const payload = {
+      title: value.title ?? '', instructions: value.instructions ?? '',
+      due_at: value.due_date ? new Date(`${value.due_date}T23:59:00`).toISOString() : null,
+      lesson_id: value.lesson_id ? Number(value.lesson_id) : null,
+    };
+    const request = this.editingAssignmentId()
+      ? this.classService.updateAssignment(this.editingAssignmentId()!, payload)
+      : this.classService.createAssignment(classId, payload);
+    request.subscribe({
+      next: () => { this.savingAssignment.set(false); this.editingAssignmentId.set(null); this.assignmentForm.reset(); this.loadAssignments(classId); this.toast.show('Assignment saved.'); },
+      error: (err) => { this.savingAssignment.set(false); this.toast.show(err?.error?.message || 'Could not save assignment.'); },
+    });
+  }
+
+  protected editAssignment(assignment: Assignment): void {
+    this.editingAssignmentId.set(assignment.id);
+    this.assignmentForm.setValue({ title: assignment.title, instructions: assignment.instructions, due_date: assignment.due_at?.slice(0, 10) ?? '', lesson_id: assignment.lesson_id ? String(assignment.lesson_id) : '' });
+  }
+
+  protected removeAssignment(assignment: Assignment): void {
+    if (!window.confirm(`Delete “${assignment.title}”?`)) return;
+    this.classService.deleteAssignment(assignment.id).subscribe({
+      next: () => { this.assignments.update((items) => items.filter((item) => item.id !== assignment.id)); this.toast.show('Assignment deleted.'); },
+      error: (err) => this.toast.show(err?.error?.message || 'Could not delete assignment.'),
+    });
+  }
+
   protected openLessonModalEdit(view: TeacherLessonView): void {
+    if (!view.lesson.session_date) {
+      this.form.controls.session_date.clearValidators();
+    } else {
+      this.form.controls.session_date.setValidators(Validators.required);
+    }
+    if (!view.lesson.instructions) {
+      this.form.controls.instructions.clearValidators();
+    } else {
+      this.form.controls.instructions.setValidators([Validators.required, Validators.maxLength(10000)]);
+    }
+    this.form.controls.session_date.updateValueAndValidity();
+    this.form.controls.instructions.updateValueAndValidity();
     this.form.setValue({
       title: view.lesson.title,
       description: view.lesson.description ?? '',
+      session_date: view.lesson.session_date ?? '',
+      instructions: view.lesson.instructions ?? '',
+      published: Boolean(view.lesson.published_at),
     });
     this.selectedMaterialFile.set(null);
+    this.pendingMaterialFile.set(null);
     this.uploadError.set('');
     this.lessonError.set('');
     this.editingLessonId.set(view.lesson.id);
@@ -234,12 +333,25 @@ export class TeacherClass implements OnInit {
     this.stagedUploadInProgress.set(false);
     this.stagedUploadProgress.set(0);
     this.selectedMaterialFile.set(null);
+    this.pendingMaterialFile.set(null);
   }
 
   protected onSelectMaterialFile(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedMaterialFile.set(input.files?.[0] ?? null);
+    this.pendingMaterialFile.set(input.files?.[0] ?? null);
     input.value = '';
+  }
+
+  protected confirmMaterialFile(): void {
+    const file = this.pendingMaterialFile();
+    if (!file) return;
+    this.selectedMaterialFile.set(file);
+    this.pendingMaterialFile.set(null);
+    this.uploadError.set('');
+  }
+
+  protected cancelMaterialConfirmation(): void {
+    this.pendingMaterialFile.set(null);
   }
 
   protected openMaterialFileInput(): void {
@@ -247,13 +359,29 @@ export class TeacherClass implements OnInit {
   }
 
   protected removeMaterial(file: LessonFile): void {
+    this.materialPendingDelete.set(file);
+    this.materialDeleteError.set('');
+  }
+
+  protected cancelMaterialDelete(): void {
+    if (!this.deletingMaterial()) this.materialPendingDelete.set(null);
+  }
+
+  protected confirmRemoveMaterial(): void {
+    const file = this.materialPendingDelete();
+    if (!file || this.deletingMaterial()) return;
+    this.deletingMaterial.set(true);
+    this.materialDeleteError.set('');
     this.classService.deleteFile(file.id).subscribe({
       next: () => {
-        this.toast.show(`"${file.original_name}" removed from the lesson.`);
+        this.deletingMaterial.set(false);
+        this.materialPendingDelete.set(null);
+        this.toast.show(`"${file.original_name}" deleted from the lesson.`);
         this.refreshLessons();
       },
       error: (error) => {
-        this.uploadError.set(error?.error?.message || 'Could not remove the file.');
+        this.deletingMaterial.set(false);
+        this.materialDeleteError.set(error?.error?.message || 'Could not delete this material.');
       },
     });
   }
@@ -276,6 +404,9 @@ export class TeacherClass implements OnInit {
     const payload = {
       title: value.title ?? '',
       description: value.description ?? '',
+      session_date: value.session_date ?? '',
+      instructions: value.instructions ?? '',
+      published: Boolean(value.published),
     };
     const stagedFile = this.selectedMaterialFile();
 
@@ -445,6 +576,14 @@ export class TeacherClass implements OnInit {
         );
       },
       error: () => this.lessons.set([]),
+    });
+    this.loadAssignments(classId);
+  }
+
+  private loadAssignments(classId: number): void {
+    this.classService.getAssignments({ class_id: classId, per_page: 100 }).subscribe({
+      next: (result) => this.assignments.set(result.data),
+      error: () => this.toast.show('Could not load class assignments.'),
     });
   }
 }

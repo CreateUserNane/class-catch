@@ -25,6 +25,9 @@
         <span>My Classes</span>
       </a>
       @if (role() === 'student') {
+        <a class="nav-item" routerLink="/dashboard/student/catch-up" [class.active]="isCatchUpActive()" [attr.aria-current]="isCatchUpActive() ? 'page' : null">
+          <span class="material-symbols-outlined">assignment</span><span>Catch Up</span>
+        </a>
         <a class="nav-item" routerLink="/dashboard/student/lessons" [class.active]="isLessonsActive()" [attr.aria-current]="isLessonsActive() ? 'page' : null">
           <span class="material-symbols-outlined">menu_book</span><span>Lessons</span>
         </a>
@@ -108,8 +111,8 @@
     <span class="material-symbols-outlined">folder</span><span>My Classes</span>
   </button>
   @if (role() === 'student') {
-    <a class="mobile-nav-item" routerLink="/dashboard/student/lessons" [class.active]="isLessonsActive()" [attr.aria-current]="isLessonsActive() ? 'page' : null">
-      <span class="material-symbols-outlined">menu_book</span><span>Lessons</span>
+    <a class="mobile-nav-item" routerLink="/dashboard/student/catch-up" [class.active]="isCatchUpActive()" [attr.aria-current]="isCatchUpActive() ? 'page' : null">
+      <span class="material-symbols-outlined">assignment</span><span>Catch Up</span>
     </a>
     <a class="mobile-nav-item" routerLink="/dashboard/student/saved" [class.active]="isSavedActive()" [attr.aria-current]="isSavedActive() ? 'page' : null">
       <span class="material-symbols-outlined">bookmark</span><span>Saved</span>

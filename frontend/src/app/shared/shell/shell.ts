@@ -91,6 +91,10 @@ export class AppShell implements OnInit {
     return this.normalizedPath().startsWith('/dashboard/student/saved');
   }
 
+  protected isCatchUpActive(): boolean {
+    return this.normalizedPath().startsWith('/dashboard/student/catch-up');
+  }
+
   protected isReviewActive(): boolean {
     return this.normalizedPath().startsWith('/dashboard/teacher/review');
   }

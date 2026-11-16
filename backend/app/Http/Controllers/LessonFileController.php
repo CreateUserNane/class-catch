@@ -21,6 +21,9 @@ class LessonFileController extends Controller
         if (! $this->canView($user, $schoolClass)) {
             abort(403, 'You cannot view files for this lesson.');
         }
+        if ($user->role === 'student' && $lesson->published_at === null) {
+            abort(404, 'This recap is not published.');
+        }
 
         return response()->json($this->visibleFiles($lesson, $user));
     }

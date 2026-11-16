@@ -499,3 +499,20 @@
     min-width: 0;
   }
 }
+.teacher-assignments { display: grid; gap: 16px; margin-top: 20px; }
+.powerpoint-confirm-overlay { z-index: 130; }
+.powerpoint-confirm-overlay .alert-info > span:last-child { min-width:0; overflow-wrap:anywhere; }
+.upload-confirm-overlay { z-index: 1200; }
+.upload-confirm-overlay .modal-body > p { margin:6px 0 0; }
+.assignment-form { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.assignment-form > .row { grid-column: 1 / -1; }
+.publish-toggle { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; }
+.publish-toggle input { accent-color:#4338ca; }
+.teacher-assignment-list { display: grid; }
+.teacher-assignment-row { border-top: 1px solid #e5e7eb; padding: 14px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.teacher-assignment-row p { margin: 5px 0; }
+.material-delete-btn { color:#b91c1c; }
+.material-delete-btn:hover { background:#fee2e2; }
+.lesson-delete-btn { color:#b91c1c; background:transparent; }
+.lesson-delete-btn:hover { color:#991b1b; background:#fee2e2; }
+@media (max-width: 650px) { .assignment-form { grid-template-columns: 1fr; } .teacher-assignment-row { flex-direction: column; } }

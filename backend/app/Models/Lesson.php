@@ -9,10 +9,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['class_id', 'teacher_id', 'title', 'description'])]
+#[Fillable(['class_id', 'teacher_id', 'title', 'description', 'session_date', 'instructions', 'published_at'])]
 class Lesson extends Model
 {
     use HasFactory;
+
+    protected function casts(): array
+    {
+        return ['published_at' => 'immutable_datetime'];
+    }
 
     public function schoolClass(): BelongsTo
     {
@@ -27,6 +32,11 @@ class Lesson extends Model
     public function files(): HasMany
     {
         return $this->hasMany(LessonFile::class, 'lesson_id');
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class);
     }
 
     public function summary(): HasOne

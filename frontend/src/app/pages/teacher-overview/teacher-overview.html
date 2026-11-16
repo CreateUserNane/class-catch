@@ -5,6 +5,7 @@
       <div><p class="eyebrow">TEACHER WORKSPACE</p><h1>Welcome back, {{ user()?.name }}</h1><p class="muted">A quick view of your classes and what needs attention.</p></div>
       <a class="btn btn-dark" routerLink="/dashboard/teacher/classes"><span class="material-symbols-outlined">folder_open</span> My Classes <span class="material-symbols-outlined">arrow_forward</span></a>
     </div>
+    <p class="evaluation-link"><a routerLink="/system-evaluation">Share feedback about ClassCatch</a></p>
 
     @if (error()) { <div class="alert alert-error"><span class="material-symbols-outlined">error</span>{{ error() }}</div> }
 

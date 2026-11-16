@@ -27,6 +27,7 @@
         <div class="hero-head">
           <div class="stack-sm">
             <div class="class-name-with-accent"><span class="class-accent-dot" [attr.data-accent]="classAccent(schoolClass()?.id ?? 0)" aria-hidden="true"></span><h1 class="class-title">{{ className() }}</h1></div>
+            @if (schoolClass()?.subject) { <span class="badge badge-indigo">{{ schoolClass()?.subject }}</span> }
             <div class="row wrap class-meta">
               <button type="button" class="code-chip mono" (click)="copyCode(classCode())" title="Click to copy class code">
                 <span>{{ classCode() }}</span>
@@ -41,6 +42,7 @@
             <span class="material-symbols-outlined">add</span>
             Create Lesson
           </button>
+          <button type="button" class="btn btn-outline" (click)="openClassEdit()"><span class="material-symbols-outlined">edit</span> Edit Class Details</button>
         </div>
 
         <div class="rep-bar">
@@ -116,7 +118,7 @@
                       <span class="material-symbols-outlined">edit</span>
                       Edit Lesson
                     </button>
-                    <button type="button" class="btn btn-danger btn-icon btn-sm" (click)="openDeleteModal(view)" title="Delete Lesson">
+                    <button type="button" class="btn btn-icon btn-sm lesson-delete-btn" (click)="openDeleteModal(view)" title="Delete lesson" aria-label="Delete lesson">
                       <span class="material-symbols-outlined">delete</span>
                     </button>
                   </div>
@@ -131,6 +133,9 @@
                           <span class="material-file-name">{{ file.original_name }}</span>
                           <button type="button" class="btn btn-icon material-download-btn" (click)="openFileUrl(file.url)" [attr.aria-label]="'Download or open ' + file.original_name" title="Download or open file">
                             <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                          </button>
+                          <button type="button" class="btn btn-icon material-delete-btn" (click)="removeMaterial(file)" [attr.aria-label]="'Delete ' + file.original_name" title="Delete material">
+                            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
                           </button>
                         </span>
                       }
@@ -299,7 +304,35 @@
         }
       </section>
 
+      <section class="card card-pad teacher-assignments">
+        <div class="section-head"><h2 class="section-title">Assignments and deadlines</h2></div>
+        <form class="assignment-form" [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()">
+          <label class="field"><span>Assignment title</span><input class="input" formControlName="title" /></label>
+          <label class="field"><span>Instructions</span><textarea class="textarea" rows="2" formControlName="instructions"></textarea></label>
+          <label class="field"><span>Due date</span><input class="input" type="date" formControlName="due_date" /></label>
+          <label class="field"><span>Related recap (Optional)</span><select class="select" formControlName="lesson_id"><option value="">No specific recap</option>@for (view of lessons(); track view.lesson.id) { <option [value]="view.lesson.id">{{ view.lesson.title }}{{ view.lesson.session_date ? ' · ' + view.lesson.session_date : '' }}</option> }</select></label>
+          <div class="row wrap"><button class="btn btn-dark btn-sm" type="submit" [disabled]="savingAssignment()">{{ editingAssignmentId() ? 'Save assignment' : 'Add assignment' }}</button>@if (editingAssignmentId()) { <button class="btn btn-outline btn-sm" type="button" (click)="editingAssignmentId.set(null); assignmentForm.reset()">Cancel edit</button> }</div>
+        </form>
+        @if (assignments().length === 0) { <p class="muted small">No assignments have been created for this class.</p> }
+        <div class="teacher-assignment-list">@for (assignment of assignments(); track assignment.id) {
+          <article class="teacher-assignment-row"><div><strong>{{ assignment.title }}</strong><p class="tiny muted">{{ assignment.due_at ? ('Due ' + (assignment.due_at | date:'mediumDate')) : 'No due date' }}{{ assignment.lesson?.title ? ' · ' + assignment.lesson?.title : '' }}</p><p class="small">{{ assignment.instructions }}</p></div><div class="row"><button type="button" class="btn btn-outline btn-sm" (click)="editAssignment(assignment)">Edit</button><button type="button" class="btn btn-danger btn-sm" (click)="removeAssignment(assignment)">Delete</button></div></article>
+        }</div>
+      </section>
+
       <!-- Lesson Create / Edit Modal -->
+      @if (classEditOpen()) {
+        <div class="modal-overlay" (click)="classEditOpen.set(false)">
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-class-title" (click)="$event.stopPropagation()">
+            <div class="modal-header"><h2 class="modal-title" id="edit-class-title">Edit Class Details</h2><button type="button" class="modal-close" (click)="classEditOpen.set(false)" aria-label="Close">×</button></div>
+            <form [formGroup]="classForm" (ngSubmit)="saveClassDetails()"><div class="modal-body stack">
+              <label class="field"><span>Class name</span><input class="input" formControlName="name" /></label>
+              <label class="field"><span>Subject</span><input class="input" formControlName="subject" placeholder="e.g. Biology" /></label>
+              <label class="field"><span>Description</span><textarea class="textarea" rows="3" formControlName="description"></textarea></label>
+            </div><div class="modal-footer"><button type="button" class="btn btn-outline" (click)="classEditOpen.set(false)">Cancel</button><button class="btn btn-dark" type="submit" [disabled]="savingClass()">Save Details</button></div></form>
+          </div>
+        </div>
+      }
+
       @if (lessonModalOpen()) {
         <div class="modal-overlay" (click)="closeLessonModal()">
           <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lesson-modal-title" (click)="$event.stopPropagation()">
@@ -322,6 +355,22 @@
                   <label for="lessonDescription">Short Description (Optional)</label>
                   <textarea id="lessonDescription" class="textarea" formControlName="description" rows="2" placeholder="Key learning objectives or agenda..."></textarea>
                 </div>
+
+                <div class="field">
+                  <label for="sessionDate">Class session date <span class="tiny danger">*</span></label>
+                  <input id="sessionDate" class="input" type="date" formControlName="session_date" required aria-required="true" />
+                  @if (form.controls.session_date.touched && form.controls.session_date.hasError('required')) { <span class="field-error">A class session date is required.</span> }
+                  @if (form.controls.session_date.touched && form.controls.session_date.hasError('date')) { <span class="field-error">Enter a valid class session date.</span> }
+                  <span class="tiny muted">Use the date the class met, not the date you create this recap.</span>
+                </div>
+
+                <div class="field">
+                  <label for="instructions">Instructions and catch-up notes <span class="tiny danger">*</span></label>
+                  <textarea id="instructions" class="textarea" formControlName="instructions" rows="5" required aria-required="true" placeholder="Topics discussed, announcements, activities, and what absent students need to know..."></textarea>
+                  @if (form.controls.instructions.touched && form.controls.instructions.hasError('required')) { <span class="field-error">Instructions and catch-up notes are required.</span> }
+                </div>
+
+                <label class="publish-toggle"><input type="checkbox" formControlName="published" /><span>Publish this recap for approved students</span></label>
 
                 <div class="field stack-sm">
                   <label class="field-label">Lesson Materials</label>
@@ -390,7 +439,53 @@
         </div>
       }
 
+      @if (pendingMaterialFile(); as pendingFile) {
+        <div class="modal-overlay powerpoint-confirm-overlay upload-confirm-overlay" (click)="cancelMaterialConfirmation()">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="material-confirm-title" aria-describedby="material-confirm-message" (click)="$event.stopPropagation()">
+            <header class="modal-header">
+              <h2 class="modal-title" id="material-confirm-title">{{ pendingFile.name.toLowerCase().endsWith('.pdf') ? 'Confirm PDF upload' : 'Confirm PowerPoint upload' }}</h2>
+              <button type="button" class="modal-close" (click)="cancelMaterialConfirmation()" aria-label="Cancel material upload">×</button>
+            </header>
+            <div class="modal-body">
+              <div class="alert alert-info" id="material-confirm-message" role="alert">
+                <span class="material-symbols-outlined">help</span>
+                <span>Are you sure you want to upload <strong>{{ pendingFile.name }}</strong> to <strong>{{ form.controls.title.value || 'this lesson' }}</strong>?</span>
+              </div>
+              <span class="tiny muted">File size: {{ pendingFile.size | fileSize }}</span>
+              <p class="tiny muted">The material will upload when you save the lesson.</p>
+            </div>
+            <footer class="modal-footer">
+              <button type="button" class="btn btn-outline" (click)="cancelMaterialConfirmation()">Cancel</button>
+              <button type="button" class="btn btn-indigo" (click)="confirmMaterialFile()">
+                <span class="material-symbols-outlined">upload</span> {{ pendingFile.name.toLowerCase().endsWith('.pdf') ? 'Yes, Upload PDF' : pendingFile.name.toLowerCase().endsWith('.ppt') || pendingFile.name.toLowerCase().endsWith('.pptx') ? 'Yes, Upload PowerPoint' : 'Yes, Upload Material' }}
+              </button>
+            </footer>
+          </section>
+        </div>
+      }
+
       <!-- Delete Confirmation Modal -->
+      @if (materialPendingDelete(); as pendingMaterial) {
+        <div class="modal-overlay" (click)="cancelMaterialDelete()">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-material-title" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h2 class="modal-title" id="delete-material-title">Delete lesson material?</h2>
+              <button type="button" class="modal-close" [disabled]="deletingMaterial()" (click)="cancelMaterialDelete()" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body stack">
+              <p>Delete <strong>{{ pendingMaterial.original_name }}</strong> from this lesson? Students will no longer be able to access it.</p>
+              @if (materialDeleteError()) { <div class="alert alert-error" role="alert">{{ materialDeleteError() }}</div> }
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline" [disabled]="deletingMaterial()" (click)="cancelMaterialDelete()">Cancel</button>
+              <button type="button" class="btn btn-danger" [disabled]="deletingMaterial()" (click)="confirmRemoveMaterial()">
+                @if (deletingMaterial()) { <span class="spinner light"></span> Deleting… } @else { <span class="material-symbols-outlined">delete</span> Delete Material }
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+
       @if (deleteLessonView()) {
         <div class="modal-overlay" (click)="closeDeleteModal()">
           <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-lesson-title" (click)="$event.stopPropagation()">

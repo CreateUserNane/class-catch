@@ -9,6 +9,9 @@ export interface Lesson {
   teacher_id: number;
   title: string;
   description: string | null;
+  session_date?: string | null;
+  instructions?: string | null;
+  published_at?: string | null;
   teacher?: User;
   school_class?: SchoolClass;
   files?: LessonFile[];

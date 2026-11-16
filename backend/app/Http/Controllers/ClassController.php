@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\ClassUpdated;
 use App\Models\ClassMembership;
 use App\Models\SchoolClass;
 use App\Models\User;
@@ -48,6 +49,23 @@ class ClassController extends Controller
         return response()->json($schoolClass);
     }
 
+    public function update(Request $request, SchoolClass $schoolClass)
+    {
+        $user = $request->user();
+        if ($user->role !== 'teacher' || $schoolClass->teacher_id !== $user->id) {
+            abort(403, 'Only the class teacher can update class details.');
+        }
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'subject' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
+        ]);
+        $schoolClass->update($validated);
+        ClassUpdated::dispatchSafely($schoolClass->id, 'class.updated');
+
+        return response()->json($schoolClass->fresh()->load(['teacher', 'representative']));
+    }
+
     public function store(Request $request)
     {
         $user = $request->user();
@@ -55,12 +73,14 @@ class ClassController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'subject' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $class = SchoolClass::create([
             'teacher_id' => $user->id,
             'name' => $validated['name'],
+            'subject' => $validated['subject'] ?? null,
             'description' => $validated['description'] ?? null,
             'code' => $this->generateUniqueCode(),
             'representative_id' => null,

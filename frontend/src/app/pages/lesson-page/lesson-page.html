@@ -36,10 +36,16 @@
             <span class="dot">·</span>
             <span class="strong small">Created:</span>
             <span class="muted small">{{ formatDate(createdAt()) }}</span>
+            @if (lesson()?.session_date) {
+              <span class="dot">·</span><span class="strong small">Class session:</span><span class="muted small">{{ lesson()?.session_date }}</span>
+            }
           </div>
 
           @if (description()) {
             <p class="lesson-desc">{{ description() }}</p>
+          }
+          @if (lesson()?.instructions) {
+            <section class="recap-instructions"><h2>Classroom instructions and catch-up notes</h2><p>{{ lesson()?.instructions }}</p></section>
           }
         </div>
 
@@ -96,19 +102,38 @@
                 </div>
               } @else {
                 @for (file of materials(); track file.id) {
-                  <div class="file-row">
-                    <div class="file-icon">
-                      <span class="material-symbols-outlined">{{ materialIcon(file.original_name) }}</span>
+                  <div class="material-file-item">
+                    <div class="file-row">
+                      <div class="file-icon">
+                        <span class="material-symbols-outlined">{{ materialIcon(file.original_name) }}</span>
+                      </div>
+                      <div class="grow stack-sm" style="gap: 2px">
+                        <span class="small truncate strong">{{ file.original_name }}</span>
+                        <span class="tiny muted">
+                          {{ file.uploader?.name }} uploaded {{ formatDate(file.created_at) }} &bull; {{ file.size | fileSize }}
+                        </span>
+                      </div>
+                      <div class="material-file-actions">
+                        <button type="button" class="btn btn-ghost btn-sm btn-icon material-download-btn" (click)="openFile(file.url)" [attr.aria-label]="'Download or open ' + file.original_name" title="Download or open file">
+                          <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                        </button>
+                        @if (canGenerateSummary()) {
+                          <button type="button" class="btn btn-icon material-delete-btn" [disabled]="deletingMaterialId() !== null" (click)="deleteMaterial(file)" [attr.aria-label]="'Delete ' + file.original_name" title="Delete material">
+                            @if (deletingMaterialId() === file.id) { <span class="spinner"></span> } @else { <span class="material-symbols-outlined" aria-hidden="true">delete</span> }
+                          </button>
+                        }
+                      </div>
                     </div>
-                    <div class="grow stack-sm" style="gap: 2px">
-                      <span class="small truncate strong">{{ file.original_name }}</span>
-                      <span class="tiny muted">
-                        {{ file.uploader?.name }} uploaded {{ formatDate(file.created_at) }} &bull; {{ file.size | fileSize }}
-                      </span>
-                    </div>
-                    <button type="button" class="btn btn-ghost btn-sm btn-icon material-download-btn" (click)="openFile(file.url)" [attr.aria-label]="'Download or open ' + file.original_name" title="Download or open file">
-                      <span class="material-symbols-outlined" aria-hidden="true">download</span>
-                    </button>
+                    @if (materialPendingDelete()?.id === file.id) {
+                      <div class="photo-delete-confirm material-delete-confirm" role="group" aria-label="Confirm material deletion">
+                        <span>Delete this material from the lesson? Students will no longer be able to access it.</span>
+                        <div class="row">
+                          <button type="button" class="btn btn-outline btn-sm" (click)="cancelMaterialDelete()">Cancel</button>
+                          <button type="button" class="btn btn-danger btn-sm" [disabled]="deletingMaterialId() !== null" (click)="confirmMaterialDelete()">Delete material</button>
+                        </div>
+                      </div>
+                    }
+                    @if (materialDeleteErrorId() === file.id) { <div class="alert alert-error"><span>Could not delete this material. Try again.</span></div> }
                   </div>
                 }
               }

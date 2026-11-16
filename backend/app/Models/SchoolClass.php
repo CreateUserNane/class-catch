@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['teacher_id', 'name', 'description', 'code', 'representative_id'])]
+#[Fillable(['teacher_id', 'name', 'subject', 'description', 'code', 'representative_id'])]
 class SchoolClass extends Model
 {
     use HasFactory;
@@ -33,6 +33,11 @@ class SchoolClass extends Model
     public function memberships(): HasMany
     {
         return $this->hasMany(ClassMembership::class, 'class_id');
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class, 'class_id');
     }
 
     public function members(): HasMany

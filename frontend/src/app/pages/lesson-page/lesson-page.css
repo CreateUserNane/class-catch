@@ -529,3 +529,11 @@
   color: var(--danger, #b91c1c);
   font-size: 0.9rem;
 }
+.material-file-item { display:grid; gap:8px; }
+.material-file-actions { display:flex; align-items:center; gap:6px; }
+.material-delete-btn { color:#b91c1c; }
+.material-delete-btn:hover:not(:disabled) { background:#fee2e2; }
+.material-delete-confirm { margin-left:52px; }
+.recap-instructions { margin-top: 12px; padding: 14px 16px; border-left: 3px solid #4f46e5; background: #f8f8ff; border-radius: 0 10px 10px 0; }
+.recap-instructions h2 { margin: 0 0 6px; font-size: 15px; }
+.recap-instructions p { margin: 0; white-space: pre-wrap; }

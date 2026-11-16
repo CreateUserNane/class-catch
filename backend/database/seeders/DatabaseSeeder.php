@@ -67,6 +67,7 @@ class DatabaseSeeder extends Seeder
             'teacher_id' => $teacher->id,
             'title' => 'The First Law of Thermodynamics',
             'description' => 'Energy conservation, internal energy, and heat transfer.',
+            'published_at' => now(),
         ]);
 
         Lesson::create([
@@ -74,6 +75,7 @@ class DatabaseSeeder extends Seeder
             'teacher_id' => $teacher->id,
             'title' => 'Entropy and the Second Law',
             'description' => 'Disorder, heat engines, and irreversible processes.',
+            'published_at' => now(),
         ]);
 
         Lesson::create([
@@ -81,6 +83,7 @@ class DatabaseSeeder extends Seeder
             'teacher_id' => $teacher->id,
             'title' => 'Introduction to Reaction Mechanisms',
             'description' => 'Nucleophiles, electrophiles, and curly-arrow notation.',
+            'published_at' => now(),
         ]);
 
         // A real, readable PDF material so AI summaries can be generated out of the box.
@@ -88,11 +91,11 @@ class DatabaseSeeder extends Seeder
         $this->writeDemoPdf(
             Storage::disk('public')->path($materialPath),
             'Thermodynamics is the branch of physics that deals with heat, work and temperature. '
-            . 'The first law states that energy cannot be created or destroyed in an isolated system; '
-            . 'it can only change forms. The second law introduces entropy: the total entropy of an '
-            . 'isolated system can never decrease over time. Heat engines convert thermal energy into '
-            . 'mechanical work, and their efficiency is bounded by the Carnot cycle. The third law '
-            . 'states that as temperature approaches absolute zero, entropy approaches a constant minimum.'
+            .'The first law states that energy cannot be created or destroyed in an isolated system; '
+            .'it can only change forms. The second law introduces entropy: the total entropy of an '
+            .'isolated system can never decrease over time. Heat engines convert thermal energy into '
+            .'mechanical work, and their efficiency is bounded by the Carnot cycle. The third law '
+            .'states that as temperature approaches absolute zero, entropy approaches a constant minimum.'
         );
 
         LessonFile::create([
@@ -110,12 +113,12 @@ class DatabaseSeeder extends Seeder
             'lesson_file_id' => null,
             'type' => 'summary',
             'content' => "# Lesson Summary: The First Law of Thermodynamics\n\n"
-                . "## Overview\nThermodynamics studies how heat, work and temperature relate to energy and matter.\n\n"
-                . "## Key Concepts\n- **First Law:** Energy cannot be created or destroyed, only transferred or converted.\n"
-                . "- **Internal Energy:** Changes equal heat added to the system minus work done by the system.\n"
-                . "- **Second Law:** The entropy of an isolated system never decreases.\n\n"
-                . "## Takeaways\n1. Total energy in an isolated system is constant.\n"
-                . '2. Heat engines are bounded by the Carnot efficiency.',
+                ."## Overview\nThermodynamics studies how heat, work and temperature relate to energy and matter.\n\n"
+                ."## Key Concepts\n- **First Law:** Energy cannot be created or destroyed, only transferred or converted.\n"
+                ."- **Internal Energy:** Changes equal heat added to the system minus work done by the system.\n"
+                ."- **Second Law:** The entropy of an isolated system never decreases.\n\n"
+                ."## Takeaways\n1. Total energy in an isolated system is constant.\n"
+                .'2. Heat engines are bounded by the Carnot efficiency.',
         ]);
 
         // A real demo whiteboard image plus a stored explanation for the student lesson view.
@@ -137,10 +140,10 @@ class DatabaseSeeder extends Seeder
             'lesson_file_id' => $photo->id,
             'type' => 'explanation',
             'content' => "This whiteboard shows a simple energy-flow diagram from today's lesson. "
-                . "The blue box represents the system (for example, a gas in a cylinder), and the orange "
-                . "box represents the surroundings. The arrow between them illustrates energy being "
-                . "transferred as heat or work, which is exactly what the first law of thermodynamics "
-                . 'describes: energy is conserved, only its form changes.',
+                .'The blue box represents the system (for example, a gas in a cylinder), and the orange '
+                .'box represents the surroundings. The arrow between them illustrates energy being '
+                .'transferred as heat or work, which is exactly what the first law of thermodynamics '
+                .'describes: energy is conserved, only its form changes.',
         ]);
     }
 

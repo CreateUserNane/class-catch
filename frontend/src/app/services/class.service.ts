@@ -6,6 +6,7 @@ import { Lesson } from '../models/lesson';
 import { LessonFile } from '../models/lesson-file';
 import { AiSummary } from '../models/ai-summary';
 import { User } from '../models/user';
+import { Assignment, Paginated, TaskProgressStatus } from '../models/assignment';
 
 @Injectable({
   providedIn: 'root',
@@ -47,10 +48,56 @@ export class ClassService {
     );
   }
 
-  createClass(payload: { name: string; description?: string }): Observable<SchoolClass> {
+  createClass(payload: { name: string; subject?: string; description?: string }): Observable<SchoolClass> {
     return this.http.post<SchoolClass>(`${this.apiUrl}/classes`, payload, {
       headers: this.authHeaders(),
     });
+  }
+
+  updateClass(classId: number, payload: Partial<{ name: string; subject: string | null; description: string | null }>): Observable<SchoolClass> {
+    return this.http.put<SchoolClass>(`${this.apiUrl}/classes/${classId}`, payload, { headers: this.authHeaders() });
+  }
+
+  getAssignments(filters: Record<string, string | number> = {}): Observable<Paginated<Assignment>> {
+    return this.http.get<Paginated<Assignment>>(`${this.apiUrl}/assignments`, {
+      headers: this.authHeaders(), params: filters,
+    });
+  }
+
+  createAssignment(classId: number, payload: { title: string; instructions: string; due_at?: string | null; lesson_id?: number | null }): Observable<Assignment> {
+    return this.http.post<Assignment>(`${this.apiUrl}/classes/${classId}/assignments`, payload, { headers: this.authHeaders() });
+  }
+
+  updateAssignment(id: number, payload: Partial<{ title: string; instructions: string; due_at: string | null; lesson_id: number | null }>): Observable<Assignment> {
+    return this.http.put<Assignment>(`${this.apiUrl}/assignments/${id}`, payload, { headers: this.authHeaders() });
+  }
+
+  deleteAssignment(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/assignments/${id}`, { headers: this.authHeaders() });
+  }
+
+  updateAssignmentProgress(id: number, status: TaskProgressStatus): Observable<{ status: TaskProgressStatus; deadline_status: string }> {
+    return this.http.put<{ status: TaskProgressStatus; deadline_status: string }>(`${this.apiUrl}/assignments/${id}/progress`, { status }, { headers: this.authHeaders() });
+  }
+
+  reportMissedDate(classId: number, missedDate: string): Observable<{ recap: Lesson | null; message: string | null }> {
+    return this.http.post<{ recap: Lesson | null; message: string | null }>(`${this.apiUrl}/missed-dates`, { class_id: classId, missed_date: missedDate }, { headers: this.authHeaders() });
+  }
+
+  getRecaps(filters: Record<string, string | number> = {}): Observable<Paginated<Lesson>> {
+    return this.http.get<Paginated<Lesson>>(`${this.apiUrl}/recaps`, { headers: this.authHeaders(), params: filters });
+  }
+
+  submitEvaluation(payload: { consented: boolean; responses: Record<string, number>; comments?: string }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/system-evaluation`, payload, { headers: this.authHeaders() });
+  }
+
+  getEvaluationResults(): Observable<Record<string, unknown>> {
+    return this.http.get<Record<string, unknown>>(`${this.apiUrl}/system-evaluation/results`, { headers: this.authHeaders() });
+  }
+
+  exportEvaluationResults(): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/system-evaluation/export`, { headers: this.authHeaders(), responseType: 'blob' });
   }
 
   joinClass(code: string): Observable<{ message: string; status: 'pending' }> {
@@ -89,7 +136,7 @@ export class ClassService {
     });
   }
 
-  createLesson(classId: number, payload: { title: string; description?: string }): Observable<Lesson> {
+  createLesson(classId: number, payload: { title: string; description?: string; session_date: string; instructions: string; published?: boolean }): Observable<Lesson> {
     return this.http.post<Lesson>(`${this.apiUrl}/classes/${classId}/lessons`, payload, {
       headers: this.authHeaders(),
     });

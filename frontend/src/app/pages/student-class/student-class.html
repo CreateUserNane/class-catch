@@ -29,6 +29,7 @@
             <div class="row wrap">
               <span class="class-accent-dot" [attr.data-accent]="classAccent(schoolClass()?.id ?? 0)" aria-hidden="true"></span>
               <h1 class="class-title">{{ className() }}</h1>
+              @if (schoolClass()?.subject) { <span class="badge badge-indigo">{{ schoolClass()?.subject }}</span> }
               @if (isRepresentative()) {
                 <span class="badge badge-indigo">
                   <span class="material-symbols-outlined">photo_camera</span>
@@ -119,7 +120,7 @@
                           </span>
                         }
                       </div>
-                      <span class="tiny muted">{{ lesson.created_at | date: 'MMM d, y' }}</span>
+                      <span class="tiny muted">{{ (lesson.session_date ?? lesson.created_at) | date: 'MMM d, y' }}</span>
                     </div>
 
                     @if (lesson.description) {

@@ -53,6 +53,10 @@ class AiExplanationController extends Controller
         if (! $this->canView($user, $schoolClass)) {
             abort(403, 'You cannot view this photo explanation.');
         }
+        $lesson = $lessonFile->lesson;
+        if ($user->role === 'student' && $lesson->published_at === null) {
+            abort(404, 'This recap is not published.');
+        }
 
         $explanation = AiSummary::where('lesson_file_id', $lessonFile->id)
             ->where('type', 'explanation')

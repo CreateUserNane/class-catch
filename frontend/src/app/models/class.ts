@@ -20,6 +20,7 @@ export interface SchoolClass {
   id: number;
   teacher_id: number;
   name: string;
+  subject?: string | null;
   description: string | null;
   code: string;
   representative_id: number | null;

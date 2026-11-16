@@ -47,6 +47,9 @@ class AiSummaryController extends Controller
         if (! $this->canView($user, $schoolClass)) {
             abort(403, 'You cannot view this lesson summary.');
         }
+        if ($user->role === 'student' && $lesson->published_at === null) {
+            abort(404, 'This recap is not published.');
+        }
 
         $summary = AiSummary::where('lesson_id', $lesson->id)
             ->where('type', 'summary')

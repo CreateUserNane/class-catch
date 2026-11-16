@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Closure;
 use App\Models\User;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -43,7 +43,7 @@ class AuthController extends Controller
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => $this->presentUser($user),
             'token' => $token,
         ], 201);
     }
@@ -66,7 +66,7 @@ class AuthController extends Controller
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => $this->presentUser($user),
             'token' => $token,
         ]);
     }
@@ -82,6 +82,20 @@ class AuthController extends Controller
 
     public function user(Request $request)
     {
-        return response()->json($request->user());
+        return response()->json($this->presentUser($request->user()));
+    }
+
+    private function presentUser(User $user): array
+    {
+        return $user->toArray() + [
+            'can_view_evaluation_results' => $this->isEvaluationResearcher($user),
+        ];
+    }
+
+    private function isEvaluationResearcher(User $user): bool
+    {
+        $allowed = array_filter(array_map('trim', explode(',', (string) config('evaluation.researcher_emails'))));
+
+        return in_array(strtolower($user->email), array_map('strtolower', $allowed), true);
     }
 }

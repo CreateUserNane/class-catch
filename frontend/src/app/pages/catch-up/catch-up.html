@@ -1,0 +1,55 @@
+<app-shell role="student">
+  <div header class="shell-crumbs"><span class="shell-crumb-current">Catch Up</span></div>
+  <div class="page page-narrow paper-grain catchup-page">
+    <header class="catchup-heading"><div><p class="eyebrow">STUDENT WORKSPACE</p><h1>Catch up on class</h1><p class="muted">Find a recap for a missed date and keep track of your assignments.</p></div></header>
+    @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+
+    <section class="card card-pad catchup-section">
+      <div class="section-heading"><div><h2>Find a missed class recap</h2><p class="muted small">Choose an approved class and the session date you missed.</p></div></div>
+      <div class="recap-search">
+        <label class="field"><span>Class</span><select class="select" [ngModel]="selectedClass()" (ngModelChange)="selectedClass.set($event)"><option value="">Choose class</option>@for (item of classes(); track item.id) { <option [value]="item.id">{{ item.subject ? item.subject + ' · ' : '' }}{{ item.name }}</option> }</select></label>
+        <label class="field"><span>Missed session date</span><input class="input" type="date" [ngModel]="missedDate()" (ngModelChange)="missedDate.set($event)" /></label>
+        <button class="btn btn-dark" type="button" (click)="findRecap()">Find recap</button>
+      </div>
+      @if (notice()) {
+        @if (recap(); as item) {
+          <article class="recap-result"><div><span class="eyebrow">{{ item.session_date | date:'fullDate' }}</span><h3>{{ item.title }}</h3><p>{{ item.school_class?.subject || item.school_class?.name }}</p></div><a class="btn btn-outline" [routerLink]="['/lessons', item.id]">Open recap <span class="material-symbols-outlined">arrow_forward</span></a></article>
+        } @else { <p class="inline-notice" role="status">{{ notice() }}</p> }
+      }
+    </section>
+
+    <section class="card card-pad catchup-section">
+      <div class="section-heading"><div><h2>Available recaps</h2><p class="muted small">Published catch-up notes for your approved classes.</p></div></div>
+      <div class="recap-filters">
+        <label class="field"><span>Subject</span><select class="select" [ngModel]="recapSubject()" (ngModelChange)="recapSubject.set($event); recapPage.set(1); loadRecaps()"><option value="">All subjects</option>@for (item of subjects(); track item) { <option [value]="item">{{ item }}</option> }</select></label>
+        <label class="field"><span>Class</span><select class="select" [ngModel]="recapClass()" (ngModelChange)="recapClass.set($event); recapPage.set(1); loadRecaps()"><option value="">All classes</option>@for (item of classes(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
+        <label class="field"><span>Session date from</span><input class="input" type="date" [ngModel]="sessionFrom()" (ngModelChange)="sessionFrom.set($event); recapPage.set(1); loadRecaps()" /></label>
+        <label class="field"><span>Session date to</span><input class="input" type="date" [ngModel]="sessionTo()" (ngModelChange)="sessionTo.set($event); recapPage.set(1); loadRecaps()" /></label>
+        <label class="field"><span>Search recaps</span><input class="input" type="search" placeholder="Search recap titles" [ngModel]="recapSearch()" (ngModelChange)="recapSearch.set($event); recapPage.set(1); loadRecaps()" /></label>
+      </div>
+      @if (recaps().length === 0) { <div class="empty"><strong>No published recaps found</strong><span>Try another subject or date range.</span></div> }
+      <div class="task-list">@for (item of recaps(); track item.id) { <article class="recap-result"><div><span class="eyebrow">{{ item.session_date | date:'fullDate' }}</span><h3>{{ item.title }}</h3><p>{{ item.school_class?.subject || item.school_class?.name }} · {{ item.school_class?.name }}</p></div><a class="btn btn-outline" [routerLink]="['/lessons', item.id]">Open recap</a></article> }</div>
+      <div class="pagination-controls"><button class="btn btn-outline btn-sm" type="button" [disabled]="recapPage() <= 1" (click)="moveRecapPage(-1)">Previous</button><span class="tiny muted">Page {{ recapPage() }} of {{ recapLastPage() }}</span><button class="btn btn-outline btn-sm" type="button" [disabled]="recapPage() >= recapLastPage()" (click)="moveRecapPage(1)">Next</button></div>
+    </section>
+
+    <section class="card card-pad catchup-section">
+      <div class="section-heading"><div><h2>My tasks</h2><p class="muted small">Deadlines and progress for assignments in your classes.</p></div></div>
+      <div class="task-filters">
+        <label class="field"><span>Due from</span><input class="input" type="date" [ngModel]="dueFrom()" (ngModelChange)="dueFrom.set($event); taskPage.set(1); loadTasks()" /></label>
+        <label class="field"><span>Due to</span><input class="input" type="date" [ngModel]="dueTo()" (ngModelChange)="dueTo.set($event); taskPage.set(1); loadTasks()" /></label>
+        <label class="field"><span>Class</span><select class="select" [ngModel]="taskClass()" (ngModelChange)="taskClass.set($event); taskPage.set(1); loadTasks()"><option value="">All classes</option>@for (item of classes(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
+        <label class="field"><span>Subject</span><select class="select" [ngModel]="taskSubject()" (ngModelChange)="taskSubject.set($event); taskPage.set(1); loadTasks()"><option value="">All subjects</option>@for (item of subjects(); track item) { <option [value]="item">{{ item }}</option> }</select></label>
+        <label class="field"><span>Status</span><select class="select" [ngModel]="status()" (ngModelChange)="status.set($event); taskPage.set(1); loadTasks()"><option value="">All statuses</option><option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="due_soon">Due soon</option><option value="overdue">Overdue</option><option value="upcoming">Upcoming</option><option value="no_due_date">No due date</option></select></label>
+        <label class="field"><span>Search tasks</span><input class="input" type="search" placeholder="Search assignment titles" [ngModel]="taskSearch()" (ngModelChange)="taskSearch.set($event); taskPage.set(1); loadTasks()" /></label>
+        <button type="button" class="btn btn-outline btn-sm" (click)="resetFilters()">Reset filters</button>
+      </div>
+      @if (loading()) { <p class="muted" role="status">Loading tasks…</p> }
+      @else if (tasks().length === 0) { <div class="empty"><strong>No tasks match</strong><span>New assignments and matching filters will appear here.</span></div> }
+      @else { <div class="task-list">@for (task of tasks(); track task.id) {
+        <article class="task-row"><div class="task-copy"><div class="task-heading"><h3>{{ task.title }}</h3><span class="task-badge" [attr.data-status]="task.deadline_status">{{ task.deadline_status?.replace('_',' ') }}</span></div><p>{{ task.school_class?.subject || task.school_class?.name }} · {{ task.school_class?.name }}</p>@if (task.due_at) { <small>Due {{ task.due_at | date:'mediumDate' }}</small> } @else { <small>No due date</small> }<p>{{ task.instructions }}</p></div><label class="field progress-field"><span>Progress</span><select class="select" [ngModel]="task.status" (ngModelChange)="updateStatus(task, $event)"><option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></label></article>
+      }</div><div class="pagination-controls"><button class="btn btn-outline btn-sm" type="button" [disabled]="taskPage() <= 1" (click)="moveTaskPage(-1)">Previous</button><span class="tiny muted">Page {{ taskPage() }} of {{ taskLastPage() }}</span><button class="btn btn-outline btn-sm" type="button" [disabled]="taskPage() >= taskLastPage()" (click)="moveTaskPage(1)">Next</button></div> }
+    </section>
+    <a class="btn btn-outline" routerLink="/dashboard/student/lessons">Browse all lessons</a>
+    <p class="evaluation-link"><a routerLink="/system-evaluation">Share feedback about ClassCatch</a></p>
+  </div>
+</app-shell>

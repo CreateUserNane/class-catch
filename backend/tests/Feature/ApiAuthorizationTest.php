@@ -51,6 +51,7 @@ class ApiAuthorizationTest extends TestCase
             'teacher_id' => $this->teacher->id,
             'title' => 'Matter and energy',
             'description' => null,
+            'published_at' => now(),
         ]);
     }
 
@@ -97,6 +98,8 @@ class ApiAuthorizationTest extends TestCase
         $lessonResponse = $this->postJson('/api/classes/'.$this->schoolClass->id.'/lessons', [
             'title' => 'New lesson',
             'description' => 'Lesson description.',
+            'session_date' => '2026-11-12',
+            'instructions' => 'Review the attached lesson notes.',
         ])->assertCreated();
 
         $createdLessonId = $lessonResponse->json('id');

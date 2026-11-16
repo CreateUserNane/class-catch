@@ -53,6 +53,9 @@ export class LessonPage implements OnInit {
   protected readonly deletingPhotoId = signal<number | null>(null);
   protected readonly photoPendingDelete = signal<LessonFile | null>(null);
   protected readonly photoDeleteErrorId = signal<number | null>(null);
+  protected readonly materialPendingDelete = signal<LessonFile | null>(null);
+  protected readonly deletingMaterialId = signal<number | null>(null);
+  protected readonly materialDeleteErrorId = signal<number | null>(null);
 
   protected readonly uploadModalOpen = signal(false);
   protected readonly uploadingMaterial = signal(false);
@@ -307,6 +310,38 @@ export class LessonPage implements OnInit {
         this.deletingPhotoId.set(null);
         this.photoDeleteErrorId.set(file.id);
         this.toast.show(error?.error?.message || 'Could not delete this photo.');
+      },
+    });
+  }
+
+  protected deleteMaterial(file: LessonFile): void {
+    if (!this.canGenerateSummary() || file.type !== 'material' || this.deletingMaterialId() !== null) return;
+    this.materialPendingDelete.set(file);
+    this.materialDeleteErrorId.set(null);
+  }
+
+  protected cancelMaterialDelete(): void {
+    this.materialPendingDelete.set(null);
+  }
+
+  protected confirmMaterialDelete(): void {
+    const file = this.materialPendingDelete();
+    if (!file || this.deletingMaterialId() !== null) return;
+    this.materialPendingDelete.set(null);
+    this.deletingMaterialId.set(file.id);
+    this.materialDeleteErrorId.set(null);
+    this.classService.deleteFile(file.id).subscribe({
+      next: () => {
+        this.deletingMaterialId.set(null);
+        this.lesson.update((current) => current
+          ? { ...current, files: (current.files ?? []).filter((item) => item.id !== file.id) }
+          : current);
+        this.toast.show('Material removed from the lesson.');
+      },
+      error: (error) => {
+        this.deletingMaterialId.set(null);
+        this.materialDeleteErrorId.set(file.id);
+        this.toast.show(error?.error?.message || 'Could not delete this material.');
       },
     });
   }

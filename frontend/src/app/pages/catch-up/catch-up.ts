@@ -1,0 +1,97 @@
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { AppShell } from '../../shared/shell/shell';
+import { ClassService } from '../../services/class.service';
+import { SchoolClass } from '../../models/class';
+import { Assignment, TaskProgressStatus } from '../../models/assignment';
+import { Lesson } from '../../models/lesson';
+
+@Component({
+  selector: 'app-catch-up', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AppShell, DatePipe, FormsModule, RouterLink], templateUrl: './catch-up.html', styleUrl: './catch-up.css',
+})
+export class CatchUp implements OnInit {
+  private readonly api = inject(ClassService);
+  protected readonly classes = signal<SchoolClass[]>([]);
+  protected readonly tasks = signal<Assignment[]>([]);
+  protected readonly recaps = signal<Lesson[]>([]);
+  protected readonly recap = signal<Lesson | null>(null);
+  protected readonly notice = signal('');
+  protected readonly error = signal('');
+  protected readonly loading = signal(true);
+  protected readonly taskPage = signal(1);
+  protected readonly taskLastPage = signal(1);
+  protected readonly selectedClass = signal('');
+  protected readonly taskClass = signal('');
+  protected readonly missedDate = signal('');
+  protected readonly recapSubject = signal('');
+  protected readonly recapClass = signal('');
+  protected readonly taskSubject = signal('');
+  protected readonly taskSearch = signal('');
+  protected readonly dueFrom = signal('');
+  protected readonly dueTo = signal('');
+  protected readonly sessionFrom = signal('');
+  protected readonly sessionTo = signal('');
+  protected readonly recapSearch = signal('');
+  protected readonly recapPage = signal(1);
+  protected readonly recapLastPage = signal(1);
+  protected readonly status = signal('');
+  protected readonly subjects = computed(() => [...new Set(this.classes().map((item) => item.subject).filter((item): item is string => !!item))].sort());
+
+  ngOnInit(): void {
+    this.api.getJoinedClasses().subscribe({
+      next: (classes) => { this.classes.set(classes.filter((item) => item.membership_status === 'approved')); this.loadTasks(); this.loadRecaps(); },
+      error: () => { this.error.set('Could not load your classes.'); this.loading.set(false); },
+    });
+  }
+
+  protected findRecap(): void {
+    this.notice.set(''); this.error.set(''); this.recap.set(null);
+    if (!this.selectedClass() || !this.missedDate()) { this.error.set('Choose a class and the date you missed.'); return; }
+    this.api.reportMissedDate(Number(this.selectedClass()), this.missedDate()).subscribe({
+      next: (result) => { this.recap.set(result.recap); this.notice.set(result.message ?? 'Recap found for this class date.'); },
+      error: (err) => this.error.set(err?.error?.message || 'Could not find that recap.'),
+    });
+  }
+
+  protected loadTasks(): void {
+    this.loading.set(true);
+    const filters: Record<string, string | number> = {};
+    if (this.taskSubject()) filters['subject'] = this.taskSubject();
+    if (this.taskSearch()) filters['search'] = this.taskSearch();
+    if (this.dueFrom()) filters['due_from'] = this.dueFrom();
+    if (this.dueTo()) filters['due_to'] = this.dueTo();
+    if (this.status()) filters['status'] = this.status();
+    if (this.taskClass()) filters['class_id'] = this.taskClass();
+    filters['page'] = this.taskPage();
+    this.api.getAssignments(filters).subscribe({
+      next: (response) => { this.tasks.set(response.data); this.taskLastPage.set(response.last_page); this.loading.set(false); },
+      error: () => { this.error.set('Could not load your assignments.'); this.loading.set(false); },
+    });
+  }
+
+  protected loadRecaps(): void {
+    const filters: Record<string, string | number> = {};
+    if (this.recapSubject()) filters['subject'] = this.recapSubject();
+    if (this.recapClass()) filters['class_id'] = this.recapClass();
+    if (this.sessionFrom()) filters['from'] = this.sessionFrom();
+    if (this.sessionTo()) filters['to'] = this.sessionTo();
+    if (this.recapSearch()) filters['search'] = this.recapSearch();
+    filters['page'] = this.recapPage();
+    this.api.getRecaps(filters).subscribe({ next: (response) => { this.recaps.set(response.data); this.recapLastPage.set(response.last_page); }, error: () => this.error.set('Could not load available recaps.') });
+  }
+
+  protected updateStatus(task: Assignment, value: string): void {
+    const status = value as TaskProgressStatus;
+    this.api.updateAssignmentProgress(task.id, status).subscribe({
+      next: (result) => this.tasks.update((items) => items.map((item) => item.id === task.id ? { ...item, status, deadline_status: result.deadline_status as Assignment['deadline_status'] } : item)),
+      error: () => this.error.set('Could not update task progress. Please try again.'),
+    });
+  }
+
+  protected resetFilters(): void { this.recapSubject.set(''); this.recapClass.set(''); this.taskSubject.set(''); this.taskSearch.set(''); this.dueFrom.set(''); this.dueTo.set(''); this.sessionFrom.set(''); this.sessionTo.set(''); this.status.set(''); this.taskClass.set(''); this.recapSearch.set(''); this.taskPage.set(1); this.recapPage.set(1); this.loadTasks(); this.loadRecaps(); }
+  protected moveTaskPage(delta: number): void { this.taskPage.set(Math.max(1, Math.min(this.taskLastPage(), this.taskPage() + delta))); this.loadTasks(); }
+  protected moveRecapPage(delta: number): void { this.recapPage.set(Math.max(1, Math.min(this.recapLastPage(), this.recapPage() + delta))); this.loadRecaps(); }
+}

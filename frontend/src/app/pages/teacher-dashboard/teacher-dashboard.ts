@@ -32,6 +32,7 @@ export class TeacherClasses implements OnInit {
 
   protected readonly form = this.formBuilder.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
+    subject: [''],
     description: [''],
   });
 
@@ -63,6 +64,7 @@ export class TeacherClasses implements OnInit {
     this.classService
       .createClass({
         name: value.name ?? '',
+        subject: value.subject ?? '',
         description: value.description ?? '',
       })
       .subscribe({

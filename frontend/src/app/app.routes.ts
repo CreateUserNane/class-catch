@@ -13,11 +13,15 @@ import { TeacherHub } from './pages/teacher-hub/teacher-hub';
 import { AuthGuard } from './guards/auth.guard';
 import { AnyAuthenticatedGuard } from './guards/auth.guard';
 import { LandingPage } from './pages/landing/landing';
+import { CatchUp } from './pages/catch-up/catch-up';
+import { Evaluation } from './pages/system-evaluation/evaluation';
 
 export const routes: Routes = [
   { path: '', component: LandingPage },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+  { path: 'system-evaluation/results', component: Evaluation, canActivate: [AnyAuthenticatedGuard] },
+  { path: 'system-evaluation', component: Evaluation, canActivate: [AnyAuthenticatedGuard] },
   {
     path: 'dashboard/teacher/classes',
     component: TeacherClasses,
@@ -39,6 +43,11 @@ export const routes: Routes = [
     path: 'dashboard/teacher',
     component: TeacherDashboard,
     canActivate: [AuthGuard('teacher')],
+  },
+  {
+    path: 'dashboard/student/catch-up',
+    component: CatchUp,
+    canActivate: [AuthGuard('student')],
   },
   {
     path: 'dashboard/student/lessons',

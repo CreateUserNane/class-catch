@@ -3,4 +3,5 @@ export interface User {
   name: string;
   email: string;
   role: 'teacher' | 'student';
+  can_view_evaluation_results?: boolean;
 }

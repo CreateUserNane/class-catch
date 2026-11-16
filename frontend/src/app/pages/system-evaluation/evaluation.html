@@ -1,0 +1,33 @@
+<app-shell [role]="role()?.role ?? 'student'">
+  <div header class="shell-crumbs"><a class="shell-crumb-link" routerLink="/">ClassCatch</a><span class="shell-crumb-sep">/</span><span class="shell-crumb-current">System Evaluation</span></div>
+  <main class="page page-narrow paper-grain eval-page">
+    @if (isResults) {
+      <header><p class="eyebrow">RESEARCHER VIEW</p><h1>Evaluation results</h1><p class="muted">Aggregated participant responses. Individual account details are not displayed.</p></header>
+      @if (loadingResults()) { <p role="status">Loading results…</p> }
+      @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+      @if (results(); as report) {
+        <section class="card card-pad"><h2>Measured outcome</h2><p><strong>Participants:</strong> {{ report['total_participants'] }} ({{ report['teacher_count'] }} teachers, {{ report['student_count'] }} students)</p><p><strong>Actual measured score:</strong> {{ report['overall_mean'] ?? 'No responses yet' }} / 5.00</p><p><strong>Target:</strong> 4.00 / 5.00</p><p><strong>Result:</strong> {{ report['overall_mean'] === null ? 'Not measured' : report['target_achieved'] ? 'Target achieved' : 'Target not achieved' }}</p><button class="btn btn-outline" type="button" (click)="exportCsv()">Export CSV</button></section>
+        <section class="card card-pad"><h2>Question averages</h2><div class="results-table">@for (entry of objectEntries(report['question_averages']); track entry[0]) { <div><span>{{ entry[1]['label'] }}</span><strong>{{ entry[1]['average'] ?? '—' }}</strong></div> }</div></section>
+        <section class="card card-pad"><h2>Rating distribution</h2><div class="results-table">@for (entry of objectEntries(report['distribution']); track entry[0]) { <div><span>Rating {{ entry[0] }} / 5</span><strong>{{ entry[1] }}</strong></div> }</div></section>
+        <section class="card card-pad"><h2>Optional participant feedback</h2>@for (entry of objectEntries(report['comments']); track $index) { <blockquote>{{ entry[1]['comment'] }}</blockquote> } @empty { <p class="muted">No written feedback submitted.</p> }</section>
+      }
+    } @else {
+      <header><p class="eyebrow">CLASSCATCH RESEARCH</p><h1>System Evaluation</h1><p class="muted">This questionnaire collects feedback about the system’s functionality and usability.</p></header>
+    @if (submitted()) { <section class="card card-pad success"><span class="material-symbols-outlined">check_circle</span><h2>Response submitted</h2><p>Thank you for sharing your feedback. Your response has been recorded.</p></section> }
+      @else {
+        <section class="card card-pad"><h2>Before you begin</h2><p>Please complete this questionnaire only if you are a ClassCatch student or teacher and have had an opportunity to use the system. This is a custom ten-item Likert questionnaire, not the standardized System Usability Scale (SUS). Ratings use a five-point agreement scale. One response is accepted per account to prevent duplicates. Your account reference is used for that check; your name and email are not shown in the aggregated results.</p><p><strong>Participant role:</strong> {{ role()?.role === 'teacher' ? 'Teacher' : 'Student' }}</p></section>
+        @if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
+        <form class="card card-pad questionnaire" (ngSubmit)="submit()">
+          @for (question of questions; track question[0]; let i = $index) {
+            <fieldset class="question"><legend>{{ i + 1 }}. {{ question[1] }}</legend><div class="rating-options">@for (rating of ratings; track rating) { <label><input type="radio" [name]="'rating-' + question[0]" [value]="rating" [(ngModel)]="answers[question[0]]" [ngModelOptions]="{standalone:true}" /><span>{{ rating }}</span></label> }</div><div class="rating-legend"><span>Strongly Agree</span><span>Strongly Disagree</span></div></fieldset>
+          }
+          <p class="scale-note">5 – Strongly Agree · 4 – Agree · 3 – Neutral · 2 – Disagree · 1 – Strongly Disagree</p>
+          <label class="consent"><input type="checkbox" [checked]="consent()" (change)="consent.set($any($event.target).checked)" /><span>I voluntarily consent to submit these responses for the stated academic evaluation.</span></label>
+          <label class="field"><span>Optional comments or suggestions</span><textarea class="textarea" rows="4" maxlength="3000" [value]="comments()" (input)="comments.set($any($event.target).value)"></textarea></label>
+          <button class="btn btn-dark" type="submit" [disabled]="submitting()">{{ submitting() ? 'Submitting…' : 'Submit evaluation' }}</button>
+          @if (role()?.can_view_evaluation_results) { <a class="researcher-results-link" routerLink="/system-evaluation/results">Open researcher results</a> }
+        </form>
+      }
+    }
+  </main>
+</app-shell>

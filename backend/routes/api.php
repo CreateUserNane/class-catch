@@ -2,12 +2,16 @@
 
 use App\Http\Controllers\AiExplanationController;
 use App\Http\Controllers\AiSummaryController;
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\ClassMembershipController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
+use App\Http\Controllers\MissedClassDateController;
+use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RepresentativeController;
+use App\Http\Controllers\SystemEvaluationController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
@@ -19,6 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/classes', [ClassController::class, 'index']);
     Route::post('/classes', [ClassController::class, 'store']);
+    Route::put('/classes/{schoolClass}', [ClassController::class, 'update']);
 
     Route::post('/classes/join', [ClassMembershipController::class, 'join']);
     Route::get('/classes/joined', [ClassMembershipController::class, 'joined']);
@@ -33,6 +38,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/classes/{schoolClass}/lessons', [LessonController::class, 'index']);
     Route::post('/classes/{schoolClass}/lessons', [LessonController::class, 'store']);
+    Route::post('/classes/{schoolClass}/assignments', [AssignmentController::class, 'store']);
+    Route::get('/assignments', [AssignmentController::class, 'index']);
+    Route::put('/assignments/{assignment}', [AssignmentController::class, 'update']);
+    Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy']);
+    Route::put('/assignments/{assignment}/progress', [AssignmentController::class, 'progress']);
+    Route::get('/missed-dates', [MissedClassDateController::class, 'index']);
+    Route::post('/missed-dates', [MissedClassDateController::class, 'store']);
+    Route::get('/recaps', [RecapController::class, 'index']);
     Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
     Route::put('/lessons/{lesson}', [LessonController::class, 'update']);
     Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy']);
@@ -48,4 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'generate']);
     Route::get('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'index']);
+    Route::post('/system-evaluation', [SystemEvaluationController::class, 'store']);
+    Route::get('/system-evaluation/results', [SystemEvaluationController::class, 'results']);
+    Route::get('/system-evaluation/export', [SystemEvaluationController::class, 'export']);
 });
