@@ -41,6 +41,7 @@
           <span class="preview-float-badge"><span class="material-symbols-outlined" aria-hidden="true">event_upcoming</span> Tasks in view</span>
         </div>
         <div class="landing-dashboard-preview" aria-hidden="true">
+          <div class="preview-screen">
           <div class="preview-appbar">
             <span>Dashboard</span>
             <div class="preview-top-actions">
@@ -98,6 +99,9 @@
               }
             </div>
           </div>
+          </div>
+          <span class="whiteboard-marker"></span>
+          <span class="whiteboard-eraser"></span>
         </div>
         <div class="preview-footer">
           <p class="dashboard-preview-note">Illustrative dashboard preview based on the current teacher and student workspaces.</p>
@@ -115,26 +119,32 @@
         <p>ClassCatch keeps the handoffs clear, from joining a class to revisiting its lessons.</p>
       </div>
 
-      <ol class="workflow-steps">
-        <li>
-          <span class="step-number">01</span>
-          <span class="step-icon material-symbols-outlined" aria-hidden="true">key</span>
-          <h3>Set up the class</h3>
-          <p>Teachers share a class code. Students request to join, and teachers approve access.</p>
-        </li>
-        <li>
-          <span class="step-number">02</span>
-          <span class="step-icon material-symbols-outlined" aria-hidden="true">post_add</span>
-          <h3>Share the lesson</h3>
-          <p>Keep presentations and lesson files with the class. Teachers review classroom photos before publishing.</p>
-        </li>
-        <li>
-          <span class="step-number">03</span>
-          <span class="step-icon material-symbols-outlined" aria-hidden="true">history_edu</span>
-          <h3>Pick it back up</h3>
-          <p>Students can find approved lessons, save them for later, and revisit available AI notes.</p>
-        </li>
-      </ol>
+      <div class="workflow-experience">
+        <ol class="workflow-steps" aria-label="ClassCatch workflow">
+          <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 0" [attr.aria-pressed]="workflowStep() === 0" (click)="setWorkflowStep(0)">
+            <span class="step-number">01</span><span class="step-icon material-symbols-outlined" aria-hidden="true">key</span><h3>Set up the class</h3><p>Teachers share a class code. Students request to join, and teachers approve access.</p>
+          </button></li>
+          <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 1" [attr.aria-pressed]="workflowStep() === 1" (click)="setWorkflowStep(1)">
+            <span class="step-number">02</span><span class="step-icon material-symbols-outlined" aria-hidden="true">post_add</span><h3>Share the lesson</h3><p>Keep presentations and lesson files with the class. Teachers review classroom photos before publishing.</p>
+          </button></li>
+          <li><button type="button" class="workflow-step" [class.is-active]="workflowStep() === 2" [attr.aria-pressed]="workflowStep() === 2" (click)="setWorkflowStep(2)">
+            <span class="step-number">03</span><span class="step-icon material-symbols-outlined" aria-hidden="true">history_edu</span><h3>Pick it back up</h3><p>Students can find approved lessons, save them for later, and revisit available AI notes.</p>
+          </button></li>
+        </ol>
+
+        <div class="workflow-detail paper-card" aria-live="polite" aria-atomic="true">
+          @if (workflowStep() === 0) {
+            <div class="demo-card-heading"><span class="material-symbols-outlined demo-icon">school</span><div><small>CLASS SETUP</small><strong>Biology · Period 4</strong></div></div>
+            <div class="demo-card-content demo-class-setup"><div class="demo-code"><small>CLASS CODE</small><strong>BIO-204</strong></div><div class="demo-approved"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span><strong>Join request approved</strong><small>Mika can now access the class</small></span></div></div>
+          } @else if (workflowStep() === 1) {
+            <div class="demo-card-heading"><span class="material-symbols-outlined demo-icon">post_add</span><div><small>LESSON SHARED</small><strong>Cell structure</strong></div><span class="demo-date">Nov 16</span></div>
+            <div class="demo-card-content demo-lesson-content"><div class="demo-recap"><span class="material-symbols-outlined" aria-hidden="true">history_edu</span><span><strong>Teacher recap</strong><small>We explored the parts of a cell and how each one works together.</small></span></div><div class="demo-file"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span> Lesson slides <span>PDF</span></div></div>
+          } @else {
+            <div class="demo-card-heading"><span class="material-symbols-outlined demo-icon">face</span><div><small>STUDENT CATCH-UP</small><strong>Welcome back, Mika</strong></div><span class="demo-saved"><span class="material-symbols-outlined" aria-hidden="true">bookmark</span> Saved</span></div>
+            <div class="demo-card-content demo-student-content"><div class="demo-task"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><span><strong>Review cell notes</strong><small>Biology · Due tomorrow</small></span><span class="demo-due">Due soon</span></div><p>Recap and lesson slides are ready when you are.</p></div>
+          }
+        </div>
+      </div>
     </section>
 
     <section class="landing-close" aria-labelledby="close-title">

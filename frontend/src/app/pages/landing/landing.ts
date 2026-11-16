@@ -10,8 +10,13 @@ import { RouterLink } from '@angular/router';
 })
 export class LandingPage {
   protected readonly previewRole = signal<'teacher' | 'student'>('teacher');
+  protected readonly workflowStep = signal(0);
 
   protected setPreviewRole(role: 'teacher' | 'student'): void {
     this.previewRole.set(role);
+  }
+
+  protected setWorkflowStep(step: number): void {
+    this.workflowStep.set(step);
   }
 }
