@@ -87,8 +87,11 @@
             <label class="field"><span>Title</span><input class="input" name="recapTitle" required maxlength="255" [ngModel]="recapTitle()" (ngModelChange)="recapTitle.set($event)" /></label>
             <label class="field"><span>Session date</span><input class="input" type="date" name="recapDate" required [ngModel]="recapDate()" (ngModelChange)="recapDate.set($event)" /></label>
             <label class="field"><span>Short description (optional)</span><input class="input" name="recapDescription" maxlength="2000" [ngModel]="recapDescription()" (ngModelChange)="recapDescription.set($event)" /></label>
-            <label class="field"><span>Instructions and catch-up notes</span><textarea class="textarea" name="recapInstructions" required maxlength="10000" rows="4" [ngModel]="recapInstructions()" (ngModelChange)="recapInstructions.set($event)"></textarea></label>
-            <button class="btn btn-dark" type="submit" [disabled]="creatingRecap()">{{ creatingRecap() ? 'Publishing…' : 'Publish recap' }}</button>
+            <label class="field"><span>Instructions and catch-up notes <span class="muted">(required)</span></span><textarea class="textarea" name="recapInstructions" required maxlength="10000" rows="4" placeholder="Write the key points classmates should know…" [ngModel]="recapInstructions()" (ngModelChange)="recapInstructions.set($event)"></textarea></label>
+            @if (!canPublishRecap() && !creatingRecap()) {
+              <p class="tiny muted" aria-live="polite">Add a title, session date, and catch-up notes to enable publishing.</p>
+            }
+            <button class="btn btn-dark" type="submit" [disabled]="creatingRecap() || !canPublishRecap()">{{ creatingRecap() ? 'Publishing…' : 'Publish recap' }}</button>
           </form>
         </section>
       }

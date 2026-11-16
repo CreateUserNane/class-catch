@@ -62,8 +62,13 @@ export class StudentClass implements OnInit {
       return false;
     }
 
-    return schoolClass.representative_id === user.id || schoolClass.representative?.id === user.id;
+    return Number(schoolClass.representative_id) === Number(user.id)
+      || Number(schoolClass.representative?.id) === Number(user.id);
   });
+
+  protected readonly canPublishRecap = computed(() =>
+    !!this.recapTitle().trim() && !!this.recapDate() && !!this.recapInstructions().trim(),
+  );
 
   protected readonly summaryCount = computed(
     () => this.lessons().filter((lesson) => !!lesson.summary).length,
@@ -120,7 +125,11 @@ export class StudentClass implements OnInit {
 
   protected createRecap(): void {
     const schoolClass = this.schoolClass();
-    if (!schoolClass || !this.isRepresentative() || !this.recapTitle().trim() || !this.recapDate() || !this.recapInstructions().trim()) return;
+    if (!schoolClass || !this.isRepresentative()) return;
+    if (!this.canPublishRecap()) {
+      this.createContentError.set('Add a title, session date, and catch-up notes before publishing.');
+      return;
+    }
     this.creatingRecap.set(true);
     this.createContentError.set('');
     this.classService.createLesson(schoolClass.id, {
