@@ -44,9 +44,9 @@ class AssignmentController extends Controller
             ->when($request->filled('due_to'), fn ($builder) => $builder->where('due_at', '<=', Carbon::parse($request->string('due_to')->toString(), config('app.timezone'))->endOfDay()->utc()))
             ->when($request->filled('search'), fn ($builder) => $builder->where('title', 'like', '%'.$request->string('search').'%'));
 
-        if ($user->role === 'student' && $request->filled('status')) {
+        if ($request->filled('status')) {
             $requestedStatus = $request->string('status')->toString();
-            if (in_array($requestedStatus, AssignmentProgress::STATUSES, true)) {
+            if ($user->role === 'student' && in_array($requestedStatus, AssignmentProgress::STATUSES, true)) {
                 if ($requestedStatus === 'not_started') {
                     $query->where(function ($statusQuery) use ($user, $requestedStatus) {
                         $statusQuery->whereDoesntHave('progress', fn ($builder) => $builder->where('student_id', $user->id))
@@ -55,20 +55,20 @@ class AssignmentController extends Controller
                 } else {
                     $query->whereHas('progress', fn ($builder) => $builder->where('student_id', $user->id)->where('status', $requestedStatus));
                 }
-            } elseif ($requestedStatus === 'overdue') {
-                $query->where(function ($builder) use ($user) {
-                    $builder->whereDoesntHave('progress', fn ($progress) => $progress->where('student_id', $user->id)->where('status', 'completed'))
-                        ->whereNotNull('due_at')->where('due_at', '<', now()->utc());
-                });
-            } elseif ($requestedStatus === 'due_soon') {
-                $query->where(function ($builder) use ($user) {
-                    $builder->whereDoesntHave('progress', fn ($progress) => $progress->where('student_id', $user->id)->where('status', 'completed'))
-                        ->whereBetween('due_at', [now(config('app.timezone'))->startOfDay()->utc(), now(config('app.timezone'))->startOfDay()->addDays(3)->subSecond()->utc()]);
-                });
-            } elseif ($requestedStatus === 'upcoming') {
-                $query->where(function ($builder) use ($user) {
-                    $builder->whereDoesntHave('progress', fn ($progress) => $progress->where('student_id', $user->id)->where('status', 'completed'))
-                        ->where('due_at', '>=', now(config('app.timezone'))->startOfDay()->addDays(3)->utc());
+            } elseif (in_array($requestedStatus, ['overdue', 'due_soon', 'upcoming'], true)) {
+                $query->where(function ($builder) use ($user, $requestedStatus) {
+                    if ($user->role === 'student') {
+                        $builder->whereDoesntHave('progress', fn ($progress) => $progress->where('student_id', $user->id)->where('status', 'completed'));
+                    }
+
+                    $now = now(config('app.timezone'));
+                    if ($requestedStatus === 'overdue') {
+                        $builder->whereNotNull('due_at')->where('due_at', '<', $now->utc());
+                    } elseif ($requestedStatus === 'due_soon') {
+                        $builder->whereBetween('due_at', [$now->copy()->startOfDay()->utc(), $now->copy()->startOfDay()->addDays(3)->subSecond()->utc()]);
+                    } else {
+                        $builder->where('due_at', '>=', $now->copy()->startOfDay()->addDays(3)->utc());
+                    }
                 });
             } elseif ($requestedStatus === 'no_due_date') {
                 $query->whereNull('due_at');
@@ -158,7 +158,7 @@ class AssignmentController extends Controller
 
         return $assignment->toArray() + [
             'status' => $status,
-            'deadline_status' => $status === null ? null : $this->deadlineStatus($assignment, $status),
+            'deadline_status' => $this->deadlineStatus($assignment, $status ?? 'not_started'),
         ];
     }
 

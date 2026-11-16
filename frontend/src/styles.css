@@ -117,6 +117,79 @@ a {
 .feedback-link-copy small { color: var(--muted); font-size: 0.72rem; line-height: 1.35; }
 .feedback-link-arrow { margin-left: 5px; color: var(--accent-ink); font-size: 18px; }
 
+.deadline-overview {
+  padding: 24px 27px;
+}
+
+.deadline-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.deadline-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-2);
+  font-size: 0.76rem;
+}
+
+.deadline-count strong { font-size: 0.95rem; }
+.deadline-count.overdue-count strong { color: var(--danger); }
+.deadline-count.due-soon-count strong { color: var(--amber); }
+
+.deadline-list { display: grid; gap: 8px; }
+
+.deadline-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(229, 231, 235, 0.9);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.deadline-task:hover { border-color: #c7c9eb; background: #fff; }
+.deadline-task:focus-visible { outline: 3px solid rgba(79, 70, 229, 0.3); outline-offset: 2px; }
+.deadline-task-icon { color: var(--accent-ink); font-size: 20px; }
+.deadline-task-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.deadline-task-copy strong { overflow: hidden; font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+.deadline-task-copy small { color: var(--muted); font-size: 0.72rem; }
+
+.deadline-badge {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.deadline-badge[data-status="overdue"] { background: var(--danger-soft); color: var(--danger); }
+.deadline-badge[data-status="due_soon"] { background: var(--amber-soft); color: var(--amber); }
+.deadline-badge[data-status="upcoming"] { background: var(--accent-soft); color: var(--accent-ink); }
+.deadline-empty { display: flex; align-items: center; gap: 8px; padding: 12px; color: var(--muted); font-size: 0.82rem; }
+.deadline-empty .material-symbols-outlined { color: var(--emerald); }
+.deadline-error { color: var(--danger); font-size: 0.82rem; }
+
+@media (max-width: 480px) {
+  .deadline-overview { padding: 21px 23px; }
+  .deadline-task { align-items: flex-start; flex-wrap: wrap; }
+  .deadline-badge { margin-left: 32px; }
+}
+
 .auth-brand {
   text-decoration: none;
 }

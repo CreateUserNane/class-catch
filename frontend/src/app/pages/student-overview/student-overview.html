@@ -14,6 +14,31 @@
       <article class="overview-stat paper-card"><span class="stat-icon lessons"><span class="material-symbols-outlined">menu_book</span></span><div><strong>{{ totalLessonCount() }}</strong><span>Available lessons</span></div></article>
     </section>
 
+    <section class="overview-section deadline-overview paper-card" aria-labelledby="student-deadlines-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">STAY ON TRACK</p><h2 id="student-deadlines-title">Tasks and deadlines</h2></div>
+        <a routerLink="/dashboard/student/catch-up">View all tasks <span class="material-symbols-outlined">arrow_forward</span></a>
+      </div>
+      <div class="deadline-counts" aria-label="Task deadline summary">
+        <div class="deadline-count overdue-count"><strong>{{ overdueTaskCount() }}</strong><span>Overdue</span></div>
+        <div class="deadline-count due-soon-count"><strong>{{ dueSoonTaskCount() }}</strong><span>Due soon</span></div>
+      </div>
+      @if (deadlineSummaryLoading()) { <p class="muted small" role="status">Loading your task deadlines…</p> }
+      @else if (deadlineSummaryError()) { <p class="deadline-error" role="status">{{ deadlineSummaryError() }}</p> }
+      @else if (deadlineTasks().length === 0) { <div class="deadline-empty"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><span>You’re all caught up. No upcoming tasks found.</span></div> }
+      @else {
+        <div class="deadline-list">
+          @for (task of deadlineTasks(); track task.id) {
+            <a class="deadline-task" [routerLink]="task.lesson_id ? ['/lessons', task.lesson_id] : ['/dashboard/student/catch-up']">
+              <span class="deadline-task-icon material-symbols-outlined" aria-hidden="true">assignment</span>
+              <span class="deadline-task-copy"><strong>{{ task.title }}</strong><small>{{ task.school_class?.subject || task.school_class?.name }} · Due {{ task.due_at | date:'MMM d, y' }}</small></span>
+              <span class="deadline-badge" [attr.data-status]="task.deadline_status">{{ task.deadline_status?.replace('_', ' ') }}</span>
+            </a>
+          }
+        </div>
+      }
+    </section>
+
     @if (recentlyViewed().length > 0) {
       <section class="overview-section recently-viewed-section" aria-label="Recently viewed lessons">
         <div class="section-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Recently viewed</h2></div><a routerLink="/dashboard/student/lessons">All lessons <span class="material-symbols-outlined">arrow_forward</span></a></div>

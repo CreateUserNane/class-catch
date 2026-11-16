@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
 import { Lesson } from '../../models/lesson';
 import { SchoolClass } from '../../models/class';
+import { Assignment } from '../../models/assignment';
 import { AppShell } from '../../shared/shell/shell';
 import { classAccentToken } from '../../shared/class-accent';
 import { RecentLessonsService } from '../../services/recent-lessons.service';
@@ -46,6 +47,11 @@ export class StudentDashboard implements OnInit {
   protected readonly error = signal('');
   protected readonly classes = signal<SchoolClass[]>([]);
   protected readonly recentLessons = signal<RecentLesson[]>([]);
+  protected readonly deadlineTasks = signal<Assignment[]>([]);
+  protected readonly overdueTaskCount = signal(0);
+  protected readonly dueSoonTaskCount = signal(0);
+  protected readonly deadlineSummaryLoading = signal(true);
+  protected readonly deadlineSummaryError = signal('');
   protected readonly allLessons = signal<RecentLesson[]>([]);
   protected readonly recentlyViewed = computed<ViewedLesson[]>(() =>
     this.recentLessonsService.visits().flatMap((visit) => {
@@ -69,6 +75,7 @@ export class StudentDashboard implements OnInit {
     this.classService.getJoinedClasses().subscribe({
       next: (classes) => {
         this.classes.set(classes);
+        this.loadDeadlineSummary();
         this.realtimeSubscriptions.unsubscribe();
         this.realtimeSubscriptions = new Subscription();
         for (const schoolClass of classes) {
@@ -99,6 +106,27 @@ export class StudentDashboard implements OnInit {
       error: (err) => {
         this.error.set(err?.error?.message || 'Could not load your dashboard.');
         this.loading.set(false);
+      },
+    });
+  }
+
+  private loadDeadlineSummary(): void {
+    forkJoin({
+      overdue: this.classService.getAssignments({ status: 'overdue', per_page: 5 }),
+      dueSoon: this.classService.getAssignments({ status: 'due_soon', per_page: 5 }),
+      upcoming: this.classService.getAssignments({ status: 'upcoming', per_page: 5 }),
+    }).subscribe({
+      next: ({ overdue, dueSoon, upcoming }) => {
+        this.overdueTaskCount.set(overdue.total);
+        this.dueSoonTaskCount.set(dueSoon.total);
+        const tasks = [...overdue.data, ...dueSoon.data, ...upcoming.data]
+          .sort((a, b) => (a.due_at ?? '').localeCompare(b.due_at ?? ''));
+        this.deadlineTasks.set(tasks.slice(0, 5));
+        this.deadlineSummaryLoading.set(false);
+      },
+      error: () => {
+        this.deadlineSummaryError.set('Could not load task deadlines.');
+        this.deadlineSummaryLoading.set(false);
       },
     });
   }

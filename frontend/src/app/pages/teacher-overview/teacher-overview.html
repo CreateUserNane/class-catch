@@ -19,6 +19,31 @@
       <a class="attention-card paper-card" routerLink="/dashboard/teacher/classes"><span class="material-symbols-outlined">notifications_active</span><span><strong>{{ pendingCount() }} student request{{ pendingCount() === 1 ? '' : 's' }} waiting</strong><small>Open a class to review its join requests.</small></span><span class="material-symbols-outlined arrow">arrow_forward</span></a>
     }
 
+    <section class="overview-section deadline-overview paper-card" aria-labelledby="teacher-deadlines-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">ASSIGNMENT FOLLOW-UP</p><h2 id="teacher-deadlines-title">Tasks and deadlines</h2><p class="muted small">Counts reflect assignment due dates, not individual student progress.</p></div>
+        <a routerLink="/dashboard/teacher/classes">Manage assignments <span class="material-symbols-outlined">arrow_forward</span></a>
+      </div>
+      <div class="deadline-counts" aria-label="Assignment deadline summary">
+        <div class="deadline-count overdue-count"><strong>{{ overdueTaskCount() }}</strong><span>Overdue</span></div>
+        <div class="deadline-count due-soon-count"><strong>{{ dueSoonTaskCount() }}</strong><span>Due soon</span></div>
+      </div>
+      @if (deadlineSummaryLoading()) { <p class="muted small" role="status">Loading assignment deadlines…</p> }
+      @else if (deadlineSummaryError()) { <p class="deadline-error" role="status">{{ deadlineSummaryError() }}</p> }
+      @else if (deadlineTasks().length === 0) { <div class="deadline-empty"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><span>No upcoming assignments found.</span></div> }
+      @else {
+        <div class="deadline-list">
+          @for (task of deadlineTasks(); track task.id) {
+            <a class="deadline-task" [routerLink]="task.lesson_id ? ['/lessons', task.lesson_id] : ['/classes', task.class_id]">
+              <span class="deadline-task-icon material-symbols-outlined" aria-hidden="true">assignment</span>
+              <span class="deadline-task-copy"><strong>{{ task.title }}</strong><small>{{ task.school_class?.name }} · Due {{ task.due_at | date:'MMM d, y' }}</small></span>
+              <span class="deadline-badge" [attr.data-status]="task.deadline_status">{{ task.deadline_status?.replace('_', ' ') }}</span>
+            </a>
+          }
+        </div>
+      }
+    </section>
+
     <section class="overview-section">
       <div class="section-heading"><div><p class="eyebrow">YOUR CLASSROOMS</p><h2>Recent lessons</h2></div><a routerLink="/dashboard/teacher/classes">Manage classes <span class="material-symbols-outlined">arrow_forward</span></a></div>
       @if (loading()) { <div class="skeleton-list" role="status" aria-label="Loading recent lessons"><div class="skeleton-row"><span class="skeleton-block"></span><div class="skeleton-copy"><span class="skeleton-line short"></span><span class="skeleton-line long"></span></div></div><div class="skeleton-row"><span class="skeleton-block"></span><div class="skeleton-copy"><span class="skeleton-line short"></span><span class="skeleton-line"></span></div></div><div class="skeleton-row"><span class="skeleton-block"></span><div class="skeleton-copy"><span class="skeleton-line short"></span><span class="skeleton-line long"></span></div></div></div> }
