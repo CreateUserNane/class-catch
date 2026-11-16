@@ -42,6 +42,9 @@
           <span class="material-symbols-outlined">fact_check</span><span>Review Queue</span>
         </a>
       }
+      <a class="nav-item feedback-sidebar-item" routerLink="/system-evaluation" [class.active]="isEvaluationActive()" [attr.aria-current]="isEvaluationActive() ? 'page' : null">
+        <span class="material-symbols-outlined">rate_review</span><span>Share feedback</span>
+      </a>
     </nav>
   </div>
 

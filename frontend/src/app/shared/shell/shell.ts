@@ -99,6 +99,10 @@ export class AppShell implements OnInit {
     return this.normalizedPath().startsWith('/dashboard/teacher/review');
   }
 
+  protected isEvaluationActive(): boolean {
+    return this.normalizedPath().startsWith('/system-evaluation');
+  }
+
   private normalizedPath(): string {
     return this.currentUrl().split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
   }

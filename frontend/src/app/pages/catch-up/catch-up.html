@@ -50,6 +50,6 @@
       }</div><div class="pagination-controls"><button class="btn btn-outline btn-sm" type="button" [disabled]="taskPage() <= 1" (click)="moveTaskPage(-1)">Previous</button><span class="tiny muted">Page {{ taskPage() }} of {{ taskLastPage() }}</span><button class="btn btn-outline btn-sm" type="button" [disabled]="taskPage() >= taskLastPage()" (click)="moveTaskPage(1)">Next</button></div> }
     </section>
     <a class="btn btn-outline" routerLink="/dashboard/student/lessons">Browse all lessons</a>
-    <p class="evaluation-link"><a routerLink="/system-evaluation">Share feedback about ClassCatch</a></p>
+    <p class="evaluation-link"><a class="feedback-link paper-card" routerLink="/system-evaluation"><span class="feedback-link-icon material-symbols-outlined" aria-hidden="true">rate_review</span><span class="feedback-link-copy"><strong>Share your feedback</strong><small>Help improve ClassCatch</small></span><span class="feedback-link-arrow material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></p>
   </div>
 </app-shell>

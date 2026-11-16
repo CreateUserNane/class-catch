@@ -48,6 +48,42 @@ class SystemEvaluationController extends Controller
         return response()->json(['message' => 'Thank you. Your evaluation has been submitted.', 'id' => $record->id], 201);
     }
 
+    public function mine(Request $request)
+    {
+        $user = $request->user();
+        abort_unless(in_array($user->role, ['teacher', 'student'], true), 403);
+        $record = $user->evaluationResponse()->first();
+
+        return response()->json([
+            'submitted' => $record !== null,
+            'responses' => $record?->responses,
+            'comments' => $record?->comments,
+            'submitted_at' => $record?->submitted_at,
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $user = $request->user();
+        abort_unless(in_array($user->role, ['teacher', 'student'], true), 403);
+        $record = $user->evaluationResponse()->firstOrFail();
+        $validated = $request->validate([
+            'consented' => ['required', 'accepted'],
+            'responses' => ['required', 'array', 'size:10'],
+            'responses.*' => ['required', 'integer', 'between:1,5'],
+            'comments' => ['nullable', 'string', 'max:3000'],
+        ]);
+        abort_if(count(array_diff(array_keys(self::QUESTIONS), array_keys($validated['responses']))) > 0, 422, 'Answer all ten questions.');
+
+        $record->update([
+            'responses' => $validated['responses'],
+            'comments' => $validated['comments'] ?? null,
+            'submitted_at' => now(),
+        ]);
+
+        return response()->json(['message' => 'Your evaluation has been updated.']);
+    }
+
     public function results(Request $request)
     {
         $this->authorizeResearcher($request);

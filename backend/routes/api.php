@@ -62,6 +62,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'generate']);
     Route::get('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'index']);
     Route::post('/system-evaluation', [SystemEvaluationController::class, 'store']);
+    Route::get('/system-evaluation/mine', [SystemEvaluationController::class, 'mine']);
+    Route::put('/system-evaluation', [SystemEvaluationController::class, 'update']);
     Route::get('/system-evaluation/results', [SystemEvaluationController::class, 'results']);
     Route::get('/system-evaluation/export', [SystemEvaluationController::class, 'export']);
 });

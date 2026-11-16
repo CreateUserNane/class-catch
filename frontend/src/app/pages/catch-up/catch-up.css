@@ -21,6 +21,7 @@
 .empty { padding: 20px 0; display: grid; gap: 5px; }
 .inline-notice { border-radius: 10px; background: #f3f4f6; padding: 12px; margin: 0; }
 .pagination-controls { display:flex; justify-content:flex-end; align-items:center; gap:12px; }
-.evaluation-link { text-align:center; margin:0; font-size:13px; }
+.evaluation-link { display:none; text-align:center; margin:0; font-size:13px; }
+@media (max-width: 900px) { .evaluation-link { display:block; } }
 @media (max-width: 760px) { .recap-search,.task-filters,.recap-filters { grid-template-columns: 1fr 1fr; } .task-row { align-items: flex-start; flex-direction: column; } .progress-field { width: 100%; } }
 @media (max-width: 480px) { .recap-search,.task-filters { grid-template-columns: 1fr; } }

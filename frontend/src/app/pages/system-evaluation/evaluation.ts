@@ -16,7 +16,10 @@ export class Evaluation implements OnInit {
   protected readonly consent = signal(false);
   protected readonly comments = signal('');
   protected readonly submitting = signal(false);
-  protected readonly submitted = signal(false);
+  protected readonly hasSubmitted = signal(false);
+  protected readonly editing = signal(false);
+  protected readonly loadingSubmission = signal(false);
+  protected readonly submissionLoaded = signal(false);
   protected readonly error = signal('');
   protected readonly results = signal<Record<string, unknown> | null>(null);
   protected readonly isResults = this.router.url.endsWith('/results');
@@ -32,6 +35,36 @@ export class Evaluation implements OnInit {
 
   ngOnInit(): void {
     if (this.isResults) this.loadResults();
+    else this.loadMySubmission();
+  }
+
+  protected loadMySubmission(): void {
+    this.loadingSubmission.set(true);
+    this.error.set('');
+    this.api.getMyEvaluation().subscribe({
+      next: (submission) => {
+        this.hasSubmitted.set(submission.submitted);
+        if (submission.responses) Object.assign(this.answers, submission.responses);
+        this.comments.set(submission.comments ?? '');
+        this.consent.set(submission.submitted);
+        this.submissionLoaded.set(true);
+        this.loadingSubmission.set(false);
+      },
+      error: (err) => {
+        this.error.set(err?.error?.message || 'Could not check your evaluation status.');
+        this.loadingSubmission.set(false);
+      },
+    });
+  }
+
+  protected editSubmission(): void {
+    this.editing.set(true);
+    this.error.set('');
+  }
+
+  protected cancelEditing(): void {
+    this.editing.set(false);
+    this.loadMySubmission();
   }
 
   protected objectEntries(value: unknown): Array<[string, any]> {
@@ -44,8 +77,10 @@ export class Evaluation implements OnInit {
     if (!this.consent()) { this.error.set('Please confirm consent before submitting.'); return; }
     if (this.questions.some(([key]) => !this.answers[key])) { this.error.set('Please answer all ten statements.'); return; }
     this.submitting.set(true);
-    this.api.submitEvaluation({ consented: true, responses: this.answers as Record<string, number>, comments: this.comments() }).subscribe({
-      next: () => { this.submitting.set(false); this.submitted.set(true); },
+    const payload = { consented: true, responses: this.answers as Record<string, number>, comments: this.comments() };
+    const request = this.hasSubmitted() ? this.api.updateEvaluation(payload) : this.api.submitEvaluation(payload);
+    request.subscribe({
+      next: () => { this.submitting.set(false); this.hasSubmitted.set(true); this.editing.set(false); this.submissionLoaded.set(true); },
       error: (err) => { this.submitting.set(false); this.error.set(err?.error?.message || 'Could not submit the evaluation.'); },
     });
   }

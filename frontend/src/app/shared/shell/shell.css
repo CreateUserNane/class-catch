@@ -26,6 +26,8 @@
   display: none;
 }
 
+.feedback-sidebar-item { margin-top: 8px; border-top: 1px solid #f3f4f6; }
+
 .sidebar-top {
   display: flex;
   flex-direction: column;

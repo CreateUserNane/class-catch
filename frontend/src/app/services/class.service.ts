@@ -92,6 +92,14 @@ export class ClassService {
     return this.http.post<{ message: string }>(`${this.apiUrl}/system-evaluation`, payload, { headers: this.authHeaders() });
   }
 
+  getMyEvaluation(): Observable<{ submitted: boolean; responses: Record<string, number> | null; comments: string | null; submitted_at: string | null }> {
+    return this.http.get<{ submitted: boolean; responses: Record<string, number> | null; comments: string | null; submitted_at: string | null }>(`${this.apiUrl}/system-evaluation/mine`, { headers: this.authHeaders() });
+  }
+
+  updateEvaluation(payload: { consented: boolean; responses: Record<string, number>; comments?: string }): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.apiUrl}/system-evaluation`, payload, { headers: this.authHeaders() });
+  }
+
   getEvaluationResults(): Observable<Record<string, unknown>> {
     return this.http.get<Record<string, unknown>>(`${this.apiUrl}/system-evaluation/results`, { headers: this.authHeaders() });
   }
