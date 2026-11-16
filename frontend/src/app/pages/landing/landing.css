@@ -14,6 +14,11 @@
   color: var(--ink);
 }
 
+.landing-page,
+.landing-page * {
+  cursor: url('/pencil-cursor.svg') 3 29, auto;
+}
+
 .landing-pencil-trail {
   position: fixed;
   z-index: 1000;

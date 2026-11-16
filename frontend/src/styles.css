@@ -59,11 +59,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body,
-body * {
-  cursor: url('/pencil-cursor.svg') 3 29, auto;
-}
-
 a[href],
 button,
 [role='button'],
