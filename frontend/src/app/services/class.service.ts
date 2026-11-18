@@ -49,6 +49,12 @@ export class ClassService {
     );
   }
 
+  removeRepresentative(classId: number): Observable<SchoolClass> {
+    return this.http.delete<SchoolClass>(`${this.apiUrl}/classes/${classId}/representative`, {
+      headers: this.authHeaders(),
+    });
+  }
+
   createClass(payload: { name: string; subject?: string; description?: string }): Observable<SchoolClass> {
     return this.http.post<SchoolClass>(`${this.apiUrl}/classes`, payload, {
       headers: this.authHeaders(),

@@ -99,6 +99,8 @@ export class TeacherClass implements OnInit {
   protected readonly assignTargetId = signal<number | null>(null);
   protected readonly assigningRepresentative = signal(false);
   protected readonly representativeMessage = signal('');
+  protected readonly removeRepresentativeOpen = signal(false);
+  protected readonly removingRepresentative = signal(false);
 
   protected readonly studentCount = computed(() => this.students().length);
   protected readonly pendingRequestCount = computed(() => this.joinRequests().length);
@@ -576,6 +578,25 @@ export class TeacherClass implements OnInit {
         this.representativeMessage.set(
           error?.error?.errors?.student_id?.[0] || error?.error?.message || 'Could not assign the representative.',
         );
+      },
+    });
+  }
+
+  protected confirmRemoveRepresentative(): void {
+    const classId = this.schoolClass()?.id;
+    if (!classId || this.removingRepresentative()) return;
+
+    this.removingRepresentative.set(true);
+    this.classService.removeRepresentative(classId).subscribe({
+      next: (schoolClass) => {
+        this.schoolClass.set(schoolClass);
+        this.removingRepresentative.set(false);
+        this.removeRepresentativeOpen.set(false);
+        this.toast.show('Class representative removed.');
+      },
+      error: (error) => {
+        this.removingRepresentative.set(false);
+        this.toast.show(error?.error?.message || 'Could not remove the class representative.');
       },
     });
   }

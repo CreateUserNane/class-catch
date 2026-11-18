@@ -10,6 +10,20 @@ use Illuminate\Http\Request;
 
 class RepresentativeController extends Controller
 {
+    public function remove(Request $request, SchoolClass $schoolClass)
+    {
+        $user = $request->user();
+
+        if ($user->role !== 'teacher' || $schoolClass->teacher_id !== $user->id) {
+            abort(403, 'Only the class teacher can remove a representative.');
+        }
+
+        $schoolClass->update(['representative_id' => null]);
+        ClassUpdated::dispatchSafely($schoolClass->id, 'representative.changed');
+
+        return response()->json($schoolClass->fresh()->load('teacher', 'representative'));
+    }
+
     public function assign(Request $request, SchoolClass $schoolClass)
     {
         $user = $request->user();

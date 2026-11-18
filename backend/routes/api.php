@@ -35,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/classes/{schoolClass}/students', [ClassMembershipController::class, 'members']);
 
     Route::put('/classes/{schoolClass}/representative', [RepresentativeController::class, 'assign']);
+    Route::delete('/classes/{schoolClass}/representative', [RepresentativeController::class, 'remove']);
 
     Route::get('/classes/{schoolClass}/lessons', [LessonController::class, 'index']);
     Route::post('/classes/{schoolClass}/lessons', [LessonController::class, 'store']);

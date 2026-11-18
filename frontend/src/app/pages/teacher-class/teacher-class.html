@@ -231,6 +231,11 @@
                 <button type="button" class="btn btn-outline btn-sm" (click)="changeRepresentative()">
                   Change Representative
                 </button>
+                @if (representative()) {
+                  <button type="button" class="btn btn-danger btn-sm" (click)="removeRepresentativeOpen.set(true)">
+                    Remove Representative
+                  </button>
+                }
               </div>
             </div>
 
@@ -347,6 +352,26 @@
               <button type="button" class="btn btn-outline" [disabled]="deletingAssignment()" (click)="cancelAssignmentDelete()">Cancel</button>
               <button type="button" class="btn btn-danger" [disabled]="deletingAssignment()" (click)="confirmDeleteAssignment()">
                 @if (deletingAssignment()) { <span class="spinner light"></span> Deleting… } @else { <span class="material-symbols-outlined">delete</span> Delete assignment }
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+
+      @if (removeRepresentativeOpen()) {
+        <div class="modal-overlay" (click)="!removingRepresentative() && removeRepresentativeOpen.set(false)">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="remove-representative-title" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h2 class="modal-title" id="remove-representative-title">Remove class representative?</h2>
+              <button type="button" class="modal-close" [disabled]="removingRepresentative()" (click)="removeRepresentativeOpen.set(false)" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+              <p>Remove <strong>{{ representative()?.name }}</strong> as the representative for this class? They will no longer have representative upload access.</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline" [disabled]="removingRepresentative()" (click)="removeRepresentativeOpen.set(false)">Cancel</button>
+              <button type="button" class="btn btn-danger" [disabled]="removingRepresentative()" (click)="confirmRemoveRepresentative()">
+                @if (removingRepresentative()) { <span class="spinner light"></span> Removing… } @else { <span class="material-symbols-outlined">person_remove</span> Remove representative }
               </button>
             </div>
           </section>
