@@ -52,16 +52,13 @@ export class TeacherClass implements OnInit {
   protected readonly lessons = signal<TeacherLessonView[]>([]);
   protected readonly assignments = signal<Assignment[]>([]);
   protected readonly assignmentSearch = signal('');
-  protected readonly assignmentDueFilter = signal<'all' | 'scheduled' | 'no-date'>('all');
   protected readonly assignmentPage = signal(1);
   protected readonly assignmentPageSize = 5;
   protected readonly filteredAssignments = computed(() => {
     const search = this.assignmentSearch().trim().toLowerCase();
-    const dueFilter = this.assignmentDueFilter();
     return this.assignments().filter((assignment) => {
       const matchesSearch = !search || `${assignment.title} ${assignment.instructions}`.toLowerCase().includes(search);
-      const matchesDue = dueFilter === 'all' || (dueFilter === 'scheduled' ? !!assignment.due_at : !assignment.due_at);
-      return matchesSearch && matchesDue;
+      return matchesSearch;
     });
   });
   protected readonly assignmentLastPage = computed(() => Math.max(1, Math.ceil(this.filteredAssignments().length / this.assignmentPageSize)));
@@ -132,7 +129,7 @@ export class TeacherClass implements OnInit {
   protected readonly assignmentForm = this.formBuilder.group({
     title: ['', [Validators.required, Validators.maxLength(255)]],
     instructions: ['', Validators.required],
-    due_date: [''],
+    due_date: ['', Validators.required],
     lesson_id: [''],
   });
   protected readonly minAssignmentDueDate = this.formatLocalDate(new Date());

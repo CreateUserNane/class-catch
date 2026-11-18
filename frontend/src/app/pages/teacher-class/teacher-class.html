@@ -309,7 +309,7 @@
         <div class="section-head"><h2 class="section-title">Assignments and deadlines</h2></div>
         <form class="assignment-form" [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()">
           <label class="field"><span>Assignment title</span><input class="input" formControlName="title" /></label>
-          <label class="field assignment-due-date"><span>Due date</span><input class="input" type="date" [min]="minAssignmentDueDate" formControlName="due_date" /></label>
+          <label class="field assignment-due-date"><span>Due date <span class="tiny danger">*</span></span><input class="input" type="date" [min]="minAssignmentDueDate" formControlName="due_date" required aria-required="true" /></label>
           <label class="field"><span>Related recap (Optional)</span><select class="select" formControlName="lesson_id"><option value="">No specific recap</option>@for (view of lessons(); track view.lesson.id) { <option [value]="view.lesson.id">{{ view.lesson.title }}{{ view.lesson.session_date ? ' · ' + view.lesson.session_date : '' }}</option> }</select></label>
           <label class="field assignment-instructions"><span>Instructions</span><textarea class="textarea" rows="2" formControlName="instructions"></textarea></label>
           <div class="row wrap"><button class="btn btn-dark btn-sm" type="submit" [disabled]="savingAssignment()">{{ editingAssignmentId() ? 'Save assignment' : 'Add assignment' }}</button>@if (editingAssignmentId()) { <button class="btn btn-outline btn-sm" type="button" (click)="editingAssignmentId.set(null); assignmentForm.reset()">Cancel edit</button> }</div>
@@ -318,7 +318,6 @@
         @else {
         <div class="assignment-list-filters">
           <label class="field"><span>Search assignments</span><input class="input" type="search" placeholder="Search title or instructions" [value]="assignmentSearch()" (input)="assignmentSearch.set($any($event.target).value); assignmentPage.set(1)" /></label>
-          <label class="field"><span>Due date</span><select class="select" [value]="assignmentDueFilter()" (change)="assignmentDueFilter.set($any($event.target).value); assignmentPage.set(1)"><option value="all">All assignments</option><option value="scheduled">Has due date</option><option value="no-date">No due date</option></select></label>
         </div>
         @if (filteredAssignments().length === 0) { <p class="muted small">No assignments match these filters.</p> }
         <div class="teacher-assignment-list">@for (assignment of visibleAssignments(); track assignment.id) {

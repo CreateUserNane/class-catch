@@ -553,7 +553,7 @@
 .assignment-due-date input[type='date'] { width: min(100%, 240px); }
 .assignment-form > .assignment-instructions,
 .assignment-form > .row { grid-column: 1 / -1; }
-.assignment-list-filters { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr); gap: 12px; margin: 4px 0 8px; }
+.assignment-list-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 4px 0 8px; }
 .assignment-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 12px; }
 .publish-toggle { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; }
 .publish-toggle input { accent-color:#4338ca; }

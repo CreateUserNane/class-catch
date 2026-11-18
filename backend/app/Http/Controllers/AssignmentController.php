@@ -134,7 +134,7 @@ class AssignmentController extends Controller
         $validated = $request->validate([
             'title' => [$required, 'string', 'max:255'],
             'instructions' => [$required, 'string', 'max:10000'],
-            'due_at' => ['sometimes', 'nullable', 'date'],
+            'due_at' => [$sometimes ? 'sometimes' : 'required', 'required', 'date'],
             'lesson_id' => ['sometimes', 'nullable', 'integer', Rule::exists('lessons', 'id')->where('class_id', $schoolClass->id)],
         ]);
         if (array_key_exists('due_at', $validated) && $validated['due_at'] !== null) {
