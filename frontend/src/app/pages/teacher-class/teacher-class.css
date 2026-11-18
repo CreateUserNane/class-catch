@@ -550,6 +550,7 @@
 .upload-confirm-overlay { z-index: 1200; }
 .upload-confirm-overlay .modal-body > p { margin:6px 0 0; }
 .assignment-form { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.assignment-due-date input[type='date'] { width: min(100%, 240px); }
 .assignment-form > .row { grid-column: 1 / -1; }
 .publish-toggle { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; }
 .publish-toggle input { accent-color:#4338ca; }
