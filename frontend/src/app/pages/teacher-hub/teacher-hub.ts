@@ -51,6 +51,8 @@ export class TeacherHub implements OnInit {
   protected readonly selectedClass = signal('all');
   protected readonly resourceFilter = signal<LessonResourceFilter>('all');
   protected readonly dateOrder = signal<LessonDateOrder>('newest');
+  protected readonly lessonPage = signal(1);
+  protected readonly lessonPageSize = 5;
   protected readonly classAccent = classAccentToken;
   protected readonly photoPreviews = signal<Record<number, string>>({});
 
@@ -65,7 +67,7 @@ export class TeacherHub implements OnInit {
     return Array.from(unique, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
   });
 
-  protected readonly visibleLessons = computed(() => {
+  protected readonly filteredLessons = computed(() => {
     const query = this.searchTerm().trim().toLocaleLowerCase();
     const selectedClass = this.selectedClass();
     const resource = this.resourceFilter();
@@ -79,6 +81,11 @@ export class TeacherHub implements OnInit {
       .sort((a, b) => this.dateOrder() === 'newest'
         ? b.lesson.created_at.localeCompare(a.lesson.created_at)
         : a.lesson.created_at.localeCompare(b.lesson.created_at));
+  });
+  protected readonly lessonLastPage = computed(() => Math.max(1, Math.ceil(this.filteredLessons().length / this.lessonPageSize)));
+  protected readonly visibleLessons = computed(() => {
+    const start = (this.lessonPage() - 1) * this.lessonPageSize;
+    return this.filteredLessons().slice(start, start + this.lessonPageSize);
   });
 
   protected readonly pendingPhotos = computed<PendingPhotoEntry[]>(() =>
@@ -122,6 +129,11 @@ export class TeacherHub implements OnInit {
     this.selectedClass.set('all');
     this.resourceFilter.set('all');
     this.dateOrder.set('newest');
+    this.lessonPage.set(1);
+  }
+
+  protected moveLessonPage(delta: number): void {
+    this.lessonPage.set(Math.max(1, Math.min(this.lessonLastPage(), this.lessonPage() + delta)));
   }
 
   private hasResource(files: NonNullable<TeacherLessonEntry['lesson']['files']>, filter: LessonResourceFilter): boolean {

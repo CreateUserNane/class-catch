@@ -87,16 +87,16 @@
       <section class="hub-filters" aria-label="Filter lessons">
         <label class="filter-search">
           <span class="material-symbols-outlined">search</span>
-          <input class="input" type="search" aria-label="Search lesson titles, classes, or material names" placeholder="Search lessons, classes, or files" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" />
+          <input class="input" type="search" aria-label="Search lesson titles, classes, or material names" placeholder="Search lessons, classes, or files" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value); lessonPage.set(1)" />
         </label>
-        <select class="select" aria-label="Filter by class" [value]="selectedClass()" (change)="selectedClass.set($any($event.target).value)">
+        <select class="select" aria-label="Filter by class" [value]="selectedClass()" (change)="selectedClass.set($any($event.target).value); lessonPage.set(1)">
           <option value="all">All classes</option>
           @for (schoolClass of classOptions(); track schoolClass.id) { <option [value]="schoolClass.id">{{ schoolClass.name }}</option> }
         </select>
-        <select class="select" aria-label="Filter by content type" [value]="resourceFilter()" (change)="resourceFilter.set($any($event.target).value)">
+        <select class="select" aria-label="Filter by content type" [value]="resourceFilter()" (change)="resourceFilter.set($any($event.target).value); lessonPage.set(1)">
           <option value="all">All content</option><option value="powerpoint">PowerPoint</option><option value="pdf">PDF</option><option value="documents">Documents</option><option value="photos">Class photos</option>
         </select>
-        <select class="select" aria-label="Sort by date" [value]="dateOrder()" (change)="dateOrder.set($any($event.target).value)">
+        <select class="select" aria-label="Sort by date" [value]="dateOrder()" (change)="dateOrder.set($any($event.target).value); lessonPage.set(1)">
           <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
         </select>
       </section>
@@ -125,6 +125,13 @@
             </article>
           }
         </div>
+        @if (filteredLessons().length > lessonPageSize) {
+          <nav class="hub-pagination" aria-label="Lesson pages">
+            <button type="button" class="btn btn-outline btn-sm" [disabled]="lessonPage() <= 1" (click)="moveLessonPage(-1)">Previous</button>
+            <span class="tiny muted">Page {{ lessonPage() }} of {{ lessonLastPage() }} · {{ filteredLessons().length }} lessons</span>
+            <button type="button" class="btn btn-outline btn-sm" [disabled]="lessonPage() >= lessonLastPage()" (click)="moveLessonPage(1)">Next</button>
+          </nav>
+        }
       }
     }
   </div>

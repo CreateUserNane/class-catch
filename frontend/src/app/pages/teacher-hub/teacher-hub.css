@@ -36,6 +36,7 @@
   .hub-filters { grid-template-columns: 1fr; padding: 10px; }
 }
 .hub-list { display: flex; flex-direction: column; gap: 10px; }
+.hub-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 5px; }
 .hub-row, .hub-lesson, .photo-review-row { display: flex; align-items: center; gap: 14px; padding: 16px; }
 .hub-row-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; border-radius: 11px; background: #f1f0ff; color: #5145cd; font-size: 21px; }
 .hub-row-copy { flex: 1; min-width: 0; }
@@ -65,4 +66,5 @@
   .hub-lesson { align-items: flex-start; flex-wrap: wrap; }
   .hub-lesson .hub-row-copy { flex: 1 1 calc(100% - 54px); }
   .hub-lesson-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
+  .hub-pagination { justify-content: space-between; gap: 8px; }
 }
