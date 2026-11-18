@@ -321,6 +321,26 @@
         }</div>
       </section>
 
+      @if (assignmentPendingDelete(); as pendingAssignment) {
+        <div class="modal-overlay" (click)="cancelAssignmentDelete()">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-assignment-title" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h2 class="modal-title" id="delete-assignment-title">Delete assignment?</h2>
+              <button type="button" class="modal-close" [disabled]="deletingAssignment()" (click)="cancelAssignmentDelete()" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+              <p>Are you sure you want to delete <strong>{{ pendingAssignment.title }}</strong>? Its instructions will also be removed.</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline" [disabled]="deletingAssignment()" (click)="cancelAssignmentDelete()">Cancel</button>
+              <button type="button" class="btn btn-danger" [disabled]="deletingAssignment()" (click)="confirmDeleteAssignment()">
+                @if (deletingAssignment()) { <span class="spinner light"></span> Deleting… } @else { <span class="material-symbols-outlined">delete</span> Delete assignment }
+              </button>
+            </div>
+          </section>
+        </div>
+      }
+
       <!-- Lesson Create / Edit Modal -->
       @if (classEditOpen()) {
         <div class="modal-overlay" (click)="classEditOpen.set(false)">

@@ -51,6 +51,8 @@ export class TeacherClass implements OnInit {
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<TeacherLessonView[]>([]);
   protected readonly assignments = signal<Assignment[]>([]);
+  protected readonly assignmentPendingDelete = signal<Assignment | null>(null);
+  protected readonly deletingAssignment = signal(false);
   protected readonly editingAssignmentId = signal<number | null>(null);
   protected readonly savingAssignment = signal(false);
   protected readonly students = signal<User[]>([]);
@@ -289,10 +291,28 @@ export class TeacherClass implements OnInit {
   }
 
   protected removeAssignment(assignment: Assignment): void {
-    if (!window.confirm(`Delete “${assignment.title}”?`)) return;
+    this.assignmentPendingDelete.set(assignment);
+  }
+
+  protected cancelAssignmentDelete(): void {
+    if (!this.deletingAssignment()) this.assignmentPendingDelete.set(null);
+  }
+
+  protected confirmDeleteAssignment(): void {
+    const assignment = this.assignmentPendingDelete();
+    if (!assignment || this.deletingAssignment()) return;
+    this.deletingAssignment.set(true);
     this.classService.deleteAssignment(assignment.id).subscribe({
-      next: () => { this.assignments.update((items) => items.filter((item) => item.id !== assignment.id)); this.toast.show('Assignment deleted.'); },
-      error: (err) => this.toast.show(err?.error?.message || 'Could not delete assignment.'),
+      next: () => {
+        this.assignments.update((items) => items.filter((item) => item.id !== assignment.id));
+        this.deletingAssignment.set(false);
+        this.assignmentPendingDelete.set(null);
+        this.toast.show('Assignment deleted.');
+      },
+      error: (err) => {
+        this.deletingAssignment.set(false);
+        this.toast.show(err?.error?.message || 'Could not delete assignment.');
+      },
     });
   }
 
