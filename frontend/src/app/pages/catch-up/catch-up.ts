@@ -14,6 +14,8 @@ import { Lesson } from '../../models/lesson';
 })
 export class CatchUp implements OnInit {
   private readonly api = inject(ClassService);
+  protected readonly minDate = this.formatDate(this.shiftYear(new Date(), -25));
+  protected readonly maxDate = this.formatDate(new Date());
   protected readonly classes = signal<SchoolClass[]>([]);
   protected readonly tasks = signal<Assignment[]>([]);
   protected readonly taskTotal = signal(0);
@@ -40,6 +42,19 @@ export class CatchUp implements OnInit {
   protected readonly recapLastPage = signal(1);
   protected readonly status = signal('');
   protected readonly subjects = computed(() => [...new Set(this.classes().map((item) => item.subject).filter((item): item is string => !!item))].sort());
+
+  private shiftYear(date: Date, years: number): Date {
+    const shifted = new Date(date);
+    shifted.setFullYear(shifted.getFullYear() + years);
+    return shifted;
+  }
+
+  private formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
 
   ngOnInit(): void {
     this.api.getJoinedClasses().subscribe({
