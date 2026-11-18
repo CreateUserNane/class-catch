@@ -63,7 +63,7 @@
     </div>
 
     <div class="topbar-right">
-      @if (role() === 'teacher') {
+      @if (role() === 'teacher' && !isDashboardActive()) {
         <div class="class-switcher" (click)="$event.stopPropagation()">
           <span class="material-symbols-outlined switcher-icon" aria-hidden="true">swap_horiz</span>
           <button type="button" class="switcher-trigger" aria-label="Switch class" aria-controls="class-switcher-options" [attr.aria-expanded]="classSwitcherOpen()" [disabled]="teacherClassesLoading() || teacherClasses().length === 0" (click)="toggleClassSwitcher()">
