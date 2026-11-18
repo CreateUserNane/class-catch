@@ -135,6 +135,7 @@ export class TeacherClass implements OnInit {
     due_date: [''],
     lesson_id: [''],
   });
+  protected readonly minAssignmentDueDate = this.formatLocalDate(new Date());
   protected readonly classForm = this.formBuilder.group({
     name: ['', [Validators.required, Validators.maxLength(255)]], subject: [''], description: [''],
   });
@@ -301,6 +302,13 @@ export class TeacherClass implements OnInit {
       next: () => { this.savingAssignment.set(false); this.editingAssignmentId.set(null); this.assignmentForm.reset(); this.assignmentPage.set(1); this.loadAssignments(classId); this.toast.show('Assignment saved.'); },
       error: (err) => { this.savingAssignment.set(false); this.toast.show(err?.error?.message || 'Could not save assignment.'); },
     });
+  }
+
+  private formatLocalDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   protected editAssignment(assignment: Assignment): void {

@@ -309,7 +309,7 @@
         <div class="section-head"><h2 class="section-title">Assignments and deadlines</h2></div>
         <form class="assignment-form" [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()">
           <label class="field"><span>Assignment title</span><input class="input" formControlName="title" /></label>
-          <label class="field assignment-due-date"><span>Due date</span><input class="input" type="date" formControlName="due_date" /></label>
+          <label class="field assignment-due-date"><span>Due date</span><input class="input" type="date" [min]="minAssignmentDueDate" formControlName="due_date" /></label>
           <label class="field"><span>Related recap (Optional)</span><select class="select" formControlName="lesson_id"><option value="">No specific recap</option>@for (view of lessons(); track view.lesson.id) { <option [value]="view.lesson.id">{{ view.lesson.title }}{{ view.lesson.session_date ? ' · ' + view.lesson.session_date : '' }}</option> }</select></label>
           <label class="field assignment-instructions"><span>Instructions</span><textarea class="textarea" rows="2" formControlName="instructions"></textarea></label>
           <div class="row wrap"><button class="btn btn-dark btn-sm" type="submit" [disabled]="savingAssignment()">{{ editingAssignmentId() ? 'Save assignment' : 'Add assignment' }}</button>@if (editingAssignmentId()) { <button class="btn btn-outline btn-sm" type="button" (click)="editingAssignmentId.set(null); assignmentForm.reset()">Cancel edit</button> }</div>
