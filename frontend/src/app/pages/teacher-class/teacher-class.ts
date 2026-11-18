@@ -51,6 +51,24 @@ export class TeacherClass implements OnInit {
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<TeacherLessonView[]>([]);
   protected readonly assignments = signal<Assignment[]>([]);
+  protected readonly assignmentSearch = signal('');
+  protected readonly assignmentDueFilter = signal<'all' | 'scheduled' | 'no-date'>('all');
+  protected readonly assignmentPage = signal(1);
+  protected readonly assignmentPageSize = 5;
+  protected readonly filteredAssignments = computed(() => {
+    const search = this.assignmentSearch().trim().toLowerCase();
+    const dueFilter = this.assignmentDueFilter();
+    return this.assignments().filter((assignment) => {
+      const matchesSearch = !search || `${assignment.title} ${assignment.instructions}`.toLowerCase().includes(search);
+      const matchesDue = dueFilter === 'all' || (dueFilter === 'scheduled' ? !!assignment.due_at : !assignment.due_at);
+      return matchesSearch && matchesDue;
+    });
+  });
+  protected readonly assignmentLastPage = computed(() => Math.max(1, Math.ceil(this.filteredAssignments().length / this.assignmentPageSize)));
+  protected readonly visibleAssignments = computed(() => {
+    const start = (this.assignmentPage() - 1) * this.assignmentPageSize;
+    return this.filteredAssignments().slice(start, start + this.assignmentPageSize);
+  });
   protected readonly assignmentPendingDelete = signal<Assignment | null>(null);
   protected readonly deletingAssignment = signal(false);
   protected readonly editingAssignmentId = signal<number | null>(null);
@@ -280,7 +298,7 @@ export class TeacherClass implements OnInit {
       ? this.classService.updateAssignment(this.editingAssignmentId()!, payload)
       : this.classService.createAssignment(classId, payload);
     request.subscribe({
-      next: () => { this.savingAssignment.set(false); this.editingAssignmentId.set(null); this.assignmentForm.reset(); this.loadAssignments(classId); this.toast.show('Assignment saved.'); },
+      next: () => { this.savingAssignment.set(false); this.editingAssignmentId.set(null); this.assignmentForm.reset(); this.assignmentPage.set(1); this.loadAssignments(classId); this.toast.show('Assignment saved.'); },
       error: (err) => { this.savingAssignment.set(false); this.toast.show(err?.error?.message || 'Could not save assignment.'); },
     });
   }
@@ -294,6 +312,10 @@ export class TeacherClass implements OnInit {
     this.assignmentPendingDelete.set(assignment);
   }
 
+  protected moveAssignmentPage(delta: number): void {
+    this.assignmentPage.set(Math.max(1, Math.min(this.assignmentLastPage(), this.assignmentPage() + delta)));
+  }
+
   protected cancelAssignmentDelete(): void {
     if (!this.deletingAssignment()) this.assignmentPendingDelete.set(null);
   }
@@ -305,6 +327,7 @@ export class TeacherClass implements OnInit {
     this.classService.deleteAssignment(assignment.id).subscribe({
       next: () => {
         this.assignments.update((items) => items.filter((item) => item.id !== assignment.id));
+        this.assignmentPage.set(Math.min(this.assignmentPage(), this.assignmentLastPage()));
         this.deletingAssignment.set(false);
         this.assignmentPendingDelete.set(null);
         this.toast.show('Assignment deleted.');
@@ -600,8 +623,19 @@ export class TeacherClass implements OnInit {
   }
 
   private loadAssignments(classId: number): void {
-    this.classService.getAssignments({ class_id: classId, per_page: 100 }).subscribe({
-      next: (result) => this.assignments.set(result.data),
+    this.classService.getAssignments({ class_id: classId, per_page: 100, page: 1 }).subscribe({
+      next: (result) => {
+        if (result.last_page <= 1) {
+          this.assignments.set(result.data);
+          return;
+        }
+        forkJoin(Array.from({ length: result.last_page - 1 }, (_, index) =>
+          this.classService.getAssignments({ class_id: classId, per_page: 100, page: index + 2 }),
+        )).subscribe({
+          next: (pages) => this.assignments.set([...result.data, ...pages.flatMap((page) => page.data)]),
+          error: () => this.toast.show('Could not load class assignments.'),
+        });
+      },
       error: () => this.toast.show('Could not load class assignments.'),
     });
   }

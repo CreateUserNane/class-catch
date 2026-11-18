@@ -316,9 +316,23 @@
           <div class="row wrap"><button class="btn btn-dark btn-sm" type="submit" [disabled]="savingAssignment()">{{ editingAssignmentId() ? 'Save assignment' : 'Add assignment' }}</button>@if (editingAssignmentId()) { <button class="btn btn-outline btn-sm" type="button" (click)="editingAssignmentId.set(null); assignmentForm.reset()">Cancel edit</button> }</div>
         </form>
         @if (assignments().length === 0) { <p class="muted small">No assignments have been created for this class.</p> }
-        <div class="teacher-assignment-list">@for (assignment of assignments(); track assignment.id) {
+        @else {
+        <div class="assignment-list-filters">
+          <label class="field"><span>Search assignments</span><input class="input" type="search" placeholder="Search title or instructions" [value]="assignmentSearch()" (input)="assignmentSearch.set($any($event.target).value); assignmentPage.set(1)" /></label>
+          <label class="field"><span>Due date</span><select class="select" [value]="assignmentDueFilter()" (change)="assignmentDueFilter.set($any($event.target).value); assignmentPage.set(1)"><option value="all">All assignments</option><option value="scheduled">Has due date</option><option value="no-date">No due date</option></select></label>
+        </div>
+        @if (filteredAssignments().length === 0) { <p class="muted small">No assignments match these filters.</p> }
+        <div class="teacher-assignment-list">@for (assignment of visibleAssignments(); track assignment.id) {
           <article class="teacher-assignment-row"><div><strong>{{ assignment.title }}</strong><p class="tiny muted">{{ assignment.due_at ? ('Due ' + (assignment.due_at | date:'mediumDate')) : 'No due date' }}{{ assignment.lesson?.title ? ' · ' + assignment.lesson?.title : '' }}</p><p class="small">{{ assignment.instructions }}</p></div><div class="row"><button type="button" class="btn btn-outline btn-sm" (click)="editAssignment(assignment)">Edit</button><button type="button" class="btn btn-danger btn-sm" (click)="removeAssignment(assignment)">Delete</button></div></article>
         }</div>
+        @if (filteredAssignments().length > assignmentPageSize) {
+          <nav class="assignment-pagination" aria-label="Assignment pages">
+            <button type="button" class="btn btn-outline btn-sm" [disabled]="assignmentPage() <= 1" (click)="moveAssignmentPage(-1)">Previous</button>
+            <span class="tiny muted">Page {{ assignmentPage() }} of {{ assignmentLastPage() }} · {{ filteredAssignments().length }} assignments</span>
+            <button type="button" class="btn btn-outline btn-sm" [disabled]="assignmentPage() >= assignmentLastPage()" (click)="moveAssignmentPage(1)">Next</button>
+          </nav>
+        }
+        }
       </section>
 
       @if (assignmentPendingDelete(); as pendingAssignment) {

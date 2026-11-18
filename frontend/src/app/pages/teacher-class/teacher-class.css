@@ -553,6 +553,8 @@
 .assignment-due-date input[type='date'] { width: min(100%, 240px); }
 .assignment-form > .assignment-instructions,
 .assignment-form > .row { grid-column: 1 / -1; }
+.assignment-list-filters { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr); gap: 12px; margin: 4px 0 8px; }
+.assignment-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 12px; }
 .publish-toggle { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; }
 .publish-toggle input { accent-color:#4338ca; }
 .teacher-assignment-list { display: grid; }
@@ -563,4 +565,4 @@
 .lesson-delete-btn { color:#b91c1c; background:transparent; }
 .lesson-delete-btn:hover { color:#991b1b; background:#fee2e2; }
 @media (max-width: 900px) { .assignment-form { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-@media (max-width: 700px) { .assignment-form { grid-template-columns: 1fr; } .teacher-assignment-row { flex-direction: column; } }
+@media (max-width: 700px) { .assignment-form { grid-template-columns: 1fr; } .assignment-list-filters { grid-template-columns: 1fr; } .assignment-pagination { justify-content: space-between; gap: 8px; } .teacher-assignment-row { flex-direction: column; } }
