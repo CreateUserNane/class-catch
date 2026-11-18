@@ -41,6 +41,23 @@ export class TeacherDashboard implements OnInit {
   protected readonly error = signal('');
   protected readonly classes = signal<SchoolClass[]>([]);
   protected readonly recentLessons = signal<RecentLesson[]>([]);
+  protected readonly lessonSearch = signal('');
+  protected readonly lessonClassFilter = signal('');
+  protected readonly lessonPage = signal(1);
+  protected readonly lessonPageSize = 5;
+  protected readonly filteredRecentLessons = computed(() => {
+    const query = this.lessonSearch().trim().toLowerCase();
+    const classId = this.lessonClassFilter();
+    return this.recentLessons().filter((item) => {
+      const matchesQuery = !query || `${item.lesson.title} ${item.className}`.toLowerCase().includes(query);
+      return matchesQuery && (!classId || String(item.classId) === classId);
+    });
+  });
+  protected readonly recentLessonLastPage = computed(() => Math.max(1, Math.ceil(this.filteredRecentLessons().length / this.lessonPageSize)));
+  protected readonly visibleRecentLessons = computed(() => {
+    const start = (this.lessonPage() - 1) * this.lessonPageSize;
+    return this.filteredRecentLessons().slice(start, start + this.lessonPageSize);
+  });
   protected readonly deadlineTasks = signal<Assignment[]>([]);
   protected readonly overdueTaskCount = signal(0);
   protected readonly dueSoonTaskCount = signal(0);
@@ -76,7 +93,7 @@ export class TeacherDashboard implements OnInit {
         )).subscribe({
           next: (groups) => {
             const allLessons = groups.flat();
-            this.recentLessons.set(allLessons.sort((a, b) => b.lesson.created_at.localeCompare(a.lesson.created_at)).slice(0, 6));
+            this.recentLessons.set(allLessons.sort((a, b) => b.lesson.created_at.localeCompare(a.lesson.created_at)));
             this.loading.set(false);
           },
           error: () => this.loading.set(false),
@@ -112,5 +129,9 @@ export class TeacherDashboard implements OnInit {
 
   protected openLesson(lessonId: number): void {
     this.router.navigate(['/lessons', lessonId]);
+  }
+
+  protected moveRecentLessonPage(delta: number): void {
+    this.lessonPage.set(Math.max(1, Math.min(this.recentLessonLastPage(), this.lessonPage() + delta)));
   }
 }
