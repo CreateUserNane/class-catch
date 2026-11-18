@@ -182,22 +182,6 @@
   flex-shrink: 0;
 }
 
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 9px;
-  border: 1px solid #e5e7eb;
-  border-radius: 9px;
-  background: #fff;
-  color: #374151;
-  font: 500 0.72rem 'Inter', sans-serif;
-  white-space: nowrap;
-}
-.theme-toggle:hover { background: #f9fafb; }
-.theme-toggle .material-symbols-outlined { color: #4f46e5; font-size: 18px; }
-
 .class-switcher {
   position: relative;
   display: inline-flex;
@@ -410,9 +394,6 @@
   .topbar-right {
     gap: 8px;
   }
-
-  .theme-toggle { width: 36px; padding-inline: 0; justify-content: center; }
-  .theme-toggle > span:last-child { display: none; }
 
   .class-switcher { width: 145px; height: 34px; padding-inline: 7px; }
   .switcher-trigger { font-size: 0.68rem; }

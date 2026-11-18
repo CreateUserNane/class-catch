@@ -27,7 +27,6 @@ export class AppShell implements OnInit {
   protected readonly teacherClasses = signal<SchoolClass[]>([]);
   protected readonly teacherClassesLoading = signal(false);
   protected readonly classSwitcherOpen = signal(false);
-  protected readonly darkMode = signal(false);
   protected readonly classSwitcherValue = computed(() => {
     const id = this.activeClassId();
     return id && this.teacherClasses().some((schoolClass) => schoolClass.id === id) ? String(id) : '';
@@ -39,9 +38,6 @@ export class AppShell implements OnInit {
   });
 
   ngOnInit(): void {
-    const darkModeEnabled = typeof localStorage !== 'undefined' && localStorage.getItem('classcatch-theme') === 'dark';
-    this.darkMode.set(darkModeEnabled);
-    document.documentElement.dataset['theme'] = darkModeEnabled ? 'dark' : 'light';
     if (this.role() !== 'teacher') return;
 
     this.teacherClassesLoading.set(true);
@@ -113,13 +109,6 @@ export class AppShell implements OnInit {
 
   protected openClasses(): void {
     void this.router.navigateByUrl(this.classesLink());
-  }
-
-  protected toggleTheme(): void {
-    const enabled = !this.darkMode();
-    this.darkMode.set(enabled);
-    document.documentElement.dataset['theme'] = enabled ? 'dark' : 'light';
-    localStorage.setItem('classcatch-theme', enabled ? 'dark' : 'light');
   }
 
   protected toggleClassSwitcher(): void {
