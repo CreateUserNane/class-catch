@@ -85,6 +85,10 @@
           }
         </div>
       }
+      <button type="button" class="theme-toggle" [attr.aria-label]="darkMode() ? 'Switch to light mode' : 'Switch to dark mode'" [attr.title]="darkMode() ? 'Switch to light mode' : 'Switch to dark mode'" (click)="toggleTheme()">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ darkMode() ? 'light_mode' : 'dark_mode' }}</span>
+        <span>{{ darkMode() ? 'Light mode' : 'Dark mode' }}</span>
+      </button>
       <span class="workspace-pill">
         <span class="dot"></span>
         {{ role() === 'teacher' ? 'Teacher Workspace' : 'Student Workspace' }}
