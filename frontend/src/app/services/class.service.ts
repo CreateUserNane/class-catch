@@ -195,7 +195,10 @@ export class ClassService {
         const link = document.createElement('a');
         link.href = objectUrl;
         link.download = fileName;
+        link.hidden = true;
+        document.body.appendChild(link);
         link.click();
+        link.remove();
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
       },
       error: () => window.alert('Could not download this file. Please refresh and try again.'),
