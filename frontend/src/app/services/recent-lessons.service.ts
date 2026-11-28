@@ -45,11 +45,20 @@ export class RecentLessonsService {
       const value: unknown = JSON.parse(localStorage.getItem(this.storageKey(userId)) ?? '[]');
       if (!Array.isArray(value)) return [];
 
-      return value
+      const validVisits = value
         .filter((visit): visit is RecentLessonVisit =>
           !!visit && Number.isFinite(visit.lessonId) && visit.lessonId > 0 && Number.isFinite(visit.viewedAt),
         )
-        .slice(0, MAX_VISITS);
+        .sort((first, second) => second.viewedAt - first.viewedAt);
+      const seenLessonIds = new Set<number>();
+
+      return validVisits.filter((visit) => {
+        if (seenLessonIds.has(visit.lessonId)) {
+          return false;
+        }
+        seenLessonIds.add(visit.lessonId);
+        return true;
+      }).slice(0, MAX_VISITS);
     } catch {
       return [];
     }
