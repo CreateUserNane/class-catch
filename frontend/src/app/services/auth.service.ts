@@ -85,7 +85,19 @@ export class AuthService {
     const storedUser = localStorage.getItem(this.userKey);
     if (storedUser) {
       try {
-        this.user.set(JSON.parse(storedUser));
+        const user: unknown = JSON.parse(storedUser);
+        if (
+          user &&
+          typeof user === 'object' &&
+          'id' in user && Number.isInteger(user.id) &&
+          'name' in user && typeof user.name === 'string' &&
+          'email' in user && typeof user.email === 'string' &&
+          'role' in user && (user.role === 'teacher' || user.role === 'student')
+        ) {
+          this.user.set(user as User);
+        } else {
+          this.clearSession();
+        }
       } catch {
         this.clearSession();
       }
