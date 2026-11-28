@@ -15,7 +15,10 @@ export class ToastService {
     }
 
     this.notificationSignal.set({ message, type });
-    this.timer = setTimeout(() => this.notificationSignal.set(null), type === 'error' ? 5000 : 3200);
+    this.timer = setTimeout(() => {
+      this.notificationSignal.set(null);
+      this.timer = null;
+    }, type === 'error' ? 5000 : 3200);
   }
 
   error(message: string): void { this.show(message, 'error'); }
