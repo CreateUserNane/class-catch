@@ -20,7 +20,7 @@ export class RecentLessonsService {
   }
 
   record(lessonId: number, userId: number): void {
-    if (!Number.isFinite(lessonId) || lessonId <= 0) return;
+    if (!Number.isFinite(lessonId) || lessonId <= 0 || !Number.isFinite(userId) || userId <= 0) return;
     this.loadForUser(userId);
 
     const next = [
