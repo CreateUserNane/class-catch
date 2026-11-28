@@ -6,7 +6,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class FileSizePipe implements PipeTransform {
   transform(value: number | null | undefined): string {
-    if (value == null || value < 0) {
+    if (value == null || !Number.isFinite(value) || value < 0) {
       return '—';
     }
 
