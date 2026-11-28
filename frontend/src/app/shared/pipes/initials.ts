@@ -6,12 +6,12 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class InitialsPipe implements PipeTransform {
   transform(value: string | null | undefined): string {
-    if (!value) {
+    const name = value?.trim();
+    if (!name) {
       return '?';
     }
 
-    return value
-      .trim()
+    return name
       .split(/\s+/)
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase() ?? '')
