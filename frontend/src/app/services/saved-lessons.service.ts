@@ -11,11 +11,21 @@ export class SavedLessonsService {
   }
 
   toggle(lessonId: number): boolean {
+    if (!Number.isInteger(lessonId) || lessonId <= 0) {
+      return false;
+    }
+
     const ids = this.read();
     const isSaved = ids.includes(lessonId);
     const next = isSaved ? ids.filter((id) => id !== lessonId) : [...ids, lessonId];
-    localStorage.setItem(this.storageKey(), JSON.stringify(next));
     this.savedIds.set(next);
+
+    try {
+      localStorage.setItem(this.storageKey(), JSON.stringify(next));
+    } catch {
+      // Keep the current session usable if browser storage is unavailable.
+    }
+
     return !isSaved;
   }
 
@@ -26,7 +36,9 @@ export class SavedLessonsService {
   private read(): number[] {
     try {
       const value: unknown = JSON.parse(localStorage.getItem(this.storageKey()) ?? '[]');
-      return Array.isArray(value) ? value.filter((id): id is number => Number.isInteger(id) && id > 0) : [];
+      return Array.isArray(value)
+        ? [...new Set(value.filter((id): id is number => Number.isInteger(id) && id > 0))]
+        : [];
     } catch {
       return [];
     }
