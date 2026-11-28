@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   template: `
     @if (open()) {
       <div class="modal-overlay" (click)="dismissed.emit()">
-        <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="title() || null" (click)="$event.stopPropagation()">
           <header class="modal-header">
             <h3 class="modal-title">{{ title() }}</h3>
             <button type="button" class="icon-btn" (click)="dismissed.emit()" aria-label="Close">×</button>
