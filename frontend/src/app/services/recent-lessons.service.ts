@@ -14,13 +14,13 @@ export class RecentLessonsService {
   private loadedUserId: number | null = null;
 
   loadForUser(userId: number): void {
-    if (!Number.isFinite(userId) || userId <= 0 || this.loadedUserId === userId) return;
+    if (!Number.isInteger(userId) || userId <= 0 || this.loadedUserId === userId) return;
     this.loadedUserId = userId;
     this.visits.set(this.readStoredVisits(userId));
   }
 
   record(lessonId: number, userId: number): void {
-    if (!Number.isFinite(lessonId) || lessonId <= 0 || !Number.isFinite(userId) || userId <= 0) return;
+    if (!Number.isInteger(lessonId) || lessonId <= 0 || !Number.isInteger(userId) || userId <= 0) return;
     this.loadForUser(userId);
 
     const next = [
