@@ -14,7 +14,7 @@ class RecapController extends Controller
             'class_id' => ['sometimes', 'integer', 'min:1'],
             'subject' => ['sometimes', 'string', 'max:100'],
             'from' => ['sometimes', 'date_format:Y-m-d'],
-            'to' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
             'search' => ['sometimes', 'string', 'max:255'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],

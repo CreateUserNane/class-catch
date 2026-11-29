@@ -17,7 +17,7 @@ class LessonController extends Controller
         $request->validate([
             'session_date' => ['sometimes', 'date_format:Y-m-d'],
             'from' => ['sometimes', 'date_format:Y-m-d'],
-            'to' => ['sometimes', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
         $user = $request->user();
 
