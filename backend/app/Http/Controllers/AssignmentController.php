@@ -142,7 +142,12 @@ class AssignmentController extends Controller
             'lesson_id' => ['sometimes', 'nullable', 'integer', Rule::exists('lessons', 'id')->where('class_id', $schoolClass->id)],
         ]);
         if (array_key_exists('due_at', $validated) && $validated['due_at'] !== null) {
-            $validated['due_at'] = Carbon::parse($validated['due_at'], config('app.timezone'))->utc();
+            $dueAt = Carbon::parse($validated['due_at'], config('app.timezone'));
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $validated['due_at']) === 1) {
+                $dueAt->endOfDay();
+            }
+
+            $validated['due_at'] = $dueAt->utc();
         }
 
         return $validated;

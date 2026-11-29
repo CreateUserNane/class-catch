@@ -291,7 +291,7 @@ export class TeacherClass implements OnInit {
     const value = this.assignmentForm.getRawValue();
     const payload = {
       title: value.title ?? '', instructions: value.instructions ?? '',
-      due_at: value.due_date ? new Date(`${value.due_date}T23:59:00`).toISOString() : null,
+      due_at: value.due_date || null,
       lesson_id: value.lesson_id ? Number(value.lesson_id) : null,
     };
     const request = this.editingAssignmentId()
