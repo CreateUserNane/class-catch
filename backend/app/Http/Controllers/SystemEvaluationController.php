@@ -122,6 +122,7 @@ class SystemEvaluationController extends Controller
 
         return response()->streamDownload(function () use ($records): void {
             $output = fopen('php://output', 'w');
+            fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, ['participant_reference', 'role', 'submitted_at', ...array_keys(self::QUESTIONS), 'comments']);
             foreach ($records as $record) {
                 fputcsv($output, [$record->participant_reference, $record->participant_role, $record->submitted_at?->toIso8601String(), ...array_values($record->responses), $this->escapeCsvFormula($record->comments)]);
