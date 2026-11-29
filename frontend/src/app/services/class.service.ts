@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ClassJoinRequest, SchoolClass } from '../models/class';
@@ -8,12 +8,14 @@ import { AiSummary } from '../models/ai-summary';
 import { User } from '../models/user';
 import { Assignment, Paginated, TaskProgressStatus } from '../models/assignment';
 import { environment } from '../../environments/environment';
+import { ToastService } from '../shared/toast/toast.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ClassService {
   private readonly apiUrl = environment.apiUrl;
+  private readonly toast = inject(ToastService);
 
   constructor(private readonly http: HttpClient) {}
 
@@ -201,7 +203,7 @@ export class ClassService {
         link.remove();
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
       },
-      error: () => window.alert('Could not download this file. Please refresh and try again.'),
+      error: () => this.toast.error('Could not download this file. Please refresh and try again.'),
     });
   }
 
