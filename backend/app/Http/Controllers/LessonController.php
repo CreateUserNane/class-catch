@@ -179,6 +179,7 @@ class LessonController extends Controller
         }
 
         foreach ($lesson->files as $file) {
+            Storage::disk('private')->delete($file->path);
             Storage::disk('public')->delete($file->path);
             $file->delete();
         }
