@@ -6,6 +6,7 @@ use App\Events\ClassUpdated;
 use App\Models\ClassMembership;
 use App\Models\SchoolClass;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class ClassMembershipController extends Controller
@@ -58,11 +59,33 @@ class ClassMembershipController extends Controller
             ]);
         }
 
-        $membership = ClassMembership::create([
-            'class_id' => $schoolClass->id,
-            'student_id' => $user->id,
-            'status' => 'pending',
-        ]);
+        try {
+            $membership = ClassMembership::create([
+                'class_id' => $schoolClass->id,
+                'student_id' => $user->id,
+                'status' => 'pending',
+            ]);
+        } catch (QueryException $exception) {
+            $membership = ClassMembership::where('class_id', $schoolClass->id)
+                ->where('student_id', $user->id)
+                ->first();
+
+            if (! $membership) {
+                throw $exception;
+            }
+
+            if ($membership->status === 'approved') {
+                return response()->json([
+                    'message' => 'You have already joined this class.',
+                    'errors' => ['code' => ['You have already joined this class.']],
+                ], 422);
+            }
+
+            return response()->json([
+                'message' => 'Your request to join this class is pending approval.',
+                'status' => $membership->status,
+            ]);
+        }
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'join-request.created');
 
