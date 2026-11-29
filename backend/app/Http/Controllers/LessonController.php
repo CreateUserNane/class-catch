@@ -149,7 +149,7 @@ class LessonController extends Controller
         $validated = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
-            'session_date' => ['sometimes', 'nullable', 'date'],
+            'session_date' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
             'instructions' => ['sometimes', 'nullable', 'string', 'max:10000'],
             'published' => ['sometimes', 'boolean'],
         ]);
