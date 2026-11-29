@@ -119,6 +119,10 @@ class AssignmentController extends Controller
             abort(403, 'Only approved students in this class can update task progress.');
         }
 
+        if ($assignment->lesson_id !== null && $assignment->lesson?->published_at === null) {
+            abort(404, 'This assignment is not available yet.');
+        }
+
         $validated = $request->validate(['status' => ['required', Rule::in(AssignmentProgress::STATUSES)]]);
         $progress = AssignmentProgress::updateOrCreate(
             ['assignment_id' => $assignment->id, 'student_id' => $user->id],
