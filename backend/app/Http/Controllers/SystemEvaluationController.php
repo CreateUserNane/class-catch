@@ -124,7 +124,7 @@ class SystemEvaluationController extends Controller
             $output = fopen('php://output', 'w');
             fputcsv($output, ['participant_reference', 'role', 'submitted_at', ...array_keys(self::QUESTIONS), 'comments']);
             foreach ($records as $record) {
-                fputcsv($output, [$record->participant_reference, $record->participant_role, $record->submitted_at?->toIso8601String(), ...array_values($record->responses), $record->comments]);
+                fputcsv($output, [$record->participant_reference, $record->participant_role, $record->submitted_at?->toIso8601String(), ...array_values($record->responses), $this->escapeCsvFormula($record->comments)]);
             }
             fclose($output);
         }, 'classcatch-evaluation.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
@@ -134,5 +134,14 @@ class SystemEvaluationController extends Controller
     {
         $allowed = array_filter(array_map('trim', explode(',', (string) config('evaluation.researcher_emails'))));
         abort_unless(in_array(strtolower($request->user()->email), array_map('strtolower', $allowed), true), 403, 'Researcher access is not authorized.');
+    }
+
+    private function escapeCsvFormula(?string $value): ?string
+    {
+        if ($value !== null && preg_match('/^[\s\x00-\x1F]*[=+\-@]/', $value) === 1) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 }
