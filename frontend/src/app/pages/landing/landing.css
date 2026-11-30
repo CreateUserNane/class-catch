@@ -65,7 +65,7 @@
 .landing-nav nav { gap: clamp(18px, 3vw, 38px); }
 .landing-nav-link { color: var(--ink-2); font-size: 0.88rem; text-decoration: none; transition: color 0.18s ease; }
 .landing-nav-link:hover, .landing-footer > a:last-child:hover { color: var(--accent); }
-.landing-nav-cta { min-height: 38px; }
+.landing-nav-cta { min-height: 44px; }
 .nav-link-short { display: none; }
 
 .landing-hero {
@@ -184,7 +184,7 @@
   .landing-nav-link { font-size: 0.78rem; }
   .nav-link-full { display: none; }
   .nav-link-short { display: inline; }
-  .landing-nav-cta { min-height: 35px; padding-inline: 10px; font-size: 0.72rem; }
+  .landing-nav-cta { min-height: 44px; padding-inline: 10px; font-size: 0.72rem; }
   .landing-hero { gap: 32px; padding: 52px 0 56px; }
   .landing-audience { font-size: 0.82rem; }
   .landing-copy h1 { margin: 18px 0 15px; font-size: clamp(2.8rem, 12vw, 4.2rem); }

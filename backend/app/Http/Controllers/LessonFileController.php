@@ -98,7 +98,7 @@ class LessonFileController extends Controller
             'path' => $path,
             'mime_type' => $file->getMimeType(),
             'size' => $file->getSize(),
-            'status' => 'approved',
+            'status' => $isTeacher ? 'approved' : 'pending',
         ]);
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'photo.uploaded');

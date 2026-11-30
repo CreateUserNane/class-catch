@@ -9,6 +9,7 @@ import { User } from '../models/user';
 import { Assignment, Paginated, TaskProgressStatus } from '../models/assignment';
 import { environment } from '../../environments/environment';
 import { ToastService } from '../shared/toast/toast.service';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,7 @@ import { ToastService } from '../shared/toast/toast.service';
 export class ClassService {
   private readonly apiUrl = environment.apiUrl;
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
 
   constructor(private readonly http: HttpClient) {}
 
@@ -286,7 +288,7 @@ export class ClassService {
   }
 
   private authHeaders(): Record<string, string> {
-    const token = localStorage.getItem('classcatch_token');
+    const token = this.auth.getToken();
 
     return token ? { Authorization: `Bearer ${token}` } : {};
   }

@@ -91,7 +91,7 @@
     <p class="auth-subtitle">Create your ClassCatch account.</p>
 
     @if (errorMessage()) {
-      <p class="auth-error">{{ errorMessage() }}</p>
+      <p class="auth-error" role="alert" aria-live="assertive">{{ errorMessage() }}</p>
     }
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

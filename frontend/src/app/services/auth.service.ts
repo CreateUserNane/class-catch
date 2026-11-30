@@ -12,6 +12,7 @@ export class AuthService {
   private readonly apiUrl = environment.apiUrl;
   private readonly tokenKey = 'classcatch_token';
   private readonly userKey = 'classcatch_user';
+  private sessionToken: string | null = null;
 
   user = signal<User | null>(null);
 
@@ -48,7 +49,7 @@ export class AuthService {
   }
 
   getUser(): Observable<User> {
-    const token = localStorage.getItem(this.tokenKey);
+    const token = this.getToken();
     const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
 
     return this.http.get<User>(`${this.apiUrl}/user`, { headers }).pipe(
@@ -57,7 +58,15 @@ export class AuthService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+    if (this.sessionToken) {
+      return this.sessionToken;
+    }
+
+    try {
+      return localStorage.getItem(this.tokenKey);
+    } catch {
+      return null;
+    }
   }
 
   isLoggedIn(): boolean {
@@ -65,24 +74,45 @@ export class AuthService {
   }
 
   clearSession(): void {
-    localStorage.removeItem(this.tokenKey);
-    localStorage.removeItem(this.userKey);
+    this.sessionToken = null;
+
+    try {
+      localStorage.removeItem(this.tokenKey);
+      localStorage.removeItem(this.userKey);
+    } catch {
+      // Keep logout usable when browser storage is unavailable.
+    }
+
     this.user.set(null);
   }
 
   private setSession(response: AuthResponse): void {
-    localStorage.setItem(this.tokenKey, response.token);
-    localStorage.setItem(this.userKey, JSON.stringify(response.user));
+    this.sessionToken = response.token;
+
+    try {
+      localStorage.setItem(this.tokenKey, response.token);
+      localStorage.setItem(this.userKey, JSON.stringify(response.user));
+    } catch {
+      // Keep the current session usable for this tab when persistence is blocked.
+    }
+
     this.user.set(response.user);
   }
 
   private restoreSession(): void {
-    const token = localStorage.getItem(this.tokenKey);
+    const token = this.getToken();
     if (!token) {
       return;
     }
 
-    const storedUser = localStorage.getItem(this.userKey);
+    let storedUser: string | null;
+
+    try {
+      storedUser = localStorage.getItem(this.userKey);
+    } catch {
+      return;
+    }
+
     if (storedUser) {
       try {
         const user: unknown = JSON.parse(storedUser);
