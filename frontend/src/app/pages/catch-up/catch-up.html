@@ -62,7 +62,7 @@
             <p class="task-class">{{ task.school_class?.subject || task.school_class?.name }} <span aria-hidden="true">/</span> {{ task.school_class?.name }}</p>
             <p class="task-instructions">{{ task.instructions }}</p>
           </div>
-          <label class="field progress-field"><span>Your progress</span><select class="select" [ngModel]="task.status" [disabled]="savingProgressIds().includes(task.id)" [attr.aria-busy]="savingProgressIds().includes(task.id)" (ngModelChange)="updateStatus(task, $event)"><option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></label>
+          <label class="field progress-field"><span>Your progress</span><select class="select" [ngModel]="task.status" [disabled]="savingProgressIds().includes(task.id)" [attr.aria-busy]="savingProgressIds().includes(task.id)" [attr.aria-label]="'Your progress for ' + task.title" (ngModelChange)="updateStatus(task, $event)"><option value="not_started">Not started</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></label>
         </article>
       }</div><div class="pagination-controls"><button class="btn btn-outline btn-sm" type="button" [disabled]="taskPage() <= 1" (click)="moveTaskPage(-1)">Previous</button><span class="tiny muted">Page {{ taskPage() }} of {{ taskLastPage() }}</span><button class="btn btn-outline btn-sm" type="button" [disabled]="taskPage() >= taskLastPage()" (click)="moveTaskPage(1)">Next</button></div> }
     </section>
