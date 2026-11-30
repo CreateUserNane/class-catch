@@ -617,6 +617,10 @@ export class TeacherClass implements OnInit {
       joinRequests: this.classService.getJoinRequests(classId),
     }).subscribe({
       next: ({ schoolClass, students, joinRequests }) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
+          return;
+        }
+
         this.schoolClass.set(schoolClass);
         this.students.set(students);
         this.joinRequests.set(joinRequests);
@@ -624,6 +628,10 @@ export class TeacherClass implements OnInit {
         this.refreshLessons();
       },
       error: (error) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
+          return;
+        }
+
         this.loading.set(false);
         this.errorMessage.set(error?.error?.message || 'Could not load this class.');
       },
