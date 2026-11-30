@@ -114,7 +114,17 @@ export class CatchUp implements OnInit {
     if (this.recapSearch()) filters['search'] = this.recapSearch();
     filters['page'] = this.recapPage();
     this.api.getRecaps(filters).subscribe({
-      next: (response) => { this.recaps.set(response.data); this.recapLastPage.set(response.last_page); this.recapsLoading.set(false); },
+      next: (response) => {
+        this.recapLastPage.set(response.last_page);
+        if (this.recapPage() > response.last_page) {
+          this.recapPage.set(response.last_page);
+          this.loadRecaps();
+          return;
+        }
+
+        this.recaps.set(response.data);
+        this.recapsLoading.set(false);
+      },
       error: () => { this.error.set('Could not load available recaps.'); this.recapsLoading.set(false); },
     });
   }
