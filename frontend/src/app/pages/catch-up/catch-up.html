@@ -9,7 +9,7 @@
       <div class="recap-search">
         <label class="field"><span>Class</span><select class="select" [ngModel]="selectedClass()" (ngModelChange)="selectedClass.set($event)"><option value="">Choose class</option>@for (item of classes(); track item.id) { <option [value]="item.id">{{ item.subject ? item.subject + ' · ' : '' }}{{ item.name }}</option> }</select></label>
         <label class="field"><span>Missed session date</span><input class="input" type="date" [min]="minDate" [max]="maxDate" [ngModel]="missedDate()" (ngModelChange)="missedDate.set($event)" /></label>
-        <button class="btn btn-dark" type="button" (click)="findRecap()">Find recap</button>
+        <button class="btn btn-dark" type="button" [disabled]="findingRecap()" [attr.aria-busy]="findingRecap()" (click)="findRecap()">{{ findingRecap() ? 'Finding recap…' : 'Find recap' }}</button>
       </div>
       @if (notice()) {
         @if (recap(); as item) {
