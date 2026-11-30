@@ -27,6 +27,7 @@ export class CatchUp implements OnInit {
   protected readonly error = signal('');
   protected readonly loading = signal(true);
   protected readonly taskPage = signal(1);
+  protected readonly savingProgressIds = signal<number[]>([]);
   protected readonly taskLastPage = signal(1);
   protected readonly selectedClass = signal('');
   protected readonly taskClass = signal('');
@@ -108,10 +109,19 @@ export class CatchUp implements OnInit {
   }
 
   protected updateStatus(task: Assignment, value: string): void {
+    if (this.savingProgressIds().includes(task.id)) return;
+
     const status = value as TaskProgressStatus;
+    this.savingProgressIds.update((ids) => [...ids, task.id]);
     this.api.updateAssignmentProgress(task.id, status).subscribe({
-      next: (result) => this.tasks.update((items) => items.map((item) => item.id === task.id ? { ...item, status, deadline_status: result.deadline_status as Assignment['deadline_status'] } : item)),
-      error: () => this.error.set('Could not update task progress. Please try again.'),
+      next: (result) => {
+        this.tasks.update((items) => items.map((item) => item.id === task.id ? { ...item, status, deadline_status: result.deadline_status as Assignment['deadline_status'] } : item));
+        this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
+      },
+      error: () => {
+        this.error.set('Could not update task progress. Please try again.');
+        this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
+      },
     });
   }
 
