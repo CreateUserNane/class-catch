@@ -24,8 +24,8 @@
         <label class="field"><span>Subject</span><select class="select" [ngModel]="recapSubject()" (ngModelChange)="recapSubject.set($event); recapPage.set(1); loadRecaps()"><option value="">All subjects</option>@for (item of subjects(); track item) { <option [value]="item">{{ item }}</option> }</select></label>
         <label class="field"><span>Class</span><select class="select" [ngModel]="recapClass()" (ngModelChange)="recapClass.set($event); recapPage.set(1); loadRecaps()"><option value="">All classes</option>@for (item of classes(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
         <fieldset class="date-range"><legend>Session date</legend>
-          <label class="field"><span>From</span><input class="input" type="date" [min]="minDate" [max]="maxDate" [ngModel]="sessionFrom()" (ngModelChange)="sessionFrom.set($event); recapPage.set(1); loadRecaps()" /></label>
-          <label class="field"><span>To</span><input class="input" type="date" [min]="minDate" [max]="maxDate" [ngModel]="sessionTo()" (ngModelChange)="sessionTo.set($event); recapPage.set(1); loadRecaps()" /></label>
+          <label class="field"><span>From</span><input class="input" type="date" [min]="minDate" [max]="sessionTo() || maxDate" [ngModel]="sessionFrom()" (ngModelChange)="sessionFrom.set($event); recapPage.set(1); loadRecaps()" /></label>
+          <label class="field"><span>To</span><input class="input" type="date" [min]="sessionFrom() || minDate" [max]="maxDate" [ngModel]="sessionTo()" (ngModelChange)="sessionTo.set($event); recapPage.set(1); loadRecaps()" /></label>
         </fieldset>
         <label class="field"><span>Search recaps</span><input class="input" type="search" placeholder="Search recap titles" [ngModel]="recapSearch()" (ngModelChange)="recapSearch.set($event); recapPage.set(1); loadRecaps()" /></label>
       </div>
@@ -39,8 +39,8 @@
       <div class="section-heading task-section-heading"><div class="task-section-title"><span class="task-section-icon material-symbols-outlined" aria-hidden="true">checklist</span><div><h2>My tasks <span class="task-total">{{ taskTotal() }}</span></h2><p class="muted small">Assignments ordered by deadline. Update your progress as you go.</p></div></div></div>
       <div class="task-filters">
         <fieldset class="date-range"><legend>Due date</legend>
-          <label class="field"><span>From</span><input class="input" type="date" [min]="minDate" [ngModel]="dueFrom()" (ngModelChange)="dueFrom.set($event); taskPage.set(1); loadTasks()" /></label>
-          <label class="field"><span>To</span><input class="input" type="date" [min]="minDate" [ngModel]="dueTo()" (ngModelChange)="dueTo.set($event); taskPage.set(1); loadTasks()" /></label>
+          <label class="field"><span>From</span><input class="input" type="date" [min]="minDate" [max]="dueTo() || null" [ngModel]="dueFrom()" (ngModelChange)="dueFrom.set($event); taskPage.set(1); loadTasks()" /></label>
+          <label class="field"><span>To</span><input class="input" type="date" [min]="dueFrom() || minDate" [ngModel]="dueTo()" (ngModelChange)="dueTo.set($event); taskPage.set(1); loadTasks()" /></label>
         </fieldset>
         <label class="field"><span>Class</span><select class="select" [ngModel]="taskClass()" (ngModelChange)="taskClass.set($event); taskPage.set(1); loadTasks()"><option value="">All classes</option>@for (item of classes(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
         <label class="field"><span>Subject</span><select class="select" [ngModel]="taskSubject()" (ngModelChange)="taskSubject.set($event); taskPage.set(1); loadTasks()"><option value="">All subjects</option>@for (item of subjects(); track item) { <option [value]="item">{{ item }}</option> }</select></label>
