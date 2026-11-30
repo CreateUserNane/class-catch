@@ -82,6 +82,7 @@ export class TeacherDashboard implements OnInit {
           this.realtimeSubscriptions.add(this.realtime.watchClass(schoolClass.id).subscribe(() => this.loadDashboard()));
         }
         if (classes.length === 0) {
+          this.recentLessons.set([]);
           this.loading.set(false);
           return;
         }
