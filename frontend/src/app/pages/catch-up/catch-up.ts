@@ -70,9 +70,17 @@ export class CatchUp implements OnInit {
     if (this.findingRecap()) return;
     this.notice.set(''); this.error.set(''); this.recap.set(null);
     if (!this.selectedClass() || !this.missedDate()) { this.error.set('Choose a class and the date you missed.'); return; }
+    const requestedClass = this.selectedClass();
+    const requestedDate = this.missedDate();
     this.findingRecap.set(true);
-    this.api.reportMissedDate(Number(this.selectedClass()), this.missedDate()).subscribe({
-      next: (result) => { this.recap.set(result.recap); this.notice.set(result.message ?? 'Recap found for this class date.'); this.findingRecap.set(false); },
+    this.api.reportMissedDate(Number(requestedClass), requestedDate).subscribe({
+      next: (result) => {
+        if (this.selectedClass() === requestedClass && this.missedDate() === requestedDate) {
+          this.recap.set(result.recap);
+          this.notice.set(result.message ?? 'Recap found for this class date.');
+        }
+        this.findingRecap.set(false);
+      },
       error: (err) => { this.error.set(err?.error?.message || 'Could not find that recap.'); this.findingRecap.set(false); },
     });
   }
