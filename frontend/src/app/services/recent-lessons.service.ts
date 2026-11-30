@@ -47,7 +47,7 @@ export class RecentLessonsService {
 
       const validVisits = value
         .filter((visit): visit is RecentLessonVisit =>
-          !!visit && Number.isFinite(visit.lessonId) && visit.lessonId > 0 && Number.isFinite(visit.viewedAt),
+          !!visit && Number.isInteger(visit.lessonId) && visit.lessonId > 0 && Number.isFinite(visit.viewedAt),
         )
         .sort((first, second) => second.viewedAt - first.viewedAt);
       const seenLessonIds = new Set<number>();
