@@ -166,6 +166,10 @@ export class StudentClass implements OnInit {
       lessons: this.classService.getLessons(classId),
     }).subscribe({
       next: ({ schoolClass, classmates, lessons }) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
+          return;
+        }
+
         this.schoolClass.set(schoolClass);
         this.classmates.set(classmates);
         this.lessons.set(lessons);
@@ -173,6 +177,10 @@ export class StudentClass implements OnInit {
 
       },
       error: (error) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
+          return;
+        }
+
         this.loading.set(false);
         this.errorMessage.set(error?.error?.message || 'Could not load this class.');
       },
