@@ -21,6 +21,7 @@ export class CatchUp implements OnInit {
   protected readonly taskTotal = signal(0);
   protected readonly recaps = signal<Lesson[]>([]);
   protected readonly recap = signal<Lesson | null>(null);
+  protected readonly recapsLoading = signal(true);
   protected readonly notice = signal('');
   protected readonly error = signal('');
   protected readonly loading = signal(true);
@@ -59,7 +60,7 @@ export class CatchUp implements OnInit {
   ngOnInit(): void {
     this.api.getJoinedClasses().subscribe({
       next: (classes) => { this.classes.set(classes.filter((item) => item.membership_status === 'approved')); this.loadTasks(); this.loadRecaps(); },
-      error: () => { this.error.set('Could not load your classes.'); this.loading.set(false); },
+      error: () => { this.error.set('Could not load your classes.'); this.loading.set(false); this.recapsLoading.set(false); },
     });
   }
 
@@ -89,6 +90,7 @@ export class CatchUp implements OnInit {
   }
 
   protected loadRecaps(): void {
+    this.recapsLoading.set(true);
     const filters: Record<string, string | number> = {};
     if (this.recapSubject()) filters['subject'] = this.recapSubject();
     if (this.recapClass()) filters['class_id'] = this.recapClass();
@@ -96,7 +98,10 @@ export class CatchUp implements OnInit {
     if (this.sessionTo()) filters['to'] = this.sessionTo();
     if (this.recapSearch()) filters['search'] = this.recapSearch();
     filters['page'] = this.recapPage();
-    this.api.getRecaps(filters).subscribe({ next: (response) => { this.recaps.set(response.data); this.recapLastPage.set(response.last_page); }, error: () => this.error.set('Could not load available recaps.') });
+    this.api.getRecaps(filters).subscribe({
+      next: (response) => { this.recaps.set(response.data); this.recapLastPage.set(response.last_page); this.recapsLoading.set(false); },
+      error: () => { this.error.set('Could not load available recaps.'); this.recapsLoading.set(false); },
+    });
   }
 
   protected updateStatus(task: Assignment, value: string): void {
