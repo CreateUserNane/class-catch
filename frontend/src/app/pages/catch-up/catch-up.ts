@@ -88,7 +88,18 @@ export class CatchUp implements OnInit {
     if (this.taskClass()) filters['class_id'] = this.taskClass();
     filters['page'] = this.taskPage();
     this.api.getAssignments(filters).subscribe({
-      next: (response) => { this.tasks.set(response.data); this.taskTotal.set(response.total); this.taskLastPage.set(response.last_page); this.loading.set(false); },
+      next: (response) => {
+        this.taskTotal.set(response.total);
+        this.taskLastPage.set(response.last_page);
+        if (this.taskPage() > response.last_page) {
+          this.taskPage.set(response.last_page);
+          this.loadTasks();
+          return;
+        }
+
+        this.tasks.set(response.data);
+        this.loading.set(false);
+      },
       error: () => { this.error.set('Could not load your assignments.'); this.loading.set(false); },
     });
   }
