@@ -83,6 +83,9 @@ export class StudentDashboard implements OnInit {
         }
         const approved = classes.filter((item) => item.membership_status === 'approved');
         if (approved.length === 0) {
+          this.allLessons.set([]);
+          this.recentLessons.set([]);
+          this.totalLessonCount.set(0);
           this.loading.set(false);
           return;
         }
