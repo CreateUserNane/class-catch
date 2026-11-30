@@ -16,6 +16,7 @@ import { InitialsPipe } from '../../shared/pipes/initials';
 import { FileSizePipe } from '../../shared/pipes/file-size';
 import { ToastService } from '../../shared/toast/toast.service';
 import { classAccentToken } from '../../shared/class-accent';
+import { copyText } from '../../shared/copy-text';
 import { RealtimeService } from '../../services/realtime.service';
 import { Subscription } from 'rxjs';
 
@@ -204,10 +205,7 @@ export class TeacherClass implements OnInit {
   }
 
   protected copyCode(code: string): void {
-    navigator.clipboard
-      .writeText(code)
-      .then(() => this.toast.show(`Class code ${code} copied!`))
-      .catch(() => this.toast.show(`Class code: ${code}`));
+    void copyText(code).then((copied) => this.toast.show(copied ? `Class code ${code} copied!` : `Class code: ${code}`));
   }
 
   protected approveJoinRequest(joinRequest: ClassJoinRequest): void {

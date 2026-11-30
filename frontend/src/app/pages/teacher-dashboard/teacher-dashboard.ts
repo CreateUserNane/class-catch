@@ -7,6 +7,7 @@ import { SchoolClass } from '../../models/class';
 import { AppShell } from '../../shared/shell/shell';
 import { ToastService } from '../../shared/toast/toast.service';
 import { classAccentToken } from '../../shared/class-accent';
+import { copyText } from '../../shared/copy-text';
 
 @Component({
   selector: 'app-teacher-classes',
@@ -83,10 +84,7 @@ export class TeacherClasses implements OnInit {
   }
 
   protected copyCode(code: string): void {
-    navigator.clipboard
-      .writeText(code)
-      .then(() => this.toast.show(`Class code ${code} copied!`))
-      .catch(() => this.toast.show(`Class code: ${code}`));
+    void copyText(code).then((copied) => this.toast.show(copied ? `Class code ${code} copied!` : `Class code: ${code}`));
   }
 
   protected viewClass(classId: number): void {

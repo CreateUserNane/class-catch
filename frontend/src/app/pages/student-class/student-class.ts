@@ -12,6 +12,7 @@ import { AppShell } from '../../shared/shell/shell';
 import { InitialsPipe } from '../../shared/pipes/initials';
 import { ToastService } from '../../shared/toast/toast.service';
 import { classAccentToken } from '../../shared/class-accent';
+import { copyText } from '../../shared/copy-text';
 import { RealtimeService } from '../../services/realtime.service';
 import { Subscription } from 'rxjs';
 
@@ -113,10 +114,7 @@ export class StudentClass implements OnInit {
       return;
     }
 
-    navigator.clipboard
-      .writeText(code)
-      .then(() => this.toast.show(`Class code ${code} copied!`))
-      .catch(() => this.toast.show(`Class code: ${code}`));
+    void copyText(code).then((copied) => this.toast.show(copied ? `Class code ${code} copied!` : `Class code: ${code}`));
   }
 
   protected materialCount(lesson: Lesson): number {
