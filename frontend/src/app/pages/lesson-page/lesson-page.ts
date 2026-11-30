@@ -492,6 +492,10 @@ export class LessonPage implements OnInit {
 
     this.classService.getLesson(lessonId).subscribe({
       next: (lesson) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== lessonId) {
+          return;
+        }
+
         Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
         this.photoPreviews.set({});
         this.lesson.set(lesson);
@@ -518,6 +522,10 @@ export class LessonPage implements OnInit {
         });
       },
       error: (error) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== lessonId) {
+          return;
+        }
+
         this.loading.set(false);
         this.errorMessage.set(error?.error?.message || 'Could not load this lesson.');
       },
