@@ -114,9 +114,9 @@ export class CatchUp implements OnInit {
     const status = value as TaskProgressStatus;
     this.savingProgressIds.update((ids) => [...ids, task.id]);
     this.api.updateAssignmentProgress(task.id, status).subscribe({
-      next: (result) => {
-        this.tasks.update((items) => items.map((item) => item.id === task.id ? { ...item, status, deadline_status: result.deadline_status as Assignment['deadline_status'] } : item));
+      next: () => {
         this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
+        this.loadTasks();
       },
       error: () => {
         this.error.set('Could not update task progress. Please try again.');
