@@ -85,11 +85,15 @@ export class StudentClass implements OnInit {
     const subscription = this.route.paramMap.subscribe((params) => {
       const id = Number(params.get('id'));
 
-      if (id) {
-        this.realtimeSubscription.unsubscribe();
-        this.realtimeSubscription = this.realtime.watchClass(id).subscribe(() => this.loadClass(id));
-        this.loadClass(id);
+      this.realtimeSubscription.unsubscribe();
+      if (!Number.isInteger(id) || id <= 0) {
+        this.loading.set(false);
+        this.errorMessage.set('This class link is invalid.');
+        return;
       }
+
+      this.realtimeSubscription = this.realtime.watchClass(id).subscribe(() => this.loadClass(id));
+      this.loadClass(id);
     });
 
     this.destroyRef.onDestroy(() => {
