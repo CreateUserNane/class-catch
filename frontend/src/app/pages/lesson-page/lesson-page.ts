@@ -138,11 +138,15 @@ export class LessonPage implements OnInit {
     const subscription = this.route.paramMap.subscribe((params) => {
       const id = Number(params.get('id'));
 
-      if (id) {
-        this.realtimeSubscription.unsubscribe();
-        this.watchedClassId = null;
-        this.loadLesson(id);
+      this.realtimeSubscription.unsubscribe();
+      this.watchedClassId = null;
+      if (!Number.isInteger(id) || id <= 0) {
+        this.loading.set(false);
+        this.errorMessage.set('This lesson link is invalid.');
+        return;
       }
+
+      this.loadLesson(id);
     });
 
     this.destroyRef.onDestroy(() => {
