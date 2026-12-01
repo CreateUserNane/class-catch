@@ -20,6 +20,7 @@ export class CatchUp implements OnInit {
   protected readonly tasks = signal<Assignment[]>([]);
   protected readonly taskTotal = signal(0);
   protected readonly recaps = signal<Lesson[]>([]);
+  protected readonly recapTotal = signal(0);
   protected readonly recap = signal<Lesson | null>(null);
   protected readonly recapsLoading = signal(true);
   protected readonly findingRecap = signal(false);
@@ -123,6 +124,7 @@ export class CatchUp implements OnInit {
     filters['page'] = this.recapPage();
     this.api.getRecaps(filters).subscribe({
       next: (response) => {
+        this.recapTotal.set(response.total);
         this.recapLastPage.set(response.last_page);
         if (this.recapPage() > response.last_page) {
           this.recapPage.set(response.last_page);
@@ -155,6 +157,7 @@ export class CatchUp implements OnInit {
   }
 
   protected resetFilters(): void { this.recapSubject.set(''); this.recapClass.set(''); this.taskSubject.set(''); this.taskSearch.set(''); this.dueFrom.set(''); this.dueTo.set(''); this.sessionFrom.set(''); this.sessionTo.set(''); this.status.set(''); this.taskClass.set(''); this.recapSearch.set(''); this.taskPage.set(1); this.recapPage.set(1); this.loadTasks(); this.loadRecaps(); }
+  protected clearRecapFilters(): void { this.recapSubject.set(''); this.recapClass.set(''); this.sessionFrom.set(''); this.sessionTo.set(''); this.recapSearch.set(''); this.recapPage.set(1); this.loadRecaps(); }
   protected moveTaskPage(delta: number): void { this.taskPage.set(Math.max(1, Math.min(this.taskLastPage(), this.taskPage() + delta))); this.loadTasks(); }
   protected moveRecapPage(delta: number): void { this.recapPage.set(Math.max(1, Math.min(this.recapLastPage(), this.recapPage() + delta))); this.loadRecaps(); }
 }

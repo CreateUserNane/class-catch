@@ -19,7 +19,7 @@
     </section>
 
     <section class="card card-pad catchup-section">
-      <div class="section-heading"><div><h2>Available recaps</h2><p class="muted small">Published catch-up notes for your approved classes.</p></div></div>
+      <div class="section-heading"><div><h2>Available recaps</h2><p class="muted small">Published catch-up notes for your approved classes. {{ recapTotal() }} {{ recapTotal() === 1 ? 'recap' : 'recaps' }} found.</p></div></div>
       <div class="recap-filters">
         <label class="field"><span>Subject</span><select class="select" [ngModel]="recapSubject()" (ngModelChange)="recapSubject.set($event); recapPage.set(1); loadRecaps()"><option value="">All subjects</option>@for (item of subjects(); track item) { <option [value]="item">{{ item }}</option> }</select></label>
         <label class="field"><span>Class</span><select class="select" [ngModel]="recapClass()" (ngModelChange)="recapClass.set($event); recapPage.set(1); loadRecaps()"><option value="">All classes</option>@for (item of classes(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
@@ -30,9 +30,9 @@
         <label class="field"><span>Search recaps</span><input class="input" type="search" placeholder="Search recap titles" [ngModel]="recapSearch()" (ngModelChange)="recapSearch.set($event); recapPage.set(1); loadRecaps()" /></label>
       </div>
       @if (recapsLoading()) { <p class="muted" role="status">Loading available recaps…</p> }
-      @else if (recaps().length === 0) { <div class="empty"><strong>No published recaps found</strong><span>Try another subject or date range.</span></div> }
+      @else if (recaps().length === 0) { <div class="empty"><strong>No published recaps found</strong><span>Try another subject or date range.</span><button type="button" class="btn btn-outline btn-sm" (click)="clearRecapFilters()">Clear recap filters</button></div> }
       <div class="task-list">@for (item of recaps(); track item.id) { <article class="recap-result"><div><span class="eyebrow">{{ item.session_date | date:'fullDate' }}</span><h3>{{ item.title }}</h3><p>{{ item.school_class?.subject || item.school_class?.name }} · {{ item.school_class?.name }}</p></div><a class="btn btn-outline" [routerLink]="['/lessons', item.id]">Open recap</a></article> }</div>
-      <div class="pagination-controls"><button class="btn btn-outline btn-sm" type="button" [disabled]="recapPage() <= 1" (click)="moveRecapPage(-1)">Previous</button><span class="tiny muted">Page {{ recapPage() }} of {{ recapLastPage() }}</span><button class="btn btn-outline btn-sm" type="button" [disabled]="recapPage() >= recapLastPage()" (click)="moveRecapPage(1)">Next</button></div>
+      @if (recapLastPage() > 1) { <div class="pagination-controls"><button class="btn btn-outline btn-sm" type="button" [disabled]="recapPage() <= 1" (click)="moveRecapPage(-1)">Previous</button><span class="tiny muted">Page {{ recapPage() }} of {{ recapLastPage() }} · {{ recapTotal() }} recaps</span><button class="btn btn-outline btn-sm" type="button" [disabled]="recapPage() >= recapLastPage()" (click)="moveRecapPage(1)">Next</button></div> }
     </section>
 
     <section class="card card-pad catchup-section task-section">
