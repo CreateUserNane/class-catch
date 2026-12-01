@@ -244,10 +244,6 @@ a {
   text-underline-offset: 3px;
 }
 
-@media (max-width: 900px) {
-  .evaluation-link { display: block; }
-}
-
 button,
 input,
 textarea,
@@ -1045,6 +1041,8 @@ textarea:focus-visible {
 }
 
 @media (max-width: 900px) {
+  .evaluation-link { display: block; }
+
   .shell-crumb-link,
   .shell-crumb-sep {
     display: none;
