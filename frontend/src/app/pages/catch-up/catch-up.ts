@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,6 +14,8 @@ import { Lesson } from '../../models/lesson';
 })
 export class CatchUp implements OnInit {
   private readonly api = inject(ClassService);
+  private readonly destroyRef = inject(DestroyRef);
+  private recapSearchTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly minDate = this.formatDate(this.shiftYear(new Date(), -25));
   protected readonly maxDate = this.formatDate(new Date());
   protected readonly classes = signal<SchoolClass[]>([]);
@@ -61,6 +63,9 @@ export class CatchUp implements OnInit {
   }
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => {
+      if (this.recapSearchTimer) clearTimeout(this.recapSearchTimer);
+    });
     this.api.getJoinedClasses().subscribe({
       next: (classes) => { this.classes.set(classes.filter((item) => item.membership_status === 'approved')); this.loadTasks(); this.loadRecaps(); },
       error: () => { this.error.set('Could not load your classes.'); this.loading.set(false); this.recapsLoading.set(false); },
@@ -114,6 +119,8 @@ export class CatchUp implements OnInit {
   }
 
   protected loadRecaps(): void {
+    if (this.recapSearchTimer) clearTimeout(this.recapSearchTimer);
+    this.recapSearchTimer = undefined;
     this.recapsLoading.set(true);
     const filters: Record<string, string | number> = {};
     if (this.recapSubject()) filters['subject'] = this.recapSubject();
@@ -137,6 +144,16 @@ export class CatchUp implements OnInit {
       },
       error: () => { this.error.set('Could not load available recaps.'); this.recapsLoading.set(false); },
     });
+  }
+
+  protected queueRecapSearch(value: string): void {
+    this.recapSearch.set(value);
+    this.recapPage.set(1);
+    if (this.recapSearchTimer) clearTimeout(this.recapSearchTimer);
+    this.recapSearchTimer = setTimeout(() => {
+      this.recapSearchTimer = undefined;
+      this.loadRecaps();
+    }, 300);
   }
 
   protected updateStatus(task: Assignment, value: string): void {

@@ -27,7 +27,7 @@
           <label class="field"><span>From</span><input class="input" type="date" [min]="minDate" [max]="sessionTo() || maxDate" [ngModel]="sessionFrom()" (ngModelChange)="sessionFrom.set($event); recapPage.set(1); loadRecaps()" /></label>
           <label class="field"><span>To</span><input class="input" type="date" [min]="sessionFrom() || minDate" [max]="maxDate" [ngModel]="sessionTo()" (ngModelChange)="sessionTo.set($event); recapPage.set(1); loadRecaps()" /></label>
         </fieldset>
-        <label class="field"><span>Search recaps</span><input class="input" type="search" placeholder="Search recap titles" [ngModel]="recapSearch()" (ngModelChange)="recapSearch.set($event); recapPage.set(1); loadRecaps()" /></label>
+        <label class="field"><span>Search recaps</span><input class="input" type="search" placeholder="Search recap titles" [ngModel]="recapSearch()" (ngModelChange)="queueRecapSearch($event)" /></label>
       </div>
       @if (recapsLoading()) { <p class="muted" role="status">Loading available recaps…</p> }
       @else if (recaps().length === 0) { <div class="empty"><strong>No published recaps found</strong><span>Try another subject or date range.</span><button type="button" class="btn btn-outline btn-sm" (click)="clearRecapFilters()">Clear recap filters</button></div> }
