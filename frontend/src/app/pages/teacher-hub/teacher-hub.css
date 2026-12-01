@@ -1,57 +1,7 @@
 .teacher-hub-page { display: flex; flex-direction: column; gap: 24px; }
-.hub-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid #e5e7eb; }
-.hub-heading h1 { font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: -.035em; }
-.hub-heading p:not(.hub-eyebrow) { margin-top: 6px; }
-.hub-heading .btn { display: inline-flex; align-items: center; gap: 7px; }
-.hub-eyebrow { margin-bottom: 5px; color: #737373; font-size: .67rem; font-weight: 700; letter-spacing: .12em; }
-.hub-section { display: flex; flex-direction: column; gap: 12px; }
-.hub-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.hub-section-heading h2 { font-size: 1.08rem; letter-spacing: -.02em; }
-.hub-filters {
-  display: grid;
-  grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(130px, 1fr));
-  gap: 9px;
-  padding: 12px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.72);
-}
-.hub-filters .select { min-width: 0; }
-.filter-search { position: relative; min-width: 0; }
-.filter-search .input { height: 38px; padding-left: 36px; background: #fff; }
-.filter-search > .material-symbols-outlined {
-  position: absolute;
-  top: 50%;
-  left: 11px;
-  z-index: 1;
-  color: #9ca3af;
-  font-size: 18px;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.hub-class-name { display: inline-flex; align-items: center; gap: 8px; }
-.hub-class-name .class-accent-dot { width: 7px; height: 7px; flex-basis: 7px; box-shadow: none; }
-@media (max-width: 900px) { .hub-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) {
-  .hub-filters { grid-template-columns: 1fr; padding: 10px; }
-}
-.hub-list { display: flex; flex-direction: column; gap: 10px; }
 .hub-pagination { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 5px; }
-.hub-row, .hub-lesson, .photo-review-row { display: flex; align-items: center; gap: 14px; padding: 16px; }
-.hub-row-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; border-radius: 11px; background: #f1f0ff; color: #5145cd; font-size: 21px; }
-.hub-row-copy { flex: 1; min-width: 0; }
-.hub-row-copy h3, .hub-row-copy h2 { overflow: hidden; font-size: .98rem; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
-.hub-row-copy > span, .hub-class-name { color: #6b7280; font-size: .76rem; }
-.hub-row-copy small { color: #6b7280; font-size: .72rem; }
-.hub-empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; padding: 25px; color: #6b7280; text-align: center; }
-.hub-empty > .material-symbols-outlined { color: #5145cd; font-size: 30px; }
-.hub-empty strong { color: #111827; }
-.hub-empty-large { min-height: 240px; }
+.hub-row, .photo-review-row { display: flex; align-items: center; gap: 14px; padding: 16px; }
 .hub-lesson .hub-row-icon { align-self: flex-start; margin-top: 2px; }
-.hub-lesson .hub-row-copy h2 { margin: 3px 0 8px; }
-.hub-lesson-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.hub-lesson-meta > span:first-child { display: inline-flex; align-items: center; gap: 4px; color: #6b7280; font-size: .72rem; }
-.hub-lesson-meta > span:first-child .material-symbols-outlined { font-size: 15px; }
 .hub-lesson-actions, .photo-review-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .review-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .hub-lesson-actions .btn, .photo-review-actions .btn { display: inline-flex; align-items: center; gap: 5px; }
@@ -59,12 +9,10 @@
 .photo-review-thumb { width: 58px; height: 58px; flex: 0 0 auto; overflow: hidden; border: 1px solid #e5e7eb; border-radius: 9px; background: #f9fafb; }
 .photo-review-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .reject-btn { color: #991b1b; }
+
 @media (max-width: 700px) {
-  .hub-heading { align-items: flex-start; flex-direction: column; }
-  .hub-row, .photo-review-row { align-items: flex-start; flex-wrap: wrap; }
+  .photo-review-row { align-items: flex-start; flex-wrap: wrap; }
   .photo-review-actions, .review-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
-  .hub-lesson { align-items: flex-start; flex-wrap: wrap; }
-  .hub-lesson .hub-row-copy { flex: 1 1 calc(100% - 54px); }
   .hub-lesson-actions { width: 100%; justify-content: flex-start; margin-left: 0; }
   .hub-pagination { justify-content: space-between; gap: 8px; }
 }

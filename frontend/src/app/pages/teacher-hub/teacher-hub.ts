@@ -28,7 +28,7 @@ interface PendingPhotoEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink, AppShell],
   templateUrl: './teacher-hub.html',
-  styleUrl: './teacher-hub.css',
+  styleUrls: ['../../shared/hub-base.css', './teacher-hub.css'],
 })
 export class TeacherHub implements OnInit {
   private readonly route = inject(ActivatedRoute);

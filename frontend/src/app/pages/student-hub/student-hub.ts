@@ -19,7 +19,7 @@ type LessonDateOrder = 'newest' | 'oldest';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink, AppShell],
   templateUrl: './student-hub.html',
-  styleUrl: './student-hub.css',
+  styleUrls: ['../../shared/hub-base.css', './student-hub.css'],
 })
 export class StudentHub implements OnInit {
   private readonly route = inject(ActivatedRoute);
