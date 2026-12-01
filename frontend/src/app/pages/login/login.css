@@ -180,7 +180,7 @@
   gap: 1px;
   margin: 0 0 10px;
   color: #111827;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -.025em;

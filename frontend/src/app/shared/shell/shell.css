@@ -64,7 +64,7 @@
 }
 
 .brand-name {
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1.18rem;
   font-weight: 600;
   color: #111827;
@@ -88,7 +88,7 @@
   border-radius: 10px;
   background: transparent;
   color: #6b7280;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font);
   font-size: 0.875rem;
   font-weight: 500;
   text-align: left;
