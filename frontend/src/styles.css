@@ -1520,6 +1520,13 @@ textarea:focus-visible {
 
 /* ---------- Responsive ---------- */
 
+/*
+ * Shared layout breakpoints: 1024px (page gutter), 900px (compact shell and filters),
+ * 700px (small-screen page layout), 600px/480px (component layouts), and 360px
+ * (narrow phones). Keep 980px, 820px, and 520px rules only where a page has a
+ * measured layout need; prefer a shared breakpoint when the transition is the same.
+ */
+
 @media (max-width: 1024px) {
   :root { --page-gutter: 22px; }
 
