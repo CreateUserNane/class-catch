@@ -16,6 +16,7 @@ export class CatchUp implements OnInit {
   private readonly api = inject(ClassService);
   private readonly destroyRef = inject(DestroyRef);
   private recapSearchTimer: ReturnType<typeof setTimeout> | undefined;
+  private taskSearchTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly minDate = this.formatDate(this.shiftYear(new Date(), -25));
   protected readonly maxDate = this.formatDate(new Date());
   protected readonly classes = signal<SchoolClass[]>([]);
@@ -65,6 +66,7 @@ export class CatchUp implements OnInit {
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => {
       if (this.recapSearchTimer) clearTimeout(this.recapSearchTimer);
+      if (this.taskSearchTimer) clearTimeout(this.taskSearchTimer);
     });
     this.api.getJoinedClasses().subscribe({
       next: (classes) => { this.classes.set(classes.filter((item) => item.membership_status === 'approved')); this.loadTasks(); this.loadRecaps(); },
@@ -92,6 +94,8 @@ export class CatchUp implements OnInit {
   }
 
   protected loadTasks(): void {
+    if (this.taskSearchTimer) clearTimeout(this.taskSearchTimer);
+    this.taskSearchTimer = undefined;
     this.loading.set(true);
     const filters: Record<string, string | number> = {};
     if (this.taskSubject()) filters['subject'] = this.taskSubject();
@@ -153,6 +157,16 @@ export class CatchUp implements OnInit {
     this.recapSearchTimer = setTimeout(() => {
       this.recapSearchTimer = undefined;
       this.loadRecaps();
+    }, 300);
+  }
+
+  protected queueTaskSearch(value: string): void {
+    this.taskSearch.set(value);
+    this.taskPage.set(1);
+    if (this.taskSearchTimer) clearTimeout(this.taskSearchTimer);
+    this.taskSearchTimer = setTimeout(() => {
+      this.taskSearchTimer = undefined;
+      this.loadTasks();
     }, 300);
   }
 
