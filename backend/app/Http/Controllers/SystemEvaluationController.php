@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SystemEvaluationResponse;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -36,14 +37,22 @@ class SystemEvaluationController extends Controller
         abort_if(count(array_diff(array_keys(self::QUESTIONS), array_keys($responses))) > 0, 422, 'Answer all ten questions.');
         abort_if($user->evaluationResponse()->exists(), 409, 'You have already submitted an evaluation.');
 
-        $record = $user->evaluationResponse()->create([
-            'participant_reference' => hash('sha256', Str::uuid()->toString()),
-            'participant_role' => $user->role,
-            'responses' => $responses,
-            'comments' => $validated['comments'] ?? null,
-            'consented' => true,
-            'submitted_at' => now(),
-        ]);
+        try {
+            $record = $user->evaluationResponse()->create([
+                'participant_reference' => hash('sha256', Str::uuid()->toString()),
+                'participant_role' => $user->role,
+                'responses' => $responses,
+                'comments' => $validated['comments'] ?? null,
+                'consented' => true,
+                'submitted_at' => now(),
+            ]);
+        } catch (QueryException $exception) {
+            if (! $user->evaluationResponse()->exists()) {
+                throw $exception;
+            }
+
+            abort(409, 'You have already submitted an evaluation.');
+        }
 
         return response()->json(['message' => 'Thank you. Your evaluation has been submitted.', 'id' => $record->id], 201);
     }
