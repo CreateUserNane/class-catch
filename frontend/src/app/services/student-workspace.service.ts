@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { SchoolClass } from '../models/class';
 import { Lesson } from '../models/lesson';
 import { ClassService } from './class.service';
@@ -34,7 +33,6 @@ export class StudentWorkspaceService {
         return forkJoin(approvedClasses.map((schoolClass) =>
           this.classService.getLessons(schoolClass.id).pipe(
             map((lessons) => lessons.map((lesson) => ({ lesson, schoolClass }))),
-            catchError(() => of([] as StudentLessonEntry[])),
           ),
         )).pipe(map((groups) => ({ classes, lessons: groups.flat() })));
       }),
