@@ -480,6 +480,7 @@ export class TeacherClass implements OnInit {
             }
           },
           error: (error) => {
+            this.editingLessonId.set(lessonId);
             this.creatingLesson.set(false);
             this.stagedUploadInProgress.set(false);
             this.uploadError.set(error?.error?.message || 'Lesson saved, but the file could not be uploaded.');
