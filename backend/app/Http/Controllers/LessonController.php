@@ -160,6 +160,7 @@ class LessonController extends Controller
         }
 
         $lesson->update($validated);
+        $lesson->clearGeneratedSummary();
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'lesson.updated');
 

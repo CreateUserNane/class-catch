@@ -54,6 +54,7 @@ class LessonFileController extends Controller
             'size' => $file->getSize(),
             'status' => 'approved',
         ]);
+        $lesson->clearGeneratedSummary();
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'file.uploaded');
 
@@ -100,6 +101,9 @@ class LessonFileController extends Controller
             'size' => $file->getSize(),
             'status' => $isTeacher ? 'approved' : 'pending',
         ]);
+        if ($lessonFile->status === 'approved') {
+            $lesson->clearGeneratedSummary();
+        }
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'photo.uploaded');
 
@@ -125,6 +129,9 @@ class LessonFileController extends Controller
             abort(403, 'Only the class teacher or the representative who uploaded this photo can delete it.');
         }
 
+        if ($lessonFile->type === 'material' || $lessonFile->status === 'approved') {
+            $lessonFile->lesson->clearGeneratedSummary();
+        }
         Storage::disk('private')->delete($lessonFile->path);
         Storage::disk('public')->delete($lessonFile->path);
         $lessonFile->delete();
@@ -154,6 +161,7 @@ class LessonFileController extends Controller
         ]);
 
         $lessonFile->update(['status' => $validated['status']]);
+        $lessonFile->lesson->clearGeneratedSummary();
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'photo.moderated');
 

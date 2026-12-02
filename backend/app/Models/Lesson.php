@@ -46,6 +46,13 @@ class Lesson extends Model
             ->orderByDesc('ai_summaries.id');
     }
 
+    public function clearGeneratedSummary(): void
+    {
+        $this->hasMany(AiSummary::class, 'lesson_id')
+            ->where('type', 'summary')
+            ->delete();
+    }
+
     public function explanations(): HasMany
     {
         return $this->hasMany(AiSummary::class, 'lesson_id')->where('type', 'explanation');
