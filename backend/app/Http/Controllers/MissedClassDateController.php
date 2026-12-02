@@ -6,7 +6,6 @@ use App\Models\ClassMembership;
 use App\Models\Lesson;
 use App\Models\MissedClassDate;
 use App\Models\SchoolClass;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class MissedClassDateController extends Controller
@@ -38,25 +37,15 @@ class MissedClassDateController extends Controller
             ->where('class_id', $validated['class_id'])
             ->where('student_id', $user->id)
             ->whereDate('missed_date', $date);
-        $missedDate = $missedDateQuery->first();
-        $created = false;
-
-        if (! $missedDate) {
-            try {
-                $missedDate = MissedClassDate::create([
-                    'class_id' => $validated['class_id'],
-                    'student_id' => $user->id,
-                    'missed_date' => $date,
-                ]);
-                $created = true;
-            } catch (QueryException $exception) {
-                // A concurrent request may have inserted the same date after our lookup.
-                $missedDate = $missedDateQuery->first();
-                if (! $missedDate) {
-                    throw $exception;
-                }
-            }
-        }
+        $now = now();
+        $created = MissedClassDate::insertOrIgnore([
+            'class_id' => $validated['class_id'],
+            'student_id' => $user->id,
+            'missed_date' => $date,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]) > 0;
+        $missedDate = $missedDateQuery->firstOrFail();
         $schoolClass = SchoolClass::findOrFail($validated['class_id']);
         $recap = Lesson::where('class_id', $schoolClass->id)
             ->whereDate('session_date', $date)
