@@ -161,7 +161,7 @@ export class ClassService {
     });
   }
 
-  updateLesson(lessonId: number, payload: { title: string; description?: string }): Observable<Lesson> {
+  updateLesson(lessonId: number, payload: { title: string; description?: string | null; session_date?: string | null; instructions?: string | null; published?: boolean }): Observable<Lesson> {
     return this.http.put<Lesson>(`${this.apiUrl}/lessons/${lessonId}`, payload, {
       headers: this.authHeaders(),
     });
