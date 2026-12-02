@@ -6,6 +6,7 @@ use App\Events\ClassUpdated;
 use App\Models\ClassMembership;
 use App\Models\SchoolClass;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -77,14 +78,25 @@ class ClassController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $class = SchoolClass::create([
-            'teacher_id' => $user->id,
-            'name' => $validated['name'],
-            'subject' => $validated['subject'] ?? null,
-            'description' => $validated['description'] ?? null,
-            'code' => $this->generateUniqueCode(),
-            'representative_id' => null,
-        ]);
+        do {
+            $code = $this->generateUniqueCode();
+            try {
+                $class = SchoolClass::create([
+                    'teacher_id' => $user->id,
+                    'name' => $validated['name'],
+                    'subject' => $validated['subject'] ?? null,
+                    'description' => $validated['description'] ?? null,
+                    'code' => $code,
+                    'representative_id' => null,
+                ]);
+            } catch (QueryException $exception) {
+                if (! SchoolClass::where('code', $code)->exists()) {
+                    throw $exception;
+                }
+
+                $class = null;
+            }
+        } while ($class === null);
 
         return response()->json($class, 201);
     }
