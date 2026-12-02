@@ -35,7 +35,6 @@ export class TeacherWorkspaceService {
           ),
           requests: this.classService.getJoinRequests(schoolClass.id).pipe(
             map((requests) => requests.map((request) => ({ request, schoolClass }))),
-            catchError(() => of([] as TeacherJoinRequestEntry[])),
           ),
         }))).pipe(
           map((groups) => ({
