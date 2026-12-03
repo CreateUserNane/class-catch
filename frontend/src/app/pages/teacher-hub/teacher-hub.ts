@@ -208,9 +208,9 @@ export class TeacherHub implements OnInit {
       next: (workspace) => {
         this.realtimeSubscriptions.unsubscribe();
         this.realtimeSubscriptions = new Subscription();
-        for (const schoolClass of workspace.classes) {
-          this.realtimeSubscriptions.add(this.realtime.watchClass(schoolClass.id).subscribe(() => this.load()));
-        }
+        this.realtimeSubscriptions.add(
+          this.realtime.watchClasses(workspace.classes.map((schoolClass) => schoolClass.id)).subscribe(() => this.load()),
+        );
         this.lessons.set(workspace.lessons);
         Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
         this.photoPreviews.set({});

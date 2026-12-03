@@ -125,9 +125,9 @@ export class StudentHub implements OnInit {
       next: (workspace) => {
         this.realtimeSubscriptions.unsubscribe();
         this.realtimeSubscriptions = new Subscription();
-        for (const schoolClass of workspace.classes) {
-          this.realtimeSubscriptions.add(this.realtime.watchClass(schoolClass.id).subscribe(() => this.load()));
-        }
+        this.realtimeSubscriptions.add(
+          this.realtime.watchClasses(workspace.classes.map((schoolClass) => schoolClass.id)).subscribe(() => this.load()),
+        );
         this.lessons.set(workspace.lessons);
         this.loading.set(false);
       },

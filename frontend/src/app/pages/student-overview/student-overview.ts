@@ -78,9 +78,9 @@ export class StudentDashboard implements OnInit {
         this.loadDeadlineSummary();
         this.realtimeSubscriptions.unsubscribe();
         this.realtimeSubscriptions = new Subscription();
-        for (const schoolClass of classes) {
-          this.realtimeSubscriptions.add(this.realtime.watchClass(schoolClass.id).subscribe(() => this.loadDashboard()));
-        }
+        this.realtimeSubscriptions.add(
+          this.realtime.watchClasses(classes.map((schoolClass) => schoolClass.id)).subscribe(() => this.loadDashboard()),
+        );
         const approved = classes.filter((item) => item.membership_status === 'approved');
         if (approved.length === 0) {
           this.allLessons.set([]);

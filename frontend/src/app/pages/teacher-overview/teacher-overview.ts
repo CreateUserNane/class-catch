@@ -76,9 +76,9 @@ export class TeacherDashboard implements OnInit {
         this.loadDeadlineSummary();
         this.realtimeSubscriptions.unsubscribe();
         this.realtimeSubscriptions = new Subscription();
-        for (const schoolClass of classes) {
-          this.realtimeSubscriptions.add(this.realtime.watchClass(schoolClass.id).subscribe(() => this.loadDashboard()));
-        }
+        this.realtimeSubscriptions.add(
+          this.realtime.watchClasses(classes.map((schoolClass) => schoolClass.id)).subscribe(() => this.loadDashboard()),
+        );
         if (classes.length === 0) {
           this.recentLessons.set([]);
           this.loading.set(false);
