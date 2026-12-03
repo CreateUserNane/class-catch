@@ -11,5 +11,9 @@ return [
 
     'timeout' => env('AI_TIMEOUT', 60),
 
+    'summary_max_characters' => (int) env('AI_SUMMARY_MAX_CHARACTERS', 120000),
+
+    'summary_max_images' => (int) env('AI_SUMMARY_MAX_IMAGES', 8),
+
     'verify_ssl' => env('AI_VERIFY_SSL', true),
 ];

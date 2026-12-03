@@ -8,11 +8,18 @@ use App\Models\Lesson;
 use App\Models\LessonFile;
 use App\Models\SchoolClass;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class LessonFileController extends Controller
 {
+    private const MAX_FILES_PER_LESSON = 20;
+
+    private const MAX_PHOTOS_PER_LESSON = 8;
+
+    private const MAX_STORAGE_BYTES_PER_LESSON = 52428800;
+
     public function index(Request $request, Lesson $lesson)
     {
         $user = $request->user();
@@ -42,6 +49,11 @@ class LessonFileController extends Controller
         ]);
 
         $file = $validated['file'];
+        $limitResponse = $this->uploadLimitResponse($lesson, $file->getSize(), 'material');
+        if ($limitResponse) {
+            return $limitResponse;
+        }
+
         $path = $file->store('lesson-materials', 'private');
 
         $lessonFile = LessonFile::create([
@@ -89,6 +101,11 @@ class LessonFileController extends Controller
         ]);
 
         $file = $validated['file'];
+        $limitResponse = $this->uploadLimitResponse($lesson, $file->getSize(), 'photo');
+        if ($limitResponse) {
+            return $limitResponse;
+        }
+
         $path = $file->store('classroom-photos', 'private');
 
         $lessonFile = LessonFile::create([
@@ -234,5 +251,24 @@ class LessonFileController extends Controller
             })
             ->latest()
             ->get();
+    }
+
+    private function uploadLimitResponse(Lesson $lesson, int $fileSize, string $type): ?JsonResponse
+    {
+        $files = $lesson->files()->get(['type', 'size']);
+
+        if ($files->count() >= self::MAX_FILES_PER_LESSON) {
+            return response()->json(['message' => 'This lesson has reached its 20-file limit.'], 422);
+        }
+
+        if ($type === 'photo' && $files->where('type', 'photo')->count() >= self::MAX_PHOTOS_PER_LESSON) {
+            return response()->json(['message' => 'This lesson can have up to 8 classroom photos.'], 422);
+        }
+
+        if ($files->sum('size') + $fileSize > self::MAX_STORAGE_BYTES_PER_LESSON) {
+            return response()->json(['message' => 'This lesson has reached its 50 MB total file limit.'], 422);
+        }
+
+        return null;
     }
 }

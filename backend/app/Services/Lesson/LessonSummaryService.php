@@ -26,8 +26,11 @@ class LessonSummaryService
         }
 
         $materialText = '';
+        $textPrefix = "Lesson: {$lesson->title}\n";
+        $maxCharacters = max(1000, (int) config('ai.summary_max_characters', 120000));
+        $maxMaterialCharacters = max(1, $maxCharacters - mb_strlen($textPrefix));
         if (trim((string) $lesson->description) !== '') {
-            $materialText .= "Description: {$lesson->description}\n";
+            $materialText .= mb_substr("Description: {$lesson->description}\n", 0, $maxMaterialCharacters);
         }
 
         foreach ($files as $file) {
@@ -42,21 +45,38 @@ class LessonSummaryService
             }
 
             if (trim($extracted) !== '') {
-                $materialText .= $extracted."\n\n";
+                $remainingCharacters = $maxMaterialCharacters - mb_strlen($materialText);
+                if ($remainingCharacters <= 0) {
+                    $materialText .= "\n[Additional lesson text was omitted to fit the AI input limit.]";
+                    break;
+                }
+
+                $materialText .= mb_substr($extracted, 0, $remainingCharacters)."\n\n";
+                if (mb_strlen($extracted) > $remainingCharacters) {
+                    $materialText .= '[Additional lesson text was omitted to fit the AI input limit.]';
+                    break;
+                }
             }
         }
 
-        $imagePaths = $photos
+        $maxImages = max(1, (int) config('ai.summary_max_images', 8));
+        $imagePaths = $photos->take($maxImages)
             ->map(fn ($photo) => Storage::disk(Storage::disk('private')->exists($photo->path) ? 'private' : 'public')->path($photo->path))
             ->filter(fn ($path) => is_file($path))
             ->values()
             ->all();
 
+        if ($photos->count() > $maxImages) {
+            $materialText .= "\n[Only the first {$maxImages} approved classroom photos were included.]";
+        }
+
+        $materialText = mb_substr($materialText, 0, $maxMaterialCharacters);
+
         if (trim($materialText) === '' && $imagePaths === []) {
             throw new RuntimeException('No readable text or classroom photos are available for this lesson.');
         }
 
-        $text = "Lesson: {$lesson->title}\n".$materialText;
+        $text = $textPrefix.$materialText;
         $summary = $this->ai->provider()->summarize(trim($text), $imagePaths);
 
         return AiSummary::create([

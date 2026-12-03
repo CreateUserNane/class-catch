@@ -119,6 +119,68 @@ class LessonMaterialSummaryTest extends TestCase
             ->assertJsonPath('status', 'pending');
     }
 
+    public function test_lesson_upload_limits_cap_file_count_and_combined_storage(): void
+    {
+        Storage::fake('private');
+        [$teacher, $lesson] = $this->createLesson();
+        Sanctum::actingAs($teacher);
+
+        for ($index = 0; $index < 20; $index++) {
+            $this->createMaterialRecord($lesson, $teacher, 'lesson-materials/file-'.$index.'.pdf', 1);
+        }
+
+        $pdfPath = $this->createPdf('Additional material');
+        try {
+            $this->postJson('/api/lessons/'.$lesson->id.'/files', [
+                'file' => new UploadedFile($pdfPath, 'additional.pdf', 'application/pdf', null, true),
+            ])->assertStatus(422)->assertJsonPath('message', 'This lesson has reached its 20-file limit.');
+        } finally {
+            @unlink($pdfPath);
+        }
+
+        LessonFile::where('lesson_id', $lesson->id)->delete();
+        $this->createMaterialRecord($lesson, $teacher, 'lesson-materials/large.pdf', 52428800);
+        $pdfPath = $this->createPdf('Additional material');
+        try {
+            $this->postJson('/api/lessons/'.$lesson->id.'/files', [
+                'file' => new UploadedFile($pdfPath, 'additional.pdf', 'application/pdf', null, true),
+            ])->assertStatus(422)->assertJsonPath('message', 'This lesson has reached its 50 MB total file limit.');
+        } finally {
+            @unlink($pdfPath);
+        }
+    }
+
+    public function test_summary_input_is_capped_before_calling_the_ai_provider(): void
+    {
+        config(['ai.summary_max_characters' => 1000]);
+        Storage::fake('private');
+        $summarizedText = '';
+        $provider = $this->mock(AiProvider::class);
+        $provider->shouldReceive('summarize')->once()->andReturnUsing(function (string $text) use (&$summarizedText): string {
+            $summarizedText = $text;
+
+            return 'Generated summary';
+        });
+        $manager = $this->mock(AiManager::class);
+        $manager->shouldReceive('provider')->once()->andReturn($provider);
+        [$teacher, $lesson] = $this->createLesson();
+        Sanctum::actingAs($teacher);
+
+        $path = $this->createDocx(str_repeat('Course material ', 200));
+        try {
+            $this->postJson('/api/lessons/'.$lesson->id.'/files', [
+                'file' => new UploadedFile($path, 'notes.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', null, true),
+            ])->assertCreated();
+            $this->postJson('/api/lessons/'.$lesson->id.'/summary')
+                ->assertAccepted()
+                ->assertJsonPath('status', 'completed');
+        } finally {
+            @unlink($path);
+        }
+
+        $this->assertLessThanOrEqual(1000, mb_strlen($summarizedText));
+    }
+
     public function test_legacy_ppt_is_read_by_the_powerpoint97_reader(): void
     {
         if (! function_exists('imagecreatefromstring')) {
@@ -179,6 +241,20 @@ class LessonMaterialSummaryTest extends TestCase
         ]);
 
         return [$teacher, $lesson];
+    }
+
+    private function createMaterialRecord(Lesson $lesson, User $teacher, string $path, int $size): LessonFile
+    {
+        return LessonFile::create([
+            'lesson_id' => $lesson->id,
+            'uploaded_by' => $teacher->id,
+            'type' => 'material',
+            'original_name' => basename($path),
+            'path' => $path,
+            'mime_type' => 'application/pdf',
+            'size' => $size,
+            'status' => 'approved',
+        ]);
     }
 
     private function createDocx(string $text): string
