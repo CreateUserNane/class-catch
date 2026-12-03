@@ -12,6 +12,7 @@ use App\Services\Ai\Contracts\AiProvider;
 use App\Services\TextExtraction\PptxTextExtractor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use PhpOffice\PhpPresentation\IOFactory;
@@ -71,6 +72,32 @@ class LessonMaterialSummaryTest extends TestCase
         $this->postJson('/api/lessons/'.$lesson->id.'/files', [
             'file' => UploadedFile::fake()->create('old-notes.doc', 1, 'application/msword'),
         ])->assertUnprocessable()->assertJsonValidationErrors('file');
+    }
+
+    public function test_ai_summary_generation_is_rate_limited(): void
+    {
+        [$teacher, $lesson] = $this->createLesson();
+        Sanctum::actingAs($teacher);
+
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $this->postJson('/api/lessons/'.$lesson->id.'/summary')->assertStatus(503);
+        }
+
+        $this->postJson('/api/lessons/'.$lesson->id.'/summary')->assertTooManyRequests();
+    }
+
+    public function test_concurrent_ai_summary_generation_for_the_same_lesson_is_rejected(): void
+    {
+        [$teacher, $lesson] = $this->createLesson();
+        Sanctum::actingAs($teacher);
+        $lock = Cache::lock('ai-generation:lesson-summary:'.$lesson->id, 120);
+        $lock->get();
+
+        $this->postJson('/api/lessons/'.$lesson->id.'/summary')
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'A summary is already being generated for this lesson.');
+
+        $lock->release();
     }
 
     public function test_legacy_ppt_is_read_by_the_powerpoint97_reader(): void

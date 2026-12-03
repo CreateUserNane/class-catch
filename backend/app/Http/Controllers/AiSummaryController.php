@@ -9,6 +9,7 @@ use App\Models\Lesson;
 use App\Services\Lesson\LessonSummaryService;
 use App\Services\TextExtraction\TextExtractorManager;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AiSummaryController extends Controller
 {
@@ -26,12 +27,19 @@ class AiSummaryController extends Controller
             abort(403, 'Only the class teacher can generate a lesson summary.');
         }
 
+        $lock = Cache::lock('ai-generation:lesson-summary:'.$lesson->id, 120);
+        if (! $lock->get()) {
+            return response()->json(['message' => 'A summary is already being generated for this lesson.'], 409);
+        }
+
         try {
             $summary = $this->summaryService->generate($lesson);
         } catch (\RuntimeException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
             ], 503);
+        } finally {
+            $lock->release();
         }
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'summary.generated');

@@ -8,6 +8,7 @@ use App\Models\ClassMembership;
 use App\Models\LessonFile;
 use App\Services\Lesson\LessonPhotoExplanationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AiExplanationController extends Controller
 {
@@ -28,12 +29,19 @@ class AiExplanationController extends Controller
             abort(403, 'You cannot generate an explanation for this photo.');
         }
 
+        $lock = Cache::lock('ai-generation:photo-explanation:'.$lessonFile->id, 120);
+        if (! $lock->get()) {
+            return response()->json(['message' => 'An explanation is already being generated for this photo.'], 409);
+        }
+
         try {
             $explanation = $this->explanationService->generate($lessonFile);
         } catch (\RuntimeException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),
             ], 503);
+        } finally {
+            $lock->release();
         }
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'explanation.generated');

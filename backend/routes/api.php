@@ -58,10 +58,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/lesson-files/{lessonFile}/content', [LessonFileController::class, 'content'])->name('lesson-files.content');
     Route::patch('/lesson-files/{lessonFile}/moderation', [LessonFileController::class, 'moderatePhoto']);
 
-    Route::post('/lessons/{lesson}/summary', [AiSummaryController::class, 'generate']);
+    Route::post('/lessons/{lesson}/summary', [AiSummaryController::class, 'generate'])->middleware('throttle:3,1');
     Route::get('/lessons/{lesson}/summary', [AiSummaryController::class, 'index']);
 
-    Route::post('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'generate']);
+    Route::post('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'generate'])->middleware('throttle:3,1');
     Route::get('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'index']);
     Route::post('/system-evaluation', [SystemEvaluationController::class, 'store']);
     Route::get('/system-evaluation/mine', [SystemEvaluationController::class, 'mine']);
