@@ -38,6 +38,14 @@ php artisan migrate
 php artisan serve
 ```
 
+Start a queue worker in another backend terminal so AI summaries and photo explanations can finish in the background:
+
+```bash
+php artisan queue:work --timeout=120
+```
+
+The worker uses the configured Laravel queue connection (`database` by default). Requests return a generation ID and the frontend checks its status while the worker processes the request.
+
 The API is available at `http://127.0.0.1:8000/api`. Uploaded files use Laravel's configured filesystem disk. To serve locally uploaded public files, run `php artisan storage:link` and ensure the application's filesystem configuration uses the public disk.
 
 ### 2. Configure the frontend
@@ -85,7 +93,7 @@ All endpoints use the `/api` prefix. Registration and login are public; the rema
 | Classes and membership | `GET/POST /classes`, `GET/PUT /classes/{class}`, `POST /classes/join`, `GET /classes/joined`, `GET /classes/{class}/students`, `PUT /classes/{class}/representative` |
 | Join requests | `GET /classes/{class}/join-requests`, `POST /classes/{class}/join-requests/{membership}/approve`, `POST /classes/{class}/join-requests/{membership}/reject` |
 | Lessons and files | `GET/POST /classes/{class}/lessons`, `GET/PUT/DELETE /lessons/{lesson}`, `GET/POST /lessons/{lesson}/files`, `POST /lessons/{lesson}/photos`, `DELETE /lesson-files/{file}`, `PATCH /lesson-files/{file}/moderation` |
-| Summaries and explanations | `GET/POST /lessons/{lesson}/summary`, `GET/POST /lesson-files/{file}/explanation` |
+| Summaries and explanations | `GET /lessons/{lesson}/summary`, `POST /lessons/{lesson}/summary` (queued), `GET/POST /lesson-files/{file}/explanation`, `GET /ai-generations/{generation}` |
 | Assignments and catch-up | `GET /assignments`, `POST /classes/{class}/assignments`, `PUT/DELETE /assignments/{assignment}`, `PUT /assignments/{assignment}/progress`, `GET/POST /missed-dates`, `GET /recaps` |
 | System evaluation | `POST/PUT /system-evaluation`, `GET /system-evaluation/mine`, `GET /system-evaluation/results`, `GET /system-evaluation/export` |
 

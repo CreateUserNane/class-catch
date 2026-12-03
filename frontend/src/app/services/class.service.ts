@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEvent } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, filter, map, of, switchMap, take, timeout, timer } from 'rxjs';
 import { ClassJoinRequest, SchoolClass } from '../models/class';
 import { Lesson } from '../models/lesson';
 import { LessonFile } from '../models/lesson-file';
@@ -270,9 +270,7 @@ export class ClassService {
   }
 
   generateSummary(lessonId: number): Observable<AiSummary> {
-    return this.http.post<AiSummary>(`${this.apiUrl}/lessons/${lessonId}/summary`, {}, {
-      headers: this.authHeaders(),
-    });
+    return this.startAiGeneration(`${this.apiUrl}/lessons/${lessonId}/summary`);
   }
 
   getExplanation(lessonFileId: number): Observable<AiSummary> {
@@ -282,9 +280,33 @@ export class ClassService {
   }
 
   generateExplanation(lessonFileId: number): Observable<AiSummary> {
-    return this.http.post<AiSummary>(`${this.apiUrl}/lesson-files/${lessonFileId}/explanation`, {}, {
-      headers: this.authHeaders(),
-    });
+    return this.startAiGeneration(`${this.apiUrl}/lesson-files/${lessonFileId}/explanation`);
+  }
+
+  private startAiGeneration(url: string): Observable<AiSummary> {
+    return this.http.post<AiGenerationState>(url, {}, { headers: this.authHeaders() }).pipe(
+      switchMap((initial) => {
+        if (initial.status === 'completed' || initial.status === 'failed') {
+          return of(initial);
+        }
+
+        return timer(1000, 1000).pipe(
+          switchMap(() => this.http.get<AiGenerationState>(`${this.apiUrl}/ai-generations/${initial.id}`, {
+            headers: this.authHeaders(),
+          })),
+          filter((state) => state.status === 'completed' || state.status === 'failed'),
+          take(1),
+          timeout({ each: 180_000 }),
+        );
+      }),
+      map((state) => {
+        if (state.status === 'completed' && state.result) {
+          return state.result;
+        }
+
+        throw new Error(state.message || 'AI generation failed. Please try again.');
+      }),
+    );
   }
 
   private authHeaders(): Record<string, string> {
@@ -292,4 +314,11 @@ export class ClassService {
 
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
+}
+
+interface AiGenerationState {
+  id: number;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  message: string | null;
+  result: AiSummary | null;
 }

@@ -2,22 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\ClassUpdated;
+use App\Jobs\GenerateAiContent;
+use App\Models\AiGeneration;
 use App\Models\AiSummary;
 use App\Models\ClassMembership;
 use App\Models\Lesson;
-use App\Services\Lesson\LessonSummaryService;
-use App\Services\TextExtraction\TextExtractorManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class AiSummaryController extends Controller
 {
-    public function __construct(
-        private readonly LessonSummaryService $summaryService,
-        private readonly TextExtractorManager $extractor,
-    ) {}
-
     public function generate(Request $request, Lesson $lesson)
     {
         $user = $request->user();
@@ -33,18 +27,34 @@ class AiSummaryController extends Controller
         }
 
         try {
-            $summary = $this->summaryService->generate($lesson);
-        } catch (\RuntimeException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], 503);
+            $generation = AiGeneration::query()
+                ->where('lesson_id', $lesson->id)
+                ->where('type', 'summary')
+                ->whereIn('status', ['pending', 'processing'])
+                ->latest('id')
+                ->first();
+
+            if (! $generation) {
+                $generation = AiGeneration::create([
+                    'requester_id' => $user->id,
+                    'lesson_id' => $lesson->id,
+                    'type' => 'summary',
+                    'status' => 'pending',
+                ]);
+                GenerateAiContent::dispatch($generation->id);
+            }
         } finally {
             $lock->release();
         }
 
-        ClassUpdated::dispatchSafely($schoolClass->id, 'summary.generated');
+        $generation->refresh();
 
-        return response()->json($summary, 201);
+        return response()->json([
+            'id' => $generation->id,
+            'status' => $generation->status,
+            'message' => $generation->message,
+            'result' => $generation->result,
+        ], 202);
     }
 
     public function index(Request $request, Lesson $lesson)

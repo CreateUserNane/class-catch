@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\GenerateAiContent;
 use App\Models\AiSummary;
 use App\Models\Lesson;
 use App\Models\LessonFile;
@@ -13,6 +14,7 @@ use App\Services\TextExtraction\PptxTextExtractor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use PhpOffice\PhpPresentation\IOFactory;
@@ -50,8 +52,9 @@ class LessonMaterialSummaryTest extends TestCase
                     'file' => new UploadedFile($path, $name, $mimeType, null, true),
                 ])->assertCreated();
                 $this->postJson('/api/lessons/'.$lesson->id.'/summary')
-                    ->assertCreated()
-                    ->assertJsonPath('content', 'Generated summary');
+                    ->assertAccepted()
+                    ->assertJsonPath('status', 'completed')
+                    ->assertJsonPath('result.content', 'Generated summary');
             } finally {
                 @unlink($path);
             }
@@ -80,7 +83,7 @@ class LessonMaterialSummaryTest extends TestCase
         Sanctum::actingAs($teacher);
 
         for ($attempt = 0; $attempt < 3; $attempt++) {
-            $this->postJson('/api/lessons/'.$lesson->id.'/summary')->assertStatus(503);
+            $this->postJson('/api/lessons/'.$lesson->id.'/summary')->assertAccepted();
         }
 
         $this->postJson('/api/lessons/'.$lesson->id.'/summary')->assertTooManyRequests();
@@ -98,6 +101,22 @@ class LessonMaterialSummaryTest extends TestCase
             ->assertJsonPath('message', 'A summary is already being generated for this lesson.');
 
         $lock->release();
+    }
+
+    public function test_ai_generation_is_queued_and_its_status_is_available_to_its_requester(): void
+    {
+        Queue::fake();
+        [$teacher, $lesson] = $this->createLesson();
+        Sanctum::actingAs($teacher);
+
+        $response = $this->postJson('/api/lessons/'.$lesson->id.'/summary')
+            ->assertAccepted()
+            ->assertJsonPath('status', 'pending');
+
+        Queue::assertPushed(GenerateAiContent::class);
+        $this->getJson('/api/ai-generations/'.$response->json('id'))
+            ->assertOk()
+            ->assertJsonPath('status', 'pending');
     }
 
     public function test_legacy_ppt_is_read_by_the_powerpoint97_reader(): void
@@ -134,7 +153,8 @@ class LessonMaterialSummaryTest extends TestCase
         Sanctum::actingAs($teacher);
 
         $this->postJson('/api/lessons/'.$lesson->id.'/summary')
-            ->assertStatus(503)
+            ->assertAccepted()
+            ->assertJsonPath('status', 'failed')
             ->assertJsonPath('message', 'Could not extract text from "old-notes.doc". Make sure it is a valid PDF, PowerPoint (.ppt or .pptx), or Word (.docx) file.');
     }
 

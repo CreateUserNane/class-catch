@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AiExplanationController;
+use App\Http\Controllers\AiGenerationController;
 use App\Http\Controllers\AiSummaryController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AuthController;
@@ -63,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'generate'])->middleware('throttle:3,1');
     Route::get('/lesson-files/{lessonFile}/explanation', [AiExplanationController::class, 'index']);
+    Route::get('/ai-generations/{aiGeneration}', [AiGenerationController::class, 'show']);
     Route::post('/system-evaluation', [SystemEvaluationController::class, 'store']);
     Route::get('/system-evaluation/mine', [SystemEvaluationController::class, 'mine']);
     Route::put('/system-evaluation', [SystemEvaluationController::class, 'update']);

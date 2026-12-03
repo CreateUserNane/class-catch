@@ -2,20 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\ClassUpdated;
+use App\Jobs\GenerateAiContent;
+use App\Models\AiGeneration;
 use App\Models\AiSummary;
 use App\Models\ClassMembership;
 use App\Models\LessonFile;
-use App\Services\Lesson\LessonPhotoExplanationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class AiExplanationController extends Controller
 {
-    public function __construct(
-        private readonly LessonPhotoExplanationService $explanationService,
-    ) {}
-
     public function generate(Request $request, LessonFile $lessonFile)
     {
         $user = $request->user();
@@ -35,18 +31,35 @@ class AiExplanationController extends Controller
         }
 
         try {
-            $explanation = $this->explanationService->generate($lessonFile);
-        } catch (\RuntimeException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], 503);
+            $generation = AiGeneration::query()
+                ->where('lesson_file_id', $lessonFile->id)
+                ->where('type', 'explanation')
+                ->whereIn('status', ['pending', 'processing'])
+                ->latest('id')
+                ->first();
+
+            if (! $generation) {
+                $generation = AiGeneration::create([
+                    'requester_id' => $user->id,
+                    'lesson_id' => $lessonFile->lesson_id,
+                    'lesson_file_id' => $lessonFile->id,
+                    'type' => 'explanation',
+                    'status' => 'pending',
+                ]);
+                GenerateAiContent::dispatch($generation->id);
+            }
         } finally {
             $lock->release();
         }
 
-        ClassUpdated::dispatchSafely($schoolClass->id, 'explanation.generated');
+        $generation->refresh();
 
-        return response()->json($explanation, 201);
+        return response()->json([
+            'id' => $generation->id,
+            'status' => $generation->status,
+            'message' => $generation->message,
+            'result' => $generation->result,
+        ], 202);
     }
 
     public function index(Request $request, LessonFile $lessonFile)
