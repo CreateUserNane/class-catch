@@ -85,7 +85,7 @@ class OpenAiProvider implements AiProvider
             ]);
 
         if ($response->failed()) {
-            throw new \RuntimeException('The AI service request failed: '.$response->body());
+            throw new \RuntimeException('The AI provider could not complete the request. Try again later.');
         }
 
         $content = $response->json('data.choices.0.message.content');
