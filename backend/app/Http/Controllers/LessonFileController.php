@@ -38,7 +38,7 @@ class LessonFileController extends Controller
         }
 
         $validated = $request->validate([
-            'file' => ['required', 'file', 'mimes:pdf,ppt,pptx,doc,docx', 'max:10240'],
+            'file' => ['required', 'file', 'mimes:pdf,ppt,pptx,docx', 'max:10240'],
         ]);
 
         $file = $validated['file'];

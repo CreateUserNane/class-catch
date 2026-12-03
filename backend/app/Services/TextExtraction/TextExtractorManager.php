@@ -18,6 +18,13 @@ class TextExtractorManager
         }
 
         if (
+            $mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            || $extension === 'docx'
+        ) {
+            return new DocxTextExtractor;
+        }
+
+        if (
             in_array($mimeType, [
                 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
                 'application/vnd.ms-powerpoint',

@@ -438,13 +438,13 @@
                       type="file"
                       class="hidden"
                       id="materialFile"
-                      accept=".pdf,.ppt,.pptx,.doc,.docx"
+                      accept=".pdf,.ppt,.pptx,.docx"
                       [disabled]="creatingLesson()"
                       (change)="onSelectMaterialFile($event)"
                     />
                     <button type="button" class="dropzone-btn" (click)="openMaterialFileInput()">
                       <span class="material-symbols-outlined">cloud_upload</span>
-                      <span>Upload PowerPoint or PDF</span>
+                      <span>Upload PDF, DOCX, or PowerPoint</span>
                       <span class="tiny muted">Drag &amp; drop or click to browse</span>
                     </button>
                   </div>
