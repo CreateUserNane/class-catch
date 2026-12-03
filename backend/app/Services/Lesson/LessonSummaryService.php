@@ -34,7 +34,11 @@ class LessonSummaryService
             try {
                 $extracted = $this->extractor->extract($file);
             } catch (\Throwable $exception) {
-                throw new RuntimeException('Text could not be extracted from '.$file->original_name.'.');
+                throw new RuntimeException(
+                    'Could not extract text from "'.$file->original_name
+                        .'". Make sure it is a valid PDF, PowerPoint (.ppt or .pptx), or Word (.docx) file.',
+                    previous: $exception,
+                );
             }
 
             if (trim($extracted) !== '') {
