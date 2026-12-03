@@ -119,6 +119,22 @@ class LessonMaterialSummaryTest extends TestCase
             ->assertJsonPath('status', 'pending');
     }
 
+    public function test_ai_generation_status_is_private_to_its_requester(): void
+    {
+        Queue::fake();
+        [$teacher, $lesson] = $this->createLesson();
+        Sanctum::actingAs($teacher);
+        $generationId = $this->postJson('/api/lessons/'.$lesson->id.'/summary')
+            ->assertAccepted()
+            ->json('id');
+
+        Sanctum::actingAs(User::factory()->teacher()->create());
+        $this->getJson('/api/ai-generations/'.$generationId)->assertNotFound();
+
+        Sanctum::actingAs(User::factory()->student()->create());
+        $this->getJson('/api/ai-generations/'.$generationId)->assertNotFound();
+    }
+
     public function test_lesson_upload_limits_cap_file_count_and_combined_storage(): void
     {
         Storage::fake('private');
