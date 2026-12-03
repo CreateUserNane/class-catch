@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Subscription, forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
 import { Lesson } from '../../models/lesson';
@@ -11,7 +10,6 @@ import { Assignment } from '../../models/assignment';
 import { AppShell } from '../../shared/shell/shell';
 import { classAccentToken } from '../../shared/class-accent';
 import { RealtimeService } from '../../services/realtime.service';
-import { Subscription } from 'rxjs';
 
 interface RecentLesson {
   lesson: Lesson;
@@ -72,8 +70,8 @@ export class TeacherDashboard implements OnInit {
   }
 
   private loadDashboard(): void {
-    this.classService.getClasses().subscribe({
-      next: (classes) => {
+    this.classService.getWorkspace().subscribe({
+      next: ({ classes, lessons }) => {
         this.classes.set(classes);
         this.loadDeadlineSummary();
         this.realtimeSubscriptions.unsubscribe();
@@ -86,19 +84,12 @@ export class TeacherDashboard implements OnInit {
           this.loading.set(false);
           return;
         }
-        forkJoin(classes.map((schoolClass) =>
-          this.classService.getLessons(schoolClass.id).pipe(
-            map((lessons) => lessons.map((lesson) => ({ lesson, classId: schoolClass.id, className: schoolClass.name }))),
-            catchError(() => of([] as RecentLesson[])),
-          ),
-        )).subscribe({
-          next: (groups) => {
-            const allLessons = groups.flat();
-            this.recentLessons.set(allLessons.sort((a, b) => b.lesson.created_at.localeCompare(a.lesson.created_at)));
-            this.loading.set(false);
-          },
-          error: () => this.loading.set(false),
-        });
+        this.recentLessons.set(lessons.map((lesson) => ({
+          lesson,
+          classId: lesson.class_id,
+          className: classes.find((schoolClass) => schoolClass.id === lesson.class_id)?.name ?? '',
+        })));
+        this.loading.set(false);
       },
       error: (err) => {
         this.error.set(err?.error?.message || 'Could not load your dashboard.');

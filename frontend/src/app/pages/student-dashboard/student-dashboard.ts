@@ -110,37 +110,21 @@ export class StudentClasses implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.classService.getJoinedClasses().subscribe({
-      next: (classes) => {
+    this.classService.getWorkspace().subscribe({
+      next: (workspace) => {
+        const classes = workspace.classes;
         this.classes.set(classes);
         this.classLessons.set(
-          classes.map((schoolClass) => ({ schoolClass, lessons: [] as Lesson[] })),
+          classes.map((schoolClass) => ({
+            schoolClass,
+            lessons: workspace.lessons.filter((lesson) => lesson.class_id === schoolClass.id),
+          })),
         );
-
-        classes
-          .filter((schoolClass) => schoolClass.membership_status === 'approved')
-          .forEach((schoolClass) => this.loadLessonsForClass(schoolClass));
         this.loading.set(false);
       },
       error: (error) => {
         this.loading.set(false);
         this.errorMessage.set(error?.error?.message || 'Could not load your classes.');
-      },
-    });
-  }
-
-  private loadLessonsForClass(schoolClass: SchoolClass): void {
-    this.classService.getLessons(schoolClass.id).subscribe({
-      next: (lessons) => {
-        this.classLessons.update((items) =>
-          items.map((item) => (item.schoolClass.id === schoolClass.id ? { ...item, lessons } : item)),
-        );
-
-      },
-      error: () => {
-        this.classLessons.update((items) =>
-          items.map((item) => (item.schoolClass.id === schoolClass.id ? { ...item, lessons: [] } : item)),
-        );
       },
     });
   }

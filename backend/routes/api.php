@@ -13,6 +13,7 @@ use App\Http\Controllers\MissedClassDateController;
 use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RepresentativeController;
 use App\Http\Controllers\SystemEvaluationController;
+use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
@@ -21,6 +22,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::get('/workspace', [WorkspaceController::class, 'show']);
 
     Route::get('/classes', [ClassController::class, 'index']);
     Route::post('/classes', [ClassController::class, 'store']);

@@ -21,6 +21,12 @@ export class ClassService {
 
   constructor(private readonly http: HttpClient) {}
 
+  getWorkspace(): Observable<{ classes: SchoolClass[]; lessons: Lesson[] }> {
+    return this.http.get<{ classes: SchoolClass[]; lessons: Lesson[] }>(`${this.apiUrl}/workspace`, {
+      headers: this.authHeaders(),
+    });
+  }
+
   getClasses(): Observable<SchoolClass[]> {
     return this.http.get<SchoolClass[]>(`${this.apiUrl}/classes`, {
       headers: this.authHeaders(),
