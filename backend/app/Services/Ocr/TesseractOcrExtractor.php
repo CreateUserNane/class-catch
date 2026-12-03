@@ -3,6 +3,10 @@
 namespace App\Services\Ocr;
 
 use App\Services\Ocr\Contracts\OcrExtractor;
+use RuntimeException;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
 
 class TesseractOcrExtractor implements OcrExtractor
 {
@@ -19,22 +23,27 @@ class TesseractOcrExtractor implements OcrExtractor
             return '';
         }
 
-        $outputBase = sys_get_temp_dir().DIRECTORY_SEPARATOR.'classcatch_ocr_'.uniqid();
-        $command = escapeshellarg($this->binary)
-            .' '.escapeshellarg($path)
-            .' '.escapeshellarg($outputBase)
-            .' 2>&1';
+        $outputBase = sys_get_temp_dir().DIRECTORY_SEPARATOR.'classcatch_ocr_'.bin2hex(random_bytes(16));
+        $outputPath = $outputBase.'.txt';
+        $process = new Process([$this->binary, $path, $outputBase]);
+        $process->setTimeout(max(1, (int) config('ocr.timeout', 30)));
 
-        shell_exec($command);
+        try {
+            $process->run();
+            if (! $process->isSuccessful()) {
+                throw new RuntimeException('OCR could not process this image. Try another image file.');
+            }
 
-        $text = '';
+            $text = is_file($outputPath) ? file_get_contents($outputPath) : '';
 
-        if (file_exists($outputBase.'.txt')) {
-            $text = file_get_contents($outputBase.'.txt');
-            @unlink($outputBase.'.txt');
+            return trim(is_string($text) ? $text : '');
+        } catch (ProcessTimedOutException $exception) {
+            throw new RuntimeException('OCR processing took too long. Try a smaller image.', previous: $exception);
+        } finally {
+            if (is_file($outputPath)) {
+                @unlink($outputPath);
+            }
         }
-
-        return trim((string) $text);
     }
 
     public function isAvailable(): bool
@@ -46,16 +55,10 @@ class TesseractOcrExtractor implements OcrExtractor
     {
         $configured = config('ocr.binary');
 
-        if (is_string($configured) && $configured !== '' && file_exists($configured)) {
+        if (is_string($configured) && $configured !== '' && is_file($configured)) {
             return $configured;
         }
 
-        $result = shell_exec('where tesseract 2>nul');
-
-        if (is_string($result) && trim($result) !== '') {
-            return trim(explode("\n", $result)[0]);
-        }
-
-        return null;
+        return (new ExecutableFinder)->find('tesseract');
     }
 }
