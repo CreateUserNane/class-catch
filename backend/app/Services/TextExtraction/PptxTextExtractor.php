@@ -10,7 +10,7 @@ class PptxTextExtractor implements TextExtractor
 {
     public function extract(string $path, string $mimeType): string
     {
-        $presentation = IOFactory::load($path, 'PowerPoint2007');
+        $presentation = IOFactory::load($path);
 
         $text = '';
 
