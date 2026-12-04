@@ -92,7 +92,7 @@
         <span class="dot"></span>
         {{ role() === 'teacher' ? 'Teacher Workspace' : 'Student Workspace' }}
       </span>
-      <div class="topbar-user">
+      <a class="topbar-user" routerLink="/profile" aria-label="Open your profile">
         <span class="avatar">{{ user()?.name | initials }}</span>
         <div class="topbar-user-meta">
           <span class="name">{{ user()?.name }}</span>

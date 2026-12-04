@@ -57,6 +57,17 @@ export class AuthService {
     );
   }
 
+  updateProfile(name: string): Observable<User> {
+    const token = this.getToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+    return this.http.put<User>(`${this.apiUrl}/user`, { name }, { headers }).pipe(
+      tap((user) => {
+        this.user.set(user);
+        try { localStorage.setItem(this.userKey, JSON.stringify(user)); } catch { /* Keep this tab's profile current. */ }
+      }),
+    );
+  }
+
   getToken(): string | null {
     if (this.sessionToken) {
       return this.sessionToken;

@@ -85,6 +85,18 @@ class AuthController extends Controller
         return response()->json($this->presentUser($request->user()));
     }
 
+    public function updateProfile(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $user = $request->user();
+        $user->update($validated);
+
+        return response()->json($this->presentUser($user->refresh()));
+    }
+
     private function presentUser(User $user): array
     {
         return $user->toArray() + [

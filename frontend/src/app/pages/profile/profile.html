@@ -1,0 +1,11 @@
+<app-shell [role]="user()?.role ?? 'student'">
+  <div header class="shell-crumbs"><span class="shell-crumb-current">Profile</span></div>
+  <div class="page page-narrow paper-grain"><header class="page-heading"><div><h1>Your profile</h1><p class="muted">Manage the name shown to your classmates.</p></div></header>
+    <section class="card card-pad stack"><label class="field"><span>Display name</span><input class="input" type="text" maxlength="255" [ngModel]="name()" (ngModelChange)="name.set($event)" autocomplete="name" /></label>
+      <label class="field"><span>Email</span><input class="input" type="email" [value]="user()?.email ?? ''" readonly /></label>
+      <label class="field"><span>Account type</span><input class="input" [value]="user()?.role === 'teacher' ? 'Teacher' : 'Student'" readonly /></label>
+      @if (notice()) { <p class="alert alert-success" role="status">{{ notice() }}</p> } @if (error()) { <p class="alert alert-error" role="alert">{{ error() }}</p> }
+      <div><button type="button" class="btn btn-dark" [disabled]="saving() || !name().trim()" (click)="save()">{{ saving() ? 'Saving…' : 'Save name' }}</button></div>
+    </section>
+  </div>
+</app-shell>

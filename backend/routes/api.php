@@ -22,6 +22,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    Route::put('/user', [AuthController::class, 'updateProfile']);
     Route::get('/workspace', [WorkspaceController::class, 'show']);
 
     Route::get('/classes', [ClassController::class, 'index']);
