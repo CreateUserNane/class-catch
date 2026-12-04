@@ -27,6 +27,7 @@
       <a class="nav-item" routerLink="/calendar" [class.active]="isCalendarActive()" [attr.aria-current]="isCalendarActive() ? 'page' : null">
         <span class="material-symbols-outlined">calendar_month</span><span>Calendar</span>
       </a>
+      <a class="nav-item" routerLink="/settings"><span class="material-symbols-outlined">settings</span><span>Settings</span></a>
       @if (role() === 'student') {
         <a class="nav-item" routerLink="/dashboard/student/catch-up" [class.active]="isCatchUpActive()" [attr.aria-current]="isCatchUpActive() ? 'page' : null">
           <span class="material-symbols-outlined">assignment</span><span>Catch Up</span>
