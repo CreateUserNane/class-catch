@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -30,6 +30,8 @@ export class TeacherClasses implements OnInit {
   protected readonly creating = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly modalOpen = signal(false);
+  protected readonly showArchived = signal(false);
+  protected readonly visibleClasses = computed(() => this.classes().filter((item) => !!item.is_archived === this.showArchived()));
 
   protected readonly form = this.formBuilder.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
@@ -91,11 +93,20 @@ export class TeacherClasses implements OnInit {
     this.router.navigate(['/classes', classId]);
   }
 
+  protected toggleArchive(schoolClass: SchoolClass): void {
+    this.classService.updateClass(schoolClass.id, { is_archived: !schoolClass.is_archived }).subscribe({
+      next: (updated) => { this.classes.update((items) => items.map((item) => item.id === updated.id ? updated : item)); this.toast.show(updated.is_archived ? 'Class archived.' : 'Class restored.'); },
+      error: (error) => this.toast.error(error?.error?.message || 'Could not update the class archive status.'),
+    });
+  }
+
+  protected toggleArchivedView(): void { this.showArchived.update((value) => !value); }
+
   private loadClasses(): void {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.classService.getClasses().subscribe({
+    this.classService.getClasses(true).subscribe({
       next: (classes) => {
         this.classes.set(classes);
         this.loading.set(false);

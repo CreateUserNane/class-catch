@@ -24,6 +24,7 @@ export interface SchoolClass {
   description: string | null;
   code: string;
   representative_id: number | null;
+  is_archived?: boolean;
   membership_status?: 'pending' | 'approved' | 'rejected';
   students_count?: number;
   pending_requests_count?: number;

@@ -28,7 +28,8 @@
       <div class="section-head">
         <div class="row">
           <h2 class="section-title">Your Classes</h2>
-          <span class="badge badge-gray">{{ classes().length }} Classes</span>
+          <span class="badge badge-gray">{{ visibleClasses().length }} Classes</span>
+          <button type="button" class="btn btn-outline btn-sm" (click)="toggleArchivedView()">{{ showArchived() ? 'Show active classes' : 'Show archived classes' }}</button>
         </div>
       </div>
 
@@ -37,7 +38,7 @@
           <span class="spinner"></span>
           <span>Loading your classes…</span>
         </div>
-      } @else if (classes().length === 0) {
+      } @else if (visibleClasses().length === 0) {
         <div class="card empty">
           <span class="material-symbols-outlined">school</span>
           <strong>No classes yet</strong>
@@ -46,7 +47,7 @@
         </div>
       } @else {
         <div class="class-grid">
-          @for (schoolClass of classes(); track schoolClass.id) {
+          @for (schoolClass of visibleClasses(); track schoolClass.id) {
             <article class="class-card card card-hover paper-card">
               <div class="class-card-body">
                 <div class="row-between class-card-top">
@@ -83,9 +84,10 @@
               </div>
 
               <button type="button" class="btn btn-dark btn-block" (click)="viewClass(schoolClass.id)">
-                View Class
+                {{ showArchived() ? 'Open Archived Class' : 'View Class' }}
                 <span class="material-symbols-outlined">arrow_forward</span>
               </button>
+              <button type="button" class="btn btn-outline btn-block" (click)="toggleArchive(schoolClass)">{{ showArchived() ? 'Restore class' : 'Archive class' }}</button>
             </article>
           }
         </div>

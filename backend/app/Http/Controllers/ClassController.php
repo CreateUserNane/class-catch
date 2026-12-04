@@ -18,6 +18,7 @@ class ClassController extends Controller
         $this->ensureTeacher($user);
 
         return response()->json($user->classes()
+            ->when(! $request->boolean('include_archived'), fn ($query) => $query->where('is_archived', false))
             ->with(['teacher', 'representative'])
             ->withCount(['memberships as students_count' => fn ($query) => $query->where('status', 'approved')])
             ->withCount(['memberships as pending_requests_count' => fn ($query) => $query->where('status', 'pending')])
@@ -60,6 +61,7 @@ class ClassController extends Controller
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'subject' => ['sometimes', 'nullable', 'string', 'max:100'],
             'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'is_archived' => ['sometimes', 'boolean'],
         ]);
         $schoolClass->update($validated);
         ClassUpdated::dispatchSafely($schoolClass->id, 'class.updated');

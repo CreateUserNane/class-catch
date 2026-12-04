@@ -29,8 +29,9 @@ export class ClassService {
     });
   }
 
-  getClasses(): Observable<SchoolClass[]> {
+  getClasses(includeArchived = false): Observable<SchoolClass[]> {
     return this.http.get<SchoolClass[]>(`${this.apiUrl}/classes`, {
+      params: includeArchived ? { include_archived: 'true' } : {},
       headers: this.authHeaders(),
     });
   }
@@ -89,7 +90,7 @@ export class ClassService {
     });
   }
 
-  updateClass(classId: number, payload: Partial<{ name: string; subject: string | null; description: string | null }>): Observable<SchoolClass> {
+  updateClass(classId: number, payload: Partial<{ name: string; subject: string | null; description: string | null; is_archived: boolean }>): Observable<SchoolClass> {
     return this.http.put<SchoolClass>(`${this.apiUrl}/classes/${classId}`, payload, { headers: this.authHeaders() });
   }
 
