@@ -67,7 +67,7 @@
                 <button type="button" class="photo-review-thumb" (click)="downloadPhoto(entry.file)" [attr.aria-label]="'Download ' + entry.file.original_name" title="Download photo">
                   <img [src]="photoPreview(entry.file.id)" [alt]="entry.file.original_name" />
                 </button>
-                <div class="hub-row-copy"><span class="hub-class-name"><span class="class-accent-dot" [attr.data-accent]="classAccent(entry.schoolClass.id)" aria-hidden="true"></span>{{ entry.schoolClass.name }}</span><h3>{{ entry.lessonTitle }}</h3><small>{{ entry.file.original_name }} · {{ entry.file.created_at | date: 'MMM d, y' }}</small></div>
+                <div class="hub-row-copy"><span class="hub-class-name"><span class="class-accent-dot" [attr.data-accent]="classAccent(entry.schoolClass.id)" aria-hidden="true"></span>{{ entry.schoolClass.name }}</span><h3>{{ entry.lessonTitle }}</h3><small>Submitted by {{ entry.file.uploader?.name ?? 'Student' }} · {{ entry.file.created_at | date: 'MMM d, y' }}</small></div>
                 <div class="photo-review-actions">
                   <button type="button" class="btn btn-outline btn-sm reject-btn" [disabled]="busyPhotoId() !== null" (click)="moderatePhoto(entry, 'rejected')">
                     @if (busyPhotoId() === entry.file.id) { <span class="spinner"></span> } @else { <span class="material-symbols-outlined">close</span> } Reject
@@ -77,6 +77,13 @@
                   </button>
                 </div>
               </article>
+            }
+          </div>
+        }
+        @if (reviewedPhotos().length) {
+          <div class="hub-list reviewed-photo-list"><h3>Recent review history</h3>
+            @for (entry of reviewedPhotos(); track entry.file.id) {
+              <article class="card photo-review-row"><div class="hub-row-copy"><span class="hub-class-name">{{ entry.schoolClass.name }}</span><h3>{{ entry.lessonTitle }}</h3><small>Submitted by {{ entry.file.uploader?.name ?? 'Student' }} · Reviewed by {{ entry.reviewer }} on {{ entry.reviewedAt | date:'MMM d, y, h:mm a' }}</small></div><span class="badge" [class.badge-approved]="entry.decision === 'approved'" [class.badge-rejected]="entry.decision === 'rejected'">{{ entry.decision === 'approved' ? 'Approved' : 'Rejected' }}</span></article>
             }
           </div>
         }

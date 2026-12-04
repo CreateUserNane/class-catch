@@ -6,6 +6,7 @@ use App\Events\ClassUpdated;
 use App\Models\ClassMembership;
 use App\Models\Lesson;
 use App\Models\LessonFile;
+use App\Models\PhotoModerationEvent;
 use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -178,11 +179,12 @@ class LessonFileController extends Controller
         ]);
 
         $lessonFile->update(['status' => $validated['status']]);
+        PhotoModerationEvent::create(['lesson_file_id' => $lessonFile->id, 'teacher_id' => $user->id, 'status' => $validated['status']]);
         $lessonFile->lesson->clearGeneratedSummary();
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'photo.moderated');
 
-        return response()->json($lessonFile->load('uploader'));
+        return response()->json($lessonFile->load(['uploader', 'moderationHistory.teacher']));
     }
 
     public function content(Request $request, LessonFile $lessonFile)

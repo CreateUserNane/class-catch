@@ -40,7 +40,7 @@ class LessonController extends Controller
                 'summary.lessonFile.uploader',
                 'assignments',
                 'files' => function ($query) use ($isTeacher, $user) {
-                    $query->with('uploader')
+                    $query->with(['uploader', 'moderationHistory.teacher'])
                         ->when(! $isTeacher, function ($query) use ($user) {
                             $query->where(function ($visible) use ($user) {
                                 $visible->where('type', 'material')

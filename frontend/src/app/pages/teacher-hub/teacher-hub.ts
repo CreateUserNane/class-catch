@@ -22,6 +22,8 @@ interface PendingPhotoEntry {
   schoolClass: SchoolClass;
 }
 
+interface ReviewedPhotoEntry extends PendingPhotoEntry { decision: 'approved' | 'rejected'; reviewer: string; reviewedAt: string; }
+
 @Component({
   selector: 'app-teacher-hub',
   standalone: true,
@@ -94,6 +96,13 @@ export class TeacherHub implements OnInit {
         .filter((file) => file.type === 'photo' && file.status === 'pending')
         .map((file) => ({ file, lessonId: lesson.id, lessonTitle: lesson.title, schoolClass })),
     ),
+  );
+  protected readonly reviewedPhotos = computed<ReviewedPhotoEntry[]>(() =>
+    this.lessons().flatMap(({ lesson, schoolClass }) => (lesson.files ?? []).flatMap((file) => {
+      const history = file.moderation_history ?? [];
+      const latest = history[history.length - 1];
+      return file.type === 'photo' && latest ? [{ file, lessonId: lesson.id, lessonTitle: lesson.title, schoolClass, decision: latest.status, reviewer: latest.teacher?.name ?? 'Teacher', reviewedAt: latest.created_at }] : [];
+    })).sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt)),
   );
 
   ngOnInit(): void {
@@ -184,10 +193,10 @@ export class TeacherHub implements OnInit {
     if (this.busyPhotoId() !== null) return;
     this.busyPhotoId.set(entry.file.id);
     this.classService.moderatePhoto(entry.file.id, status).subscribe({
-      next: () => {
+      next: (updated) => {
         this.lessons.update((items) => items.map((item) => item.lesson.id === entry.lessonId
           ? { ...item, lesson: { ...item.lesson, files: (item.lesson.files ?? []).map((file) =>
-              file.id === entry.file.id ? { ...file, status } : file,
+              file.id === entry.file.id ? updated : file,
             ) } }
           : item,
         ));
