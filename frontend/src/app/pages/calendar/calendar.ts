@@ -7,6 +7,8 @@ import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
 import { SchoolClass } from '../../models/class';
 import { Lesson } from '../../models/lesson';
+import { NotificationCenterService } from '../../services/notification-center.service';
+import { NotificationPreferencesService } from '../../services/notification-preferences.service';
 
 interface CalendarEvent { id: string; title: string; date: string; kind: 'lesson' | 'assignment'; detail: string; lessonId?: number; }
 
@@ -17,6 +19,8 @@ interface CalendarEvent { id: string; title: string; date: string; kind: 'lesson
 export class CalendarPage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly api = inject(ClassService);
+  private readonly notifications = inject(NotificationCenterService);
+  private readonly notificationPreferences = inject(NotificationPreferencesService);
   protected readonly role = this.auth.user;
   protected readonly events = signal<CalendarEvent[]>([]);
   protected readonly loading = signal(true);
@@ -42,6 +46,17 @@ export class CalendarPage implements OnInit {
           id: `assignment-${assignment.id}`, title: assignment.title, date: assignment.due_at!, kind: 'assignment' as const,
           detail: assignment.school_class?.subject || assignment.school_class?.name || 'Assignment',
         }));
+        if (this.role()?.role === 'student' && this.notificationPreferences.get().assignmentReminders) {
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          for (const assignment of assignments.data) {
+            if (!assignment.due_at || assignment.status === 'completed') continue;
+            const dueDate = new Date(assignment.due_at); dueDate.setHours(0, 0, 0, 0);
+            const daysUntilDue = Math.round((dueDate.getTime() - today.getTime()) / 86_400_000);
+            if (daysUntilDue > 3) continue;
+            const timing = daysUntilDue < 0 ? 'is overdue' : daysUntilDue === 0 ? 'is due today' : daysUntilDue === 1 ? 'is due tomorrow' : `is due in ${daysUntilDue} days`;
+            this.notifications.add({ id: `deadline-${assignment.id}-${assignment.due_at.slice(0, 10)}`, title: 'Assignment deadline', message: `${assignment.title} ${timing}.` });
+          }
+        }
         this.events.set([...lessonEvents, ...assignmentEvents].sort((a, b) => a.date.localeCompare(b.date)));
         this.loading.set(false);
       },
