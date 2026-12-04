@@ -6,6 +6,7 @@ export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/landing/landing').then((m) => m.LandingPage) },
   { path: 'login', loadComponent: () => import('./pages/login/login').then((m) => m.Login) },
   { path: 'register', loadComponent: () => import('./pages/register/register').then((m) => m.Register) },
+  { path: 'calendar', loadComponent: () => import('./pages/calendar/calendar').then((m) => m.CalendarPage), canActivate: [AnyAuthenticatedGuard] },
   { path: 'system-evaluation/results', loadComponent: () => import('./pages/system-evaluation/evaluation').then((m) => m.Evaluation), canActivate: [AnyAuthenticatedGuard] },
   { path: 'system-evaluation', loadComponent: () => import('./pages/system-evaluation/evaluation').then((m) => m.Evaluation), canActivate: [AnyAuthenticatedGuard] },
   {

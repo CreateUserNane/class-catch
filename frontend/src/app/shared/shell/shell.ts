@@ -103,6 +103,10 @@ export class AppShell implements OnInit {
     return this.normalizedPath().startsWith('/system-evaluation');
   }
 
+  protected isCalendarActive(): boolean {
+    return this.normalizedPath() === '/calendar';
+  }
+
   private normalizedPath(): string {
     return this.currentUrl().split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/';
   }
