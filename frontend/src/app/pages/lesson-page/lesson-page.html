@@ -80,6 +80,13 @@
 
       <div class="lesson-grid">
         <div class="stack-lg">
+          @if (user()?.role === 'student') {
+            <section class="card card-pad personal-notes">
+              <div class="section-head"><div><h2>My private notes</h2><p class="muted small">Only saved in this browser and visible to you.</p></div></div>
+              <label class="field"><span>Notes for this lesson</span><textarea class="textarea" rows="4" maxlength="5000" [ngModel]="personalNote()" (ngModelChange)="personalNote.set($event); noteSaved.set(false)" placeholder="Write a reminder or your own summary…"></textarea></label>
+              <div class="row wrap"><button type="button" class="btn btn-outline btn-sm" (click)="savePersonalNote()">Save notes</button>@if (noteSaved()) { <span class="muted small" role="status">Saved on this device</span> }</div>
+            </section>
+          }
           <!-- Materials -->
           <section class="card card-pad">
             <div class="section-head">

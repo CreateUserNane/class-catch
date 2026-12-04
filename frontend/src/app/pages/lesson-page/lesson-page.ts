@@ -14,12 +14,13 @@ import { UploadPhotoModal } from '../../shared/upload-photo-modal/upload-photo-m
 import { classAccentToken } from '../../shared/class-accent';
 import { RecentLessonsService } from '../../services/recent-lessons.service';
 import { RealtimeService } from '../../services/realtime.service';
+import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-lesson-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AppShell, FileSizePipe, MarkdownPipe, UploadPhotoModal],
+  imports: [RouterLink, AppShell, FileSizePipe, MarkdownPipe, UploadPhotoModal, FormsModule],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.css',
 })
@@ -41,6 +42,8 @@ export class LessonPage implements OnInit {
   protected readonly lesson = signal<Lesson | null>(null);
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal('');
+  protected readonly personalNote = signal('');
+  protected readonly noteSaved = signal(false);
 
   protected readonly generatingSummary = signal(false);
   protected readonly summaryError = signal('');
@@ -133,6 +136,19 @@ export class LessonPage implements OnInit {
   });
 
   protected readonly lessonId = computed(() => this.lesson()?.id ?? null);
+
+  protected savePersonalNote(): void {
+    const lessonId = this.lessonId();
+    const userId = this.user()?.id;
+    if (!lessonId || !userId) return;
+    try {
+      localStorage.setItem(`classcatch_lesson_note_${userId}_${lessonId}`, this.personalNote());
+      this.noteSaved.set(true);
+    } catch {
+      this.noteSaved.set(false);
+      this.toast.error('Could not save your note in this browser.');
+    }
+  }
 
   ngOnInit(): void {
     const subscription = this.route.paramMap.subscribe((params) => {
@@ -499,6 +515,13 @@ export class LessonPage implements OnInit {
         Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
         this.photoPreviews.set({});
         this.lesson.set(lesson);
+        if (this.user()?.role === 'student') {
+          try {
+            this.personalNote.set(localStorage.getItem(`classcatch_lesson_note_${this.user()?.id}_${lesson.id}`) ?? '');
+          } catch {
+            this.personalNote.set('');
+          }
+        }
         if (this.watchedClassId !== lesson.class_id) {
           this.realtimeSubscription.unsubscribe();
           this.watchedClassId = lesson.class_id;
