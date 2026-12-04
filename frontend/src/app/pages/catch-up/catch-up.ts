@@ -32,6 +32,7 @@ export class CatchUp implements OnInit {
   protected readonly loading = signal(true);
   protected readonly taskPage = signal(1);
   protected readonly savingProgressIds = signal<number[]>([]);
+  protected readonly progressUndo = signal<{ assignmentId: number; previous: TaskProgressStatus } | null>(null);
   protected readonly taskLastPage = signal(1);
   protected readonly selectedClass = signal('');
   protected readonly taskClass = signal('');
@@ -174,10 +175,12 @@ export class CatchUp implements OnInit {
     if (this.savingProgressIds().includes(task.id)) return;
 
     const status = value as TaskProgressStatus;
+    const previousStatus = task.status ?? 'not_started';
     this.savingProgressIds.update((ids) => [...ids, task.id]);
     this.api.updateAssignmentProgress(task.id, status).subscribe({
       next: () => {
         this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
+        this.progressUndo.set(status === previousStatus ? null : { assignmentId: task.id, previous: previousStatus });
         this.loadTasks();
       },
       error: () => {
@@ -185,6 +188,13 @@ export class CatchUp implements OnInit {
         this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
       },
     });
+  }
+
+  protected undoProgress(task: Assignment): void {
+    const undo = this.progressUndo();
+    if (!undo || undo.assignmentId !== task.id) return;
+    this.progressUndo.set(null);
+    this.updateStatus(task, undo.previous);
   }
 
   protected resetFilters(): void { this.recapSubject.set(''); this.recapClass.set(''); this.taskSubject.set(''); this.taskSearch.set(''); this.dueFrom.set(''); this.dueTo.set(''); this.sessionFrom.set(''); this.sessionTo.set(''); this.status.set(''); this.taskClass.set(''); this.recapSearch.set(''); this.taskPage.set(1); this.recapPage.set(1); this.loadTasks(); this.loadRecaps(); }
