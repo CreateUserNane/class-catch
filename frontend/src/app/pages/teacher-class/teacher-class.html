@@ -119,6 +119,10 @@
                       <span class="material-symbols-outlined">edit</span>
                       Edit Lesson
                     </button>
+                    <button type="button" class="btn btn-outline btn-sm" (click)="duplicateLesson(view)" [disabled]="creatingLesson()" [attr.aria-label]="'Copy ' + view.lesson.title">
+                      <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                      Copy as draft
+                    </button>
                     <button type="button" class="btn btn-icon btn-sm lesson-delete-btn" (click)="openDeleteModal(view)" title="Delete lesson" aria-label="Delete lesson">
                       <span class="material-symbols-outlined">delete</span>
                     </button>

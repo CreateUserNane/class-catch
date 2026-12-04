@@ -376,6 +376,30 @@ export class TeacherClass implements OnInit {
     this.lessonModalOpen.set(true);
   }
 
+  protected duplicateLesson(view: TeacherLessonView): void {
+    const schoolClass = this.schoolClass();
+    if (!schoolClass || this.creatingLesson()) return;
+
+    this.creatingLesson.set(true);
+    this.classService.createLesson(schoolClass.id, {
+      title: `${view.lesson.title} (copy)`,
+      description: view.lesson.description ?? '',
+      session_date: view.lesson.session_date ?? this.formatLocalDate(new Date()),
+      instructions: view.lesson.instructions ?? '',
+      published: false,
+    }).subscribe({
+      next: () => {
+        this.creatingLesson.set(false);
+        this.toast.show('Lesson copied as a draft. Add its materials before publishing.');
+        this.loadClass(schoolClass.id);
+      },
+      error: (error) => {
+        this.creatingLesson.set(false);
+        this.toast.error(error?.error?.message || 'Could not copy this lesson.');
+      },
+    });
+  }
+
   protected closeLessonModal(): void {
     if (this.creatingLesson()) return;
     this.lessonModalOpen.set(false);
