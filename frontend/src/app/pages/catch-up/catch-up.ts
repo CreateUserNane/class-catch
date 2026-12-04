@@ -7,6 +7,7 @@ import { ClassService } from '../../services/class.service';
 import { SchoolClass } from '../../models/class';
 import { Assignment, TaskProgressStatus } from '../../models/assignment';
 import { Lesson } from '../../models/lesson';
+import { NotificationCenterService } from '../../services/notification-center.service';
 
 @Component({
   selector: 'app-catch-up', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,6 +15,7 @@ import { Lesson } from '../../models/lesson';
 })
 export class CatchUp implements OnInit {
   private readonly api = inject(ClassService);
+  private readonly notifications = inject(NotificationCenterService);
   private readonly destroyRef = inject(DestroyRef);
   private recapSearchTimer: ReturnType<typeof setTimeout> | undefined;
   private taskSearchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -181,6 +183,7 @@ export class CatchUp implements OnInit {
       next: () => {
         this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
         this.progressUndo.set(status === previousStatus ? null : { assignmentId: task.id, previous: previousStatus });
+        this.notifications.add({ id: `progress-${task.id}-${status}-${Date.now()}`, title: 'Task progress updated', message: `${task.title} is now marked ${status.replace('_', ' ')}.` });
         this.loadTasks();
       },
       error: () => {

@@ -67,6 +67,20 @@
     </div>
 
     <div class="topbar-right">
+      <div class="notification-center">
+        <button type="button" class="notification-trigger" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen()" (click)="toggleNotifications()">
+          <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+          @if (notificationCenter.unreadCount()) { <span class="notification-count">{{ notificationCenter.unreadCount() }}</span> }
+        </button>
+        @if (notificationsOpen()) {
+          <section class="notification-panel" aria-label="Notifications">
+            <header><strong>Notifications</strong><button type="button" class="btn btn-ghost btn-xs" (click)="notificationCenter.markAllRead()">Mark all read</button></header>
+            @if (notificationCenter.items().length) { @for (item of notificationCenter.items(); track item.id) {
+              <article class="notification-item" [class.unread]="!item.read"><strong>{{ item.title }}</strong><p>{{ item.message }}</p><time>{{ item.createdAt | date:'short' }}</time><button type="button" class="btn btn-ghost btn-xs" (click)="notificationCenter.markRead(item.id)">Mark read</button></article>
+            } } @else { <p class="muted small notification-empty">Nothing new right now.</p> }
+          </section>
+        }
+      </div>
       @if (role() === 'teacher' && !isDashboardActive()) {
         <div class="class-switcher" (click)="$event.stopPropagation()">
           <span class="material-symbols-outlined switcher-icon" aria-hidden="true">swap_horiz</span>

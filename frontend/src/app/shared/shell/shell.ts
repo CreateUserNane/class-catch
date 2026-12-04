@@ -4,11 +4,13 @@ import { AuthService } from '../../services/auth.service';
 import { InitialsPipe } from '../pipes/initials';
 import { ClassService } from '../../services/class.service';
 import { SchoolClass } from '../../models/class';
+import { NotificationCenterService } from '../../services/notification-center.service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterLink, InitialsPipe],
+  imports: [RouterLink, InitialsPipe, DatePipe],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
 })
@@ -17,6 +19,8 @@ export class AppShell implements OnInit {
   private readonly classService = inject(ClassService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly notificationCenter = inject(NotificationCenterService);
+  protected readonly notificationsOpen = signal(false);
 
   readonly role = input.required<'teacher' | 'student'>();
   readonly activeClassId = input<number | null>(null);
@@ -139,6 +143,8 @@ export class AppShell implements OnInit {
   protected requestLogout(): void {
     this.logoutConfirmOpen.set(true);
   }
+
+  protected toggleNotifications(): void { this.notificationsOpen.update((open) => !open); }
 
   protected cancelLogout(): void {
     this.logoutConfirmOpen.set(false);
