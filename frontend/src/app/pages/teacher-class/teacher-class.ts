@@ -19,6 +19,7 @@ import { classAccentToken } from '../../shared/class-accent';
 import { copyText } from '../../shared/copy-text';
 import { RealtimeService } from '../../services/realtime.service';
 import { Subscription } from 'rxjs';
+import { ClassAnnouncement } from '../../models/class-announcement';
 
 interface TeacherLessonView {
   lesson: Lesson;
@@ -75,6 +76,9 @@ export class TeacherClass implements OnInit {
   protected readonly joinRequests = signal<ClassJoinRequest[]>([]);
   protected readonly approvingRequestId = signal<number | null>(null);
   protected readonly joinRequestError = signal('');
+  protected readonly announcements = signal<ClassAnnouncement[]>([]);
+  protected readonly announcementMessage = signal('');
+  protected readonly publishingAnnouncement = signal(false);
 
   protected readonly activeTab = signal<'lessons' | 'students'>('lessons');
   protected readonly searchTerm = signal('');
@@ -146,6 +150,17 @@ export class TeacherClass implements OnInit {
 
   protected classCode(): string {
     return this.schoolClass()?.code ?? '';
+  }
+
+  protected publishAnnouncement(): void {
+    const classId = this.schoolClass()?.id;
+    const message = this.announcementMessage().trim();
+    if (!classId || !message || this.publishingAnnouncement()) return;
+    this.publishingAnnouncement.set(true);
+    this.classService.createAnnouncement(classId, message).subscribe({
+      next: (announcement) => { this.announcements.update((items) => [announcement, ...items]); this.announcementMessage.set(''); this.publishingAnnouncement.set(false); this.toast.show('Class announcement posted.'); },
+      error: (error) => { this.publishingAnnouncement.set(false); this.toast.error(error?.error?.message || 'Could not post the announcement.'); },
+    });
   }
 
   protected openClassEdit(): void {
@@ -638,8 +653,9 @@ export class TeacherClass implements OnInit {
       schoolClass: this.classService.getClass(classId),
       students: this.classService.getClassMembers(classId),
       joinRequests: this.classService.getJoinRequests(classId),
+      announcements: this.classService.getAnnouncements(classId),
     }).subscribe({
-      next: ({ schoolClass, students, joinRequests }) => {
+      next: ({ schoolClass, students, joinRequests, announcements }) => {
         if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
           return;
         }
@@ -647,6 +663,7 @@ export class TeacherClass implements OnInit {
         this.schoolClass.set(schoolClass);
         this.students.set(students);
         this.joinRequests.set(joinRequests);
+        this.announcements.set(announcements);
         this.loading.set(false);
         this.refreshLessons();
       },

@@ -15,6 +15,7 @@ import { classAccentToken } from '../../shared/class-accent';
 import { copyText } from '../../shared/copy-text';
 import { RealtimeService } from '../../services/realtime.service';
 import { Subscription } from 'rxjs';
+import { ClassAnnouncement } from '../../models/class-announcement';
 
 @Component({
   selector: 'app-student-class',
@@ -40,6 +41,7 @@ export class StudentClass implements OnInit {
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<Lesson[]>([]);
   protected readonly classmates = signal<User[]>([]);
+  protected readonly announcements = signal<ClassAnnouncement[]>([]);
   protected readonly activeTab = signal<'lessons' | 'classmates'>('lessons');
   protected readonly recapTitle = signal('');
   protected readonly recapDescription = signal('');
@@ -162,8 +164,9 @@ export class StudentClass implements OnInit {
       schoolClass: this.classService.getClass(classId),
       classmates: this.classService.getClassMembers(classId),
       lessons: this.classService.getLessons(classId),
+      announcements: this.classService.getAnnouncements(classId),
     }).subscribe({
-      next: ({ schoolClass, classmates, lessons }) => {
+      next: ({ schoolClass, classmates, lessons, announcements }) => {
         if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
           return;
         }
@@ -171,6 +174,7 @@ export class StudentClass implements OnInit {
         this.schoolClass.set(schoolClass);
         this.classmates.set(classmates);
         this.lessons.set(lessons);
+        this.announcements.set(announcements);
         this.loading.set(false);
 
       },

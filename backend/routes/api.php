@@ -5,6 +5,7 @@ use App\Http\Controllers\AiGenerationController;
 use App\Http\Controllers\AiSummaryController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClassAnnouncementController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\ClassMembershipController;
 use App\Http\Controllers\LessonController;
@@ -35,6 +36,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/classes/{schoolClass}/join-requests/{membership}/approve', [ClassMembershipController::class, 'approve']);
     Route::post('/classes/{schoolClass}/join-requests/{membership}/reject', [ClassMembershipController::class, 'reject']);
     Route::get('/classes/{schoolClass}', [ClassController::class, 'show']);
+    Route::get('/classes/{schoolClass}/announcements', [ClassAnnouncementController::class, 'index']);
+    Route::post('/classes/{schoolClass}/announcements', [ClassAnnouncementController::class, 'store']);
 
     Route::get('/classes/{schoolClass}/students', [ClassMembershipController::class, 'members']);
 

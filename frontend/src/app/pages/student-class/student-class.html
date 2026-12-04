@@ -74,6 +74,12 @@
         </div>
       </section>
 
+      <section class="card card-pad stack" aria-labelledby="class-announcements-title">
+        <div><p class="eyebrow">CLASS UPDATES</p><h2 id="class-announcements-title">Announcements</h2></div>
+        @for (announcement of announcements(); track announcement.id) { <article class="announcement-item"><p>{{ announcement.message }}</p><small class="muted">{{ announcement.created_at | date:'medium' }} · {{ announcement.teacher?.name ?? teacherName() }}</small></article> }
+        @if (!announcements().length) { <p class="muted small">Your teacher hasn’t posted an announcement yet.</p> }
+      </section>
+
       @if (isRepresentative()) {
         <section class="card card-pad stack" aria-labelledby="representative-tools-title">
           <div>

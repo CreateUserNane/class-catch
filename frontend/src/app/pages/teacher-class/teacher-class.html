@@ -62,6 +62,13 @@
         </div>
       </section>
 
+      <section class="card card-pad stack" aria-labelledby="class-announcements-title">
+        <div><h2 id="class-announcements-title">Class announcements</h2><p class="muted small">Short updates for everyone in this class.</p></div>
+        <form class="stack-sm" (ngSubmit)="publishAnnouncement()"><label class="field"><span>Post an announcement</span><textarea class="textarea" rows="2" maxlength="1000" required [ngModel]="announcementMessage()" (ngModelChange)="announcementMessage.set($event)" name="announcementMessage" placeholder="Share a quick class update…"></textarea></label><div><button type="submit" class="btn btn-dark btn-sm" [disabled]="publishingAnnouncement() || !announcementMessage().trim()">{{ publishingAnnouncement() ? 'Posting…' : 'Post update' }}</button></div></form>
+        @for (announcement of announcements(); track announcement.id) { <article class="card card-pad"><p>{{ announcement.message }}</p><small class="muted">{{ announcement.created_at | date:'medium' }}</small></article> }
+        @if (!announcements().length) { <p class="muted small">No announcements yet.</p> }
+      </section>
+
       <section class="tabs-section">
         <div class="tabs">
           <button
