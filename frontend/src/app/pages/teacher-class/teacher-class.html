@@ -68,6 +68,11 @@
         @for (announcement of announcements(); track announcement.id) { <article class="card card-pad"><p>{{ announcement.message }}</p><small class="muted">{{ announcement.created_at | date:'medium' }}</small></article> }
         @if (!announcements().length) { <p class="muted small">No announcements yet.</p> }
       </section>
+      @if (issueReports().length) {
+        <section class="card card-pad stack" aria-labelledby="lesson-reports-title"><div><h2 id="lesson-reports-title">Lesson problem reports</h2><p class="muted small">Reports sent by students in this class.</p></div>
+          @for (report of issueReports(); track report.id) { <article class="card card-pad"><strong>{{ report.lesson?.title ?? 'Lesson' }} · {{ report.student?.name ?? 'Student' }}</strong><p>{{ report.message }}</p><small class="muted">{{ report.created_at | date:'medium' }}</small></article> }
+        </section>
+      }
 
       <section class="tabs-section">
         <div class="tabs">

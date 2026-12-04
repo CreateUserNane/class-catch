@@ -10,6 +10,7 @@ use App\Http\Controllers\ClassController;
 use App\Http\Controllers\ClassMembershipController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
+use App\Http\Controllers\LessonIssueReportController;
 use App\Http\Controllers\MissedClassDateController;
 use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RepresentativeController;
@@ -38,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/classes/{schoolClass}', [ClassController::class, 'show']);
     Route::get('/classes/{schoolClass}/announcements', [ClassAnnouncementController::class, 'index']);
     Route::post('/classes/{schoolClass}/announcements', [ClassAnnouncementController::class, 'store']);
+    Route::get('/classes/{schoolClass}/issue-reports', [LessonIssueReportController::class, 'index']);
 
     Route::get('/classes/{schoolClass}/students', [ClassMembershipController::class, 'members']);
 
@@ -55,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/missed-dates', [MissedClassDateController::class, 'store']);
     Route::get('/recaps', [RecapController::class, 'index']);
     Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
+    Route::post('/lessons/{lesson}/issue-reports', [LessonIssueReportController::class, 'store']);
     Route::put('/lessons/{lesson}', [LessonController::class, 'update']);
     Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy']);
 

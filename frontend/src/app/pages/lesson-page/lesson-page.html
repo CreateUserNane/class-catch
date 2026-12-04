@@ -322,6 +322,13 @@
           </section>
         </aside>
       </div>
+      @if (user()?.role === 'student') {
+        <section class="card card-pad stack" aria-labelledby="report-lesson-title">
+          <div><h2 id="report-lesson-title">Report a lesson problem</h2><p class="muted small">Tell the class teacher if something is missing or incorrect.</p></div>
+          <label class="field"><span>What needs attention?</span><textarea class="textarea" rows="3" maxlength="1000" [ngModel]="issueMessage()" (ngModelChange)="issueMessage.set($event)" placeholder="Describe the problem…"></textarea></label>
+          <div><button type="button" class="btn btn-outline btn-sm" [disabled]="sendingIssue() || !issueMessage().trim()" (click)="reportIssue()">{{ sendingIssue() ? 'Sending…' : 'Send report to teacher' }}</button></div>
+        </section>
+      }
     </div>
   }
 

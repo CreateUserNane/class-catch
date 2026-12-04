@@ -7,6 +7,7 @@ import { LessonFile } from '../models/lesson-file';
 import { AiSummary } from '../models/ai-summary';
 import { User } from '../models/user';
 import { ClassAnnouncement } from '../models/class-announcement';
+import { LessonIssueReport } from '../models/lesson-issue-report';
 import { Assignment, Paginated, TaskProgressStatus } from '../models/assignment';
 import { environment } from '../../environments/environment';
 import { ToastService } from '../shared/toast/toast.service';
@@ -46,6 +47,14 @@ export class ClassService {
 
   createAnnouncement(classId: number, message: string): Observable<ClassAnnouncement> {
     return this.http.post<ClassAnnouncement>(`${this.apiUrl}/classes/${classId}/announcements`, { message }, { headers: this.authHeaders() });
+  }
+
+  getIssueReports(classId: number): Observable<LessonIssueReport[]> {
+    return this.http.get<LessonIssueReport[]>(`${this.apiUrl}/classes/${classId}/issue-reports`, { headers: this.authHeaders() });
+  }
+
+  reportLessonIssue(lessonId: number, message: string): Observable<LessonIssueReport> {
+    return this.http.post<LessonIssueReport>(`${this.apiUrl}/lessons/${lessonId}/issue-reports`, { message }, { headers: this.authHeaders() });
   }
 
   getJoinedClasses(): Observable<SchoolClass[]> {

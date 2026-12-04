@@ -20,6 +20,7 @@ import { copyText } from '../../shared/copy-text';
 import { RealtimeService } from '../../services/realtime.service';
 import { Subscription } from 'rxjs';
 import { ClassAnnouncement } from '../../models/class-announcement';
+import { LessonIssueReport } from '../../models/lesson-issue-report';
 
 interface TeacherLessonView {
   lesson: Lesson;
@@ -79,6 +80,7 @@ export class TeacherClass implements OnInit {
   protected readonly announcements = signal<ClassAnnouncement[]>([]);
   protected readonly announcementMessage = signal('');
   protected readonly publishingAnnouncement = signal(false);
+  protected readonly issueReports = signal<LessonIssueReport[]>([]);
 
   protected readonly activeTab = signal<'lessons' | 'students'>('lessons');
   protected readonly searchTerm = signal('');
@@ -654,8 +656,9 @@ export class TeacherClass implements OnInit {
       students: this.classService.getClassMembers(classId),
       joinRequests: this.classService.getJoinRequests(classId),
       announcements: this.classService.getAnnouncements(classId),
+      issueReports: this.classService.getIssueReports(classId),
     }).subscribe({
-      next: ({ schoolClass, students, joinRequests, announcements }) => {
+      next: ({ schoolClass, students, joinRequests, announcements, issueReports }) => {
         if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
           return;
         }
@@ -664,6 +667,7 @@ export class TeacherClass implements OnInit {
         this.students.set(students);
         this.joinRequests.set(joinRequests);
         this.announcements.set(announcements);
+        this.issueReports.set(issueReports);
         this.loading.set(false);
         this.refreshLessons();
       },

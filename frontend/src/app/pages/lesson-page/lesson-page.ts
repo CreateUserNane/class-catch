@@ -44,6 +44,8 @@ export class LessonPage implements OnInit {
   protected readonly errorMessage = signal('');
   protected readonly personalNote = signal('');
   protected readonly noteSaved = signal(false);
+  protected readonly issueMessage = signal('');
+  protected readonly sendingIssue = signal(false);
 
   protected readonly generatingSummary = signal(false);
   protected readonly summaryError = signal('');
@@ -148,6 +150,17 @@ export class LessonPage implements OnInit {
       this.noteSaved.set(false);
       this.toast.error('Could not save your note in this browser.');
     }
+  }
+
+  protected reportIssue(): void {
+    const lessonId = this.lessonId();
+    const message = this.issueMessage().trim();
+    if (!lessonId || !message || this.sendingIssue()) return;
+    this.sendingIssue.set(true);
+    this.classService.reportLessonIssue(lessonId, message).subscribe({
+      next: () => { this.sendingIssue.set(false); this.issueMessage.set(''); this.toast.show('Your report was sent to the class teacher.'); },
+      error: (error) => { this.sendingIssue.set(false); this.toast.error(error?.error?.message || 'Could not send your report.'); },
+    });
   }
 
   ngOnInit(): void {
