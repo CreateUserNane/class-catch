@@ -11,7 +11,7 @@ import { NotificationCenterService } from '../../services/notification-center.se
 import { NotificationPreferencesService } from '../../services/notification-preferences.service';
 import { Assignment } from '../../models/assignment';
 
-interface CalendarEvent { id: string; title: string; date: string; classId: number; kind: 'lesson' | 'assignment'; detail: string; lessonId?: number; }
+interface CalendarEvent { id: string; title: string; date: string; displayDate: Date; classId: number; kind: 'lesson' | 'assignment'; detail: string; lessonId?: number; }
 
 @Component({
   selector: 'app-calendar', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,11 +46,11 @@ export class CalendarPage implements OnInit {
     ).subscribe({
       next: ({ lessons, assignments }) => {
         const lessonEvents = lessons.filter(({ lesson }) => !!lesson.session_date).map(({ lesson, schoolClass }) => ({
-          id: `lesson-${lesson.id}`, title: lesson.title, date: lesson.session_date!, classId: schoolClass.id, kind: 'lesson' as const,
+          id: `lesson-${lesson.id}`, title: lesson.title, date: lesson.session_date!, displayDate: this.toDisplayDate(lesson.session_date!), classId: schoolClass.id, kind: 'lesson' as const,
           detail: schoolClass.subject || schoolClass.name, lessonId: lesson.id,
         }));
         const assignmentEvents = assignments.filter((assignment) => !!assignment.due_at).map((assignment) => ({
-          id: `assignment-${assignment.id}`, title: assignment.title, date: assignment.due_at!, classId: assignment.class_id, kind: 'assignment' as const,
+          id: `assignment-${assignment.id}`, title: assignment.title, date: assignment.due_at!, displayDate: this.toDisplayDate(assignment.due_at!), classId: assignment.class_id, kind: 'assignment' as const,
           detail: assignment.school_class?.subject || assignment.school_class?.name || 'Assignment',
         }));
         if (this.role()?.role === 'student' && this.notificationPreferences.get().assignmentReminders) {
@@ -64,10 +64,19 @@ export class CalendarPage implements OnInit {
             this.notifications.add({ id: `deadline-${assignment.id}-${assignment.due_at.slice(0, 10)}`, title: 'Assignment deadline', message: `${assignment.title} ${timing}.` });
           }
         }
-        this.events.set([...lessonEvents, ...assignmentEvents].sort((a, b) => a.date.localeCompare(b.date)));
+        this.events.set([...lessonEvents, ...assignmentEvents].sort((a, b) => a.displayDate.getTime() - b.displayDate.getTime()));
         this.loading.set(false);
       },
       error: () => { this.error.set('Could not load your calendar. Please refresh and try again.'); this.loading.set(false); },
     });
+  }
+
+  private toDisplayDate(value: string): Date {
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (dateOnly) {
+      return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 12);
+    }
+
+    return new Date(value);
   }
 }
