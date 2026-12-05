@@ -107,6 +107,9 @@
 .product-showcase { width: 100%; max-width: 740px; min-width: 0; margin: 0; justify-self: end; }
 .product-showcase figcaption { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 0 0 11px 2px; color: var(--muted); font-size: 0.78rem; }
 .showcase-indicator { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--accent); }
+.preview-role-switch { display: flex; gap: 4px; margin-left: auto; }
+.preview-role-switch button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink-2); font: inherit; cursor: pointer; }
+.preview-role-switch button.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 
 .workflow {
   display: grid;
