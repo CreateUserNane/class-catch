@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { forkJoin, of, switchMap, map } from 'rxjs';
+import { EMPTY, expand, forkJoin, of, reduce, switchMap, map } from 'rxjs';
 import { AppShell } from '../../shared/shell/shell';
 import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
@@ -9,6 +9,7 @@ import { SchoolClass } from '../../models/class';
 import { Lesson } from '../../models/lesson';
 import { NotificationCenterService } from '../../services/notification-center.service';
 import { NotificationPreferencesService } from '../../services/notification-preferences.service';
+import { Assignment } from '../../models/assignment';
 
 interface CalendarEvent { id: string; title: string; date: string; kind: 'lesson' | 'assignment'; detail: string; lessonId?: number; }
 
@@ -34,7 +35,13 @@ export class CalendarPage implements OnInit {
         const lessons$ = classes.length
           ? forkJoin(classes.map((schoolClass) => this.api.getLessons(schoolClass.id).pipe(map((lessons) => lessons.map((lesson) => ({ lesson, schoolClass })))))).pipe(map((groups) => groups.flat()))
           : of([] as { lesson: Lesson; schoolClass: SchoolClass }[]);
-        return forkJoin({ lessons: lessons$, assignments: this.api.getAssignments({ page: 1 }) });
+        const assignments$ = this.api.getAssignments({ page: 1 }).pipe(
+          expand((page) => page.current_page < page.last_page
+            ? this.api.getAssignments({ page: page.current_page + 1 })
+            : EMPTY),
+          reduce((all, page) => [...all, ...page.data], [] as Assignment[]),
+        );
+        return forkJoin({ lessons: lessons$, assignments: assignments$ });
       }),
     ).subscribe({
       next: ({ lessons, assignments }) => {
@@ -42,13 +49,13 @@ export class CalendarPage implements OnInit {
           id: `lesson-${lesson.id}`, title: lesson.title, date: lesson.session_date!, kind: 'lesson' as const,
           detail: schoolClass.subject || schoolClass.name, lessonId: lesson.id,
         }));
-        const assignmentEvents = assignments.data.filter((assignment) => !!assignment.due_at).map((assignment) => ({
+        const assignmentEvents = assignments.filter((assignment) => !!assignment.due_at).map((assignment) => ({
           id: `assignment-${assignment.id}`, title: assignment.title, date: assignment.due_at!, kind: 'assignment' as const,
           detail: assignment.school_class?.subject || assignment.school_class?.name || 'Assignment',
         }));
         if (this.role()?.role === 'student' && this.notificationPreferences.get().assignmentReminders) {
           const today = new Date(); today.setHours(0, 0, 0, 0);
-          for (const assignment of assignments.data) {
+          for (const assignment of assignments) {
             if (!assignment.due_at || assignment.status === 'completed') continue;
             const dueDate = new Date(assignment.due_at); dueDate.setHours(0, 0, 0, 0);
             const daysUntilDue = Math.round((dueDate.getTime() - today.getTime()) / 86_400_000);
