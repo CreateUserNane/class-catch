@@ -11,6 +11,8 @@
           <span class="calendar-kind" [class.assignment-kind]="event.kind === 'assignment'">{{ event.kind === 'lesson' ? 'Lesson' : 'Due' }}</span>
           <div class="calendar-copy"><strong>{{ event.title }}</strong><span class="muted small">{{ event.detail }}</span></div>
           @if (event.lessonId) { <a class="btn btn-outline btn-sm" [routerLink]="['/lessons', event.lessonId]">Open lesson</a> }
+          @else if (role()?.role === 'teacher') { <a class="btn btn-outline btn-sm" [routerLink]="['/classes', event.classId]">Open class</a> }
+          @else { <a class="btn btn-outline btn-sm" routerLink="/dashboard/student/catch-up">View assignments</a> }
         </article>
       }
     </section> }

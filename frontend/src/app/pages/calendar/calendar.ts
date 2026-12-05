@@ -11,7 +11,7 @@ import { NotificationCenterService } from '../../services/notification-center.se
 import { NotificationPreferencesService } from '../../services/notification-preferences.service';
 import { Assignment } from '../../models/assignment';
 
-interface CalendarEvent { id: string; title: string; date: string; kind: 'lesson' | 'assignment'; detail: string; lessonId?: number; }
+interface CalendarEvent { id: string; title: string; date: string; classId: number; kind: 'lesson' | 'assignment'; detail: string; lessonId?: number; }
 
 @Component({
   selector: 'app-calendar', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,11 +46,11 @@ export class CalendarPage implements OnInit {
     ).subscribe({
       next: ({ lessons, assignments }) => {
         const lessonEvents = lessons.filter(({ lesson }) => !!lesson.session_date).map(({ lesson, schoolClass }) => ({
-          id: `lesson-${lesson.id}`, title: lesson.title, date: lesson.session_date!, kind: 'lesson' as const,
+          id: `lesson-${lesson.id}`, title: lesson.title, date: lesson.session_date!, classId: schoolClass.id, kind: 'lesson' as const,
           detail: schoolClass.subject || schoolClass.name, lessonId: lesson.id,
         }));
         const assignmentEvents = assignments.filter((assignment) => !!assignment.due_at).map((assignment) => ({
-          id: `assignment-${assignment.id}`, title: assignment.title, date: assignment.due_at!, kind: 'assignment' as const,
+          id: `assignment-${assignment.id}`, title: assignment.title, date: assignment.due_at!, classId: assignment.class_id, kind: 'assignment' as const,
           detail: assignment.school_class?.subject || assignment.school_class?.name || 'Assignment',
         }));
         if (this.role()?.role === 'student' && this.notificationPreferences.get().assignmentReminders) {
