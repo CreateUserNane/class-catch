@@ -1,10 +1,10 @@
 <app-shell [role]="role()?.role ?? 'student'">
   <div header class="shell-crumbs"><span class="shell-crumb-current">Calendar</span></div>
   <div class="page page-narrow paper-grain">
-    <header class="page-heading"><div><p class="eyebrow">YOUR SCHOOL WEEK</p><h1>Calendar</h1><p class="muted">Lesson dates and assignment deadlines across your classes.</p></div></header>
+    <header class="page-heading"><div><p class="eyebrow">YOUR NEXT 7 DAYS</p><h1>Calendar</h1><p class="muted">Upcoming lesson dates and assignment deadlines across your classes.</p></div></header>
     @if (loading()) { <div class="card empty" role="status"><span class="spinner"></span><span>Loading calendar…</span></div> }
     @else if (error()) { <div class="alert alert-error" role="alert">{{ error() }}</div> }
-    @else if (!events().length) { <div class="card empty"><strong>No dated items yet</strong><span>Lesson sessions and assignment due dates will appear here.</span></div> }
+    @else if (!events().length) { <div class="card empty"><strong>Nothing scheduled this week</strong><span>Lessons and assignments due in the next seven days will appear here.</span></div> }
     @else { <section class="calendar-list card card-pad" aria-label="Upcoming lessons and assignments">
       @for (event of events(); track event.id) {
         <article class="calendar-event"><time [attr.datetime]="event.date"><strong>{{ event.displayDate | date:'MMM d' }}</strong><span>{{ event.displayDate | date:'EEE, y' }}</span></time>

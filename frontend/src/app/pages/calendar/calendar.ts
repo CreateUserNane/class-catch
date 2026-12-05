@@ -64,7 +64,9 @@ export class CalendarPage implements OnInit {
             this.notifications.add({ id: `deadline-${assignment.id}-${assignment.due_at.slice(0, 10)}`, title: 'Assignment deadline', message: `${assignment.title} ${timing}.` });
           }
         }
-        this.events.set([...lessonEvents, ...assignmentEvents].sort((a, b) => a.displayDate.getTime() - b.displayDate.getTime()));
+        this.events.set([...lessonEvents, ...assignmentEvents]
+          .filter((event) => this.isInNextSevenDays(event.displayDate))
+          .sort((a, b) => a.displayDate.getTime() - b.displayDate.getTime()));
         this.loading.set(false);
       },
       error: () => { this.error.set('Could not load your calendar. Please refresh and try again.'); this.loading.set(false); },
@@ -78,5 +80,14 @@ export class CalendarPage implements OnInit {
     }
 
     return new Date(value);
+  }
+
+  private isInNextSevenDays(date: Date): boolean {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+
+    return date >= start && date < end;
   }
 }
