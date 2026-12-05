@@ -123,6 +123,9 @@ export class StudentHub implements OnInit {
     this.error.set('');
     this.workspaceService.load().subscribe({
       next: (workspace) => {
+        this.error.set(workspace.warnings.length
+          ? `${workspace.warnings.join(', ')} could not be loaded. Showing the rest of your lessons.`
+          : '');
         this.realtimeSubscriptions.unsubscribe();
         this.realtimeSubscriptions = new Subscription();
         this.realtimeSubscriptions.add(

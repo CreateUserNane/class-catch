@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { HttpEventType } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
@@ -31,7 +31,7 @@ interface TeacherLessonView {
 @Component({
   selector: 'app-teacher-class',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, AppShell, InitialsPipe, FileSizePipe, DatePipe],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, AppShell, InitialsPipe, FileSizePipe, DatePipe],
   templateUrl: './teacher-class.html',
   styleUrl: './teacher-class.css',
 })
