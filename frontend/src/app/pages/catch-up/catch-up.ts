@@ -134,6 +134,7 @@ export class CatchUp implements OnInit {
   }
 
   protected loadRecaps(): void {
+    const requestId = ++this.recapRequestId;
     if (this.recapSearchTimer) clearTimeout(this.recapSearchTimer);
     this.recapSearchTimer = undefined;
     this.recapsLoading.set(true);
@@ -146,6 +147,7 @@ export class CatchUp implements OnInit {
     filters['page'] = this.recapPage();
     this.api.getRecaps(filters).subscribe({
       next: (response) => {
+        if (requestId !== this.recapRequestId) return;
         this.recapTotal.set(response.total);
         this.recapLastPage.set(response.last_page);
         if (this.recapPage() > response.last_page) {
@@ -157,7 +159,11 @@ export class CatchUp implements OnInit {
         this.recaps.set(response.data);
         this.recapsLoading.set(false);
       },
-      error: () => { this.error.set('Could not load available recaps.'); this.recapsLoading.set(false); },
+      error: () => {
+        if (requestId !== this.recapRequestId) return;
+        this.error.set('Could not load available recaps.');
+        this.recapsLoading.set(false);
+      },
     });
   }
 
