@@ -105,6 +105,7 @@ export class TeacherDashboard implements OnInit {
       upcoming: this.classService.getAssignments({ status: 'upcoming', per_page: 5 }),
     }).subscribe({
       next: ({ overdue, dueSoon, upcoming }) => {
+        this.deadlineSummaryError.set('');
         this.overdueTaskCount.set(overdue.total);
         this.dueSoonTaskCount.set(dueSoon.total);
         const tasks = [...overdue.data, ...dueSoon.data, ...upcoming.data]
