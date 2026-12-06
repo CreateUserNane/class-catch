@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { effect, Injectable, inject, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 
 export interface AppNotification { id: string; title: string; message: string; createdAt: string; read: boolean; }
@@ -8,6 +8,16 @@ export class NotificationCenterService {
   private readonly auth = inject(AuthService);
   readonly items = signal<AppNotification[]>(this.read());
   readonly unreadCount = signal(this.items().filter((item) => !item.read).length);
+
+  constructor() {
+    effect(() => {
+      this.auth.user();
+      const items = this.read();
+      this.items.set(items);
+      this.unreadCount.set(items.filter((item) => !item.read).length);
+    });
+  }
+
   add(item: Pick<AppNotification, 'id' | 'title' | 'message'>): void {
     const items = this.items();
     if (items.some((existing) => existing.id === item.id)) return;
