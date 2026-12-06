@@ -19,6 +19,8 @@ export class CatchUp implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private recapSearchTimer: ReturnType<typeof setTimeout> | undefined;
   private taskSearchTimer: ReturnType<typeof setTimeout> | undefined;
+  private taskRequestId = 0;
+  private recapRequestId = 0;
   protected readonly minDate = this.formatDate(this.shiftYear(new Date(), -25));
   protected readonly maxDate = this.formatDate(new Date());
   protected readonly classes = signal<SchoolClass[]>([]);
@@ -97,6 +99,7 @@ export class CatchUp implements OnInit {
   }
 
   protected loadTasks(): void {
+    const requestId = ++this.taskRequestId;
     if (this.taskSearchTimer) clearTimeout(this.taskSearchTimer);
     this.taskSearchTimer = undefined;
     this.loading.set(true);
@@ -110,6 +113,7 @@ export class CatchUp implements OnInit {
     filters['page'] = this.taskPage();
     this.api.getAssignments(filters).subscribe({
       next: (response) => {
+        if (requestId !== this.taskRequestId) return;
         this.taskTotal.set(response.total);
         this.taskLastPage.set(response.last_page);
         if (this.taskPage() > response.last_page) {
@@ -121,7 +125,11 @@ export class CatchUp implements OnInit {
         this.tasks.set(response.data);
         this.loading.set(false);
       },
-      error: () => { this.error.set('Could not load your assignments.'); this.loading.set(false); },
+      error: () => {
+        if (requestId !== this.taskRequestId) return;
+        this.error.set('Could not load your assignments.');
+        this.loading.set(false);
+      },
     });
   }
 
