@@ -20,7 +20,15 @@ export class NotificationCenterService {
 
   add(item: Pick<AppNotification, 'id' | 'title' | 'message'>): void {
     const items = this.items();
-    if (items.some((existing) => existing.id === item.id)) return;
+    const existing = items.find((notification) => notification.id === item.id);
+    if (existing) {
+      if (existing.title === item.title && existing.message === item.message) return;
+      this.items.set(items.map((notification) => notification.id === item.id
+        ? { ...notification, title: item.title, message: item.message }
+        : notification));
+      this.persist();
+      return;
+    }
     this.items.set([{ ...item, createdAt: new Date().toISOString(), read: false }, ...items].slice(0, 40));
     this.persist();
   }
