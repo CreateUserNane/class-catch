@@ -1,10 +1,17 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { effect, Injectable, inject, signal } from '@angular/core';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class SavedLessonsService {
   private readonly auth = inject(AuthService);
   readonly savedIds = signal<number[]>([]);
+
+  constructor() {
+    effect(() => {
+      this.auth.user();
+      this.savedIds.set(this.read());
+    });
+  }
 
   refresh(): void {
     this.savedIds.set(this.read());

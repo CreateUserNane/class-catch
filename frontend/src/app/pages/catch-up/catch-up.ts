@@ -19,6 +19,8 @@ export class CatchUp implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private recapSearchTimer: ReturnType<typeof setTimeout> | undefined;
   private taskSearchTimer: ReturnType<typeof setTimeout> | undefined;
+  private taskRequestId = 0;
+  private recapRequestId = 0;
   protected readonly minDate = this.formatDate(this.shiftYear(new Date(), -25));
   protected readonly maxDate = this.formatDate(new Date());
   protected readonly classes = signal<SchoolClass[]>([]);
@@ -92,11 +94,17 @@ export class CatchUp implements OnInit {
         }
         this.findingRecap.set(false);
       },
-      error: (err) => { this.error.set(err?.error?.message || 'Could not find that recap.'); this.findingRecap.set(false); },
+      error: (err) => {
+        if (this.selectedClass() === requestedClass && this.missedDate() === requestedDate) {
+          this.error.set(err?.error?.message || 'Could not find that recap.');
+        }
+        this.findingRecap.set(false);
+      },
     });
   }
 
   protected loadTasks(): void {
+    const requestId = ++this.taskRequestId;
     if (this.taskSearchTimer) clearTimeout(this.taskSearchTimer);
     this.taskSearchTimer = undefined;
     this.loading.set(true);
@@ -110,6 +118,7 @@ export class CatchUp implements OnInit {
     filters['page'] = this.taskPage();
     this.api.getAssignments(filters).subscribe({
       next: (response) => {
+        if (requestId !== this.taskRequestId) return;
         this.taskTotal.set(response.total);
         this.taskLastPage.set(response.last_page);
         if (this.taskPage() > response.last_page) {
@@ -121,11 +130,16 @@ export class CatchUp implements OnInit {
         this.tasks.set(response.data);
         this.loading.set(false);
       },
-      error: () => { this.error.set('Could not load your assignments.'); this.loading.set(false); },
+      error: () => {
+        if (requestId !== this.taskRequestId) return;
+        this.error.set('Could not load your assignments.');
+        this.loading.set(false);
+      },
     });
   }
 
   protected loadRecaps(): void {
+    const requestId = ++this.recapRequestId;
     if (this.recapSearchTimer) clearTimeout(this.recapSearchTimer);
     this.recapSearchTimer = undefined;
     this.recapsLoading.set(true);
@@ -138,6 +152,7 @@ export class CatchUp implements OnInit {
     filters['page'] = this.recapPage();
     this.api.getRecaps(filters).subscribe({
       next: (response) => {
+        if (requestId !== this.recapRequestId) return;
         this.recapTotal.set(response.total);
         this.recapLastPage.set(response.last_page);
         if (this.recapPage() > response.last_page) {
@@ -149,7 +164,11 @@ export class CatchUp implements OnInit {
         this.recaps.set(response.data);
         this.recapsLoading.set(false);
       },
-      error: () => { this.error.set('Could not load available recaps.'); this.recapsLoading.set(false); },
+      error: () => {
+        if (requestId !== this.recapRequestId) return;
+        this.error.set('Could not load available recaps.');
+        this.recapsLoading.set(false);
+      },
     });
   }
 

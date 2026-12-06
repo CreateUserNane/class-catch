@@ -16,17 +16,21 @@ class AssignmentController extends Controller
 {
     public function index(Request $request)
     {
+        $user = $request->user();
+        $allowedStatuses = $user->role === 'student'
+            ? [...AssignmentProgress::STATUSES, 'due_soon', 'overdue', 'upcoming', 'no_due_date']
+            : ['due_soon', 'overdue', 'upcoming', 'no_due_date'];
+
         $request->validate([
             'class_id' => ['sometimes', 'integer', 'min:1'],
             'subject' => ['sometimes', 'string', 'max:100'],
             'due_from' => ['sometimes', 'date_format:Y-m-d'],
             'due_to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:due_from'],
-            'status' => ['sometimes', Rule::in([...AssignmentProgress::STATUSES, 'due_soon', 'overdue', 'upcoming', 'no_due_date'])],
+            'status' => ['sometimes', Rule::in($allowedStatuses)],
             'search' => ['sometimes', 'string', 'max:255'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
-        $user = $request->user();
         $query = Assignment::query()->with(['schoolClass:id,name,subject', 'lesson:id,title,session_date']);
 
         if ($user->role === 'student') {
