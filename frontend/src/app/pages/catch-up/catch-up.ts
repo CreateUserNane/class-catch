@@ -94,7 +94,12 @@ export class CatchUp implements OnInit {
         }
         this.findingRecap.set(false);
       },
-      error: (err) => { this.error.set(err?.error?.message || 'Could not find that recap.'); this.findingRecap.set(false); },
+      error: (err) => {
+        if (this.selectedClass() === requestedClass && this.missedDate() === requestedDate) {
+          this.error.set(err?.error?.message || 'Could not find that recap.');
+        }
+        this.findingRecap.set(false);
+      },
     });
   }
 
