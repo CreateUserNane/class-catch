@@ -14,6 +14,7 @@ class WorkspaceController extends Controller
 
         if ($user->role === 'teacher') {
             $classes = $user->classes()
+                ->where('is_archived', false)
                 ->with(['teacher', 'representative'])
                 ->withCount(['memberships as students_count' => fn ($query) => $query->where('status', 'approved')])
                 ->withCount(['memberships as pending_requests_count' => fn ($query) => $query->where('status', 'pending')])
