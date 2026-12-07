@@ -40,11 +40,20 @@ class GenerateAiContent implements ShouldQueue
             return;
         }
 
-        $generation->update([
-            'status' => 'completed',
-            'ai_summary_id' => $result->id,
-            'message' => null,
-        ]);
+        $updated = AiGeneration::query()
+            ->whereKey($generation->id)
+            ->where('status', 'processing')
+            ->update([
+                'status' => 'completed',
+                'ai_summary_id' => $result->id,
+                'message' => null,
+            ]);
+
+        if ($updated === 0) {
+            $result->delete();
+
+            return;
+        }
 
         $classId = $generation->lesson?->class_id ?? $generation->lessonFile?->lesson?->class_id;
         if ($classId) {

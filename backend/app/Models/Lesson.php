@@ -48,6 +48,15 @@ class Lesson extends Model
 
     public function clearGeneratedSummary(): void
     {
+        AiGeneration::query()
+            ->where('lesson_id', $this->id)
+            ->where('type', 'summary')
+            ->whereIn('status', ['pending', 'processing'])
+            ->update([
+                'status' => 'failed',
+                'message' => 'Lesson content changed while the summary was being generated. Please try again.',
+            ]);
+
         $this->hasMany(AiSummary::class, 'lesson_id')
             ->where('type', 'summary')
             ->delete();
