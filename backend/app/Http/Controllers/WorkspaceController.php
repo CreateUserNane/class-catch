@@ -48,7 +48,6 @@ class WorkspaceController extends Controller
                 ->whereNotNull('published_at')
                 ->with(['teacher', 'schoolClass.teacher', 'schoolClass.representative', 'summary'])
                 ->latest()
-                ->limit(100)
                 ->get();
         } else {
             abort(403, 'This workspace is not available for your account.');
