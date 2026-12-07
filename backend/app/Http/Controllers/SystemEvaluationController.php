@@ -134,7 +134,8 @@ class SystemEvaluationController extends Controller
             fwrite($output, "\xEF\xBB\xBF");
             fputcsv($output, ['participant_reference', 'role', 'submitted_at', ...array_keys(self::QUESTIONS), 'comments']);
             foreach ($records as $record) {
-                fputcsv($output, [$record->participant_reference, $record->participant_role, $record->submitted_at?->toIso8601String(), ...array_values($record->responses), $this->escapeCsvFormula($record->comments)]);
+                $responses = array_map(fn (string $key): mixed => $record->responses[$key] ?? '', array_keys(self::QUESTIONS));
+                fputcsv($output, [$record->participant_reference, $record->participant_role, $record->submitted_at?->toIso8601String(), ...$responses, $this->escapeCsvFormula($record->comments)]);
             }
             fclose($output);
         }, 'classcatch-evaluation.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
