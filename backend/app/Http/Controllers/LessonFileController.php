@@ -60,6 +60,9 @@ class LessonFileController extends Controller
             }
 
             $path = $file->store('lesson-materials', 'private');
+            if (! is_string($path) || $path === '') {
+                return response()->json(['message' => 'The file could not be stored. Please try again.'], 500);
+            }
 
             return LessonFile::create([
                 'lesson_id' => $lesson->id,
@@ -120,6 +123,9 @@ class LessonFileController extends Controller
             }
 
             $path = $file->store('classroom-photos', 'private');
+            if (! is_string($path) || $path === '') {
+                return response()->json(['message' => 'The photo could not be stored. Please try again.'], 500);
+            }
 
             return LessonFile::create([
                 'lesson_id' => $lesson->id,
