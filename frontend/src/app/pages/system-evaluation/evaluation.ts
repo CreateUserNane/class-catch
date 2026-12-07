@@ -95,7 +95,15 @@ export class Evaluation implements OnInit {
 
   protected exportCsv(): void {
     this.api.exportEvaluationResults().subscribe({ next: (blob) => {
-      const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'classcatch-evaluation.csv'; link.click(); URL.revokeObjectURL(url);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'classcatch-evaluation.csv';
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
     }, error: (err) => this.error.set(err?.error?.message || 'Could not export evaluation data.') });
   }
 }

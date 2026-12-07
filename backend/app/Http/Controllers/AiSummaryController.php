@@ -34,6 +34,10 @@ class AiSummaryController extends Controller
                 ->latest('id')
                 ->first();
 
+            if ($generation && (int) $generation->requester_id !== (int) $user->id) {
+                return response()->json(['message' => 'A summary is already being generated for this lesson.'], 409);
+            }
+
             if (! $generation) {
                 $generation = AiGeneration::create([
                     'requester_id' => $user->id,

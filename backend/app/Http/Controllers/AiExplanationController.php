@@ -15,7 +15,8 @@ class AiExplanationController extends Controller
     public function generate(Request $request, LessonFile $lessonFile)
     {
         $user = $request->user();
-        $schoolClass = $lessonFile->lesson->schoolClass;
+        $lesson = $lessonFile->lesson;
+        $schoolClass = $lesson->schoolClass;
 
         if ($lessonFile->type !== 'photo' || $lessonFile->status !== 'approved') {
             abort(403, 'This photo must be approved before an AI explanation can be generated.');
@@ -23,6 +24,9 @@ class AiExplanationController extends Controller
 
         if (! $this->canGenerate($user, $schoolClass)) {
             abort(403, 'You cannot generate an explanation for this photo.');
+        }
+        if ($user->role === 'student' && $lesson->published_at === null) {
+            abort(404, 'This recap is not published.');
         }
 
         $lock = Cache::lock('ai-generation:photo-explanation:'.$lessonFile->id, 120);
@@ -37,6 +41,10 @@ class AiExplanationController extends Controller
                 ->whereIn('status', ['pending', 'processing'])
                 ->latest('id')
                 ->first();
+
+            if ($generation && (int) $generation->requester_id !== (int) $user->id) {
+                return response()->json(['message' => 'An explanation is already being generated for this photo.'], 409);
+            }
 
             if (! $generation) {
                 $generation = AiGeneration::create([
