@@ -260,11 +260,13 @@ export class LessonPage implements OnInit {
 
     this.classService.generateSummary(lessonId).subscribe({
       next: (summary) => {
+        if (this.lessonId() !== lessonId) return;
         this.generatingSummary.set(false);
         this.lesson.update((current) => (current ? { ...current, summary } : current));
         this.toast.show('AI lesson summary generated successfully.');
       },
       error: (error) => {
+        if (this.lessonId() !== lessonId) return;
         this.generatingSummary.set(false);
         const message = this.aiErrorMessage(error, 'lesson summary');
         this.summaryError.set(message);
@@ -511,6 +513,10 @@ export class LessonPage implements OnInit {
   }
 
   private loadLesson(lessonId: number): void {
+    if (this.lesson()?.id !== lessonId) {
+      this.generatingSummary.set(false);
+      this.summaryError.set('');
+    }
     const pendingPowerPoint = this.pendingPowerPoint();
     if (pendingPowerPoint && pendingPowerPoint.lessonId !== lessonId) {
       this.cancelPowerPointUpload();
