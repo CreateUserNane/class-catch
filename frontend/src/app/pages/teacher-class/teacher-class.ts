@@ -691,6 +691,7 @@ export class TeacherClass implements OnInit {
 
     this.classService.getLessons(classId).subscribe({
       next: (lessons) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== classId) return;
         this.lessons.set(
           lessons.map((lesson) => ({
             lesson,
@@ -699,7 +700,9 @@ export class TeacherClass implements OnInit {
           })),
         );
       },
-      error: () => this.lessons.set([]),
+      error: () => {
+        if (Number(this.route.snapshot.paramMap.get('id')) === classId) this.lessons.set([]);
+      },
     });
     this.loadAssignments(classId);
   }
@@ -707,6 +710,7 @@ export class TeacherClass implements OnInit {
   private loadAssignments(classId: number): void {
     this.classService.getAssignments({ class_id: classId, per_page: 100, page: 1 }).subscribe({
       next: (result) => {
+        if (Number(this.route.snapshot.paramMap.get('id')) !== classId) return;
         if (result.last_page <= 1) {
           this.assignments.set(result.data);
           return;
@@ -714,11 +718,19 @@ export class TeacherClass implements OnInit {
         forkJoin(Array.from({ length: result.last_page - 1 }, (_, index) =>
           this.classService.getAssignments({ class_id: classId, per_page: 100, page: index + 2 }),
         )).subscribe({
-          next: (pages) => this.assignments.set([...result.data, ...pages.flatMap((page) => page.data)]),
-          error: () => this.toast.show('Could not load class assignments.'),
+          next: (pages) => {
+            if (Number(this.route.snapshot.paramMap.get('id')) === classId) {
+              this.assignments.set([...result.data, ...pages.flatMap((page) => page.data)]);
+            }
+          },
+          error: () => {
+            if (Number(this.route.snapshot.paramMap.get('id')) === classId) this.toast.show('Could not load class assignments.');
+          },
         });
       },
-      error: () => this.toast.show('Could not load class assignments.'),
+      error: () => {
+        if (Number(this.route.snapshot.paramMap.get('id')) === classId) this.toast.show('Could not load class assignments.');
+      },
     });
   }
 }
