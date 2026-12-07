@@ -38,6 +38,10 @@ class AiExplanationController extends Controller
                 ->latest('id')
                 ->first();
 
+            if ($generation && (int) $generation->requester_id !== (int) $user->id) {
+                return response()->json(['message' => 'An explanation is already being generated for this photo.'], 409);
+            }
+
             if (! $generation) {
                 $generation = AiGeneration::create([
                     'requester_id' => $user->id,
