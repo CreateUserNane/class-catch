@@ -11,6 +11,7 @@ use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class LessonFileController extends Controller
@@ -50,23 +51,31 @@ class LessonFileController extends Controller
         ]);
 
         $file = $validated['file'];
-        $limitResponse = $this->uploadLimitResponse($lesson, $file->getSize(), 'material');
-        if ($limitResponse) {
-            return $limitResponse;
+        $result = DB::transaction(function () use ($lesson, $file, $user): LessonFile|JsonResponse {
+            Lesson::query()->whereKey($lesson->id)->lockForUpdate()->firstOrFail();
+
+            $limitResponse = $this->uploadLimitResponse($lesson, $file->getSize(), 'material');
+            if ($limitResponse) {
+                return $limitResponse;
+            }
+
+            $path = $file->store('lesson-materials', 'private');
+
+            return LessonFile::create([
+                'lesson_id' => $lesson->id,
+                'uploaded_by' => $user->id,
+                'type' => 'material',
+                'original_name' => $file->getClientOriginalName(),
+                'path' => $path,
+                'mime_type' => $file->getMimeType(),
+                'size' => $file->getSize(),
+                'status' => 'approved',
+            ]);
+        });
+        if ($result instanceof JsonResponse) {
+            return $result;
         }
-
-        $path = $file->store('lesson-materials', 'private');
-
-        $lessonFile = LessonFile::create([
-            'lesson_id' => $lesson->id,
-            'uploaded_by' => $user->id,
-            'type' => 'material',
-            'original_name' => $file->getClientOriginalName(),
-            'path' => $path,
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'status' => 'approved',
-        ]);
+        $lessonFile = $result;
         $lesson->clearGeneratedSummary();
 
         ClassUpdated::dispatchSafely($schoolClass->id, 'file.uploaded');
@@ -102,23 +111,31 @@ class LessonFileController extends Controller
         ]);
 
         $file = $validated['file'];
-        $limitResponse = $this->uploadLimitResponse($lesson, $file->getSize(), 'photo');
-        if ($limitResponse) {
-            return $limitResponse;
+        $result = DB::transaction(function () use ($lesson, $file, $user, $isTeacher): LessonFile|JsonResponse {
+            Lesson::query()->whereKey($lesson->id)->lockForUpdate()->firstOrFail();
+
+            $limitResponse = $this->uploadLimitResponse($lesson, $file->getSize(), 'photo');
+            if ($limitResponse) {
+                return $limitResponse;
+            }
+
+            $path = $file->store('classroom-photos', 'private');
+
+            return LessonFile::create([
+                'lesson_id' => $lesson->id,
+                'uploaded_by' => $user->id,
+                'type' => 'photo',
+                'original_name' => $file->getClientOriginalName(),
+                'path' => $path,
+                'mime_type' => $file->getMimeType(),
+                'size' => $file->getSize(),
+                'status' => $isTeacher ? 'approved' : 'pending',
+            ]);
+        });
+        if ($result instanceof JsonResponse) {
+            return $result;
         }
-
-        $path = $file->store('classroom-photos', 'private');
-
-        $lessonFile = LessonFile::create([
-            'lesson_id' => $lesson->id,
-            'uploaded_by' => $user->id,
-            'type' => 'photo',
-            'original_name' => $file->getClientOriginalName(),
-            'path' => $path,
-            'mime_type' => $file->getMimeType(),
-            'size' => $file->getSize(),
-            'status' => $isTeacher ? 'approved' : 'pending',
-        ]);
+        $lessonFile = $result;
         if ($lessonFile->status === 'approved') {
             $lesson->clearGeneratedSummary();
         }
