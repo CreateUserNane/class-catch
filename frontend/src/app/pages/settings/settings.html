@@ -1,7 +1,6 @@
 <app-shell [role]="role()?.role ?? 'student'"><div header class="shell-crumbs"><span class="shell-crumb-current">Settings</span></div>
   <div class="page page-narrow paper-grain"><header class="page-heading"><div><h1>Notification settings</h1><p class="muted">Choose which updates ClassCatch can show you.</p></div></header>
     <section class="card card-pad stack"><label class="check-row"><input type="checkbox" [checked]="value().assignmentReminders" (change)="update('assignmentReminders', $any($event.target).checked)" /><span><strong>Assignment deadline reminders</strong><small class="muted">Upcoming due dates and overdue work.</small></span></label>
-      <label class="check-row"><input type="checkbox" [checked]="value().classUpdates" (change)="update('classUpdates', $any($event.target).checked)" /><span><strong>Class activity</strong><small class="muted">Join requests, approvals, and new class posts.</small></span></label>
       <label class="check-row"><input type="checkbox" [checked]="value().photoReviewUpdates" (change)="update('photoReviewUpdates', $any($event.target).checked)" /><span><strong>Photo review updates</strong><small class="muted">Status changes for classroom photo submissions.</small></span></label>
       <div><button class="btn btn-dark" type="button" (click)="save()">Save preferences</button>@if (saved()) { <span class="muted small" role="status">Saved in this browser.</span> }</div>
     </section><p class="tiny muted">These preferences are stored per account in this browser.</p>

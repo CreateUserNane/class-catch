@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthService } from './auth.service';
 
-export interface NotificationPreferences { assignmentReminders: boolean; classUpdates: boolean; photoReviewUpdates: boolean; }
-const DEFAULTS: NotificationPreferences = { assignmentReminders: true, classUpdates: true, photoReviewUpdates: true };
+export interface NotificationPreferences { assignmentReminders: boolean; photoReviewUpdates: boolean; }
+const DEFAULTS: NotificationPreferences = { assignmentReminders: true, photoReviewUpdates: true };
 
 @Injectable({ providedIn: 'root' })
 export class NotificationPreferencesService {
@@ -12,7 +12,7 @@ export class NotificationPreferencesService {
       const raw: unknown = JSON.parse(localStorage.getItem(this.key()) ?? 'null');
       if (!raw || typeof raw !== 'object') return { ...DEFAULTS };
       const values = raw as Partial<NotificationPreferences>;
-      return { assignmentReminders: values.assignmentReminders !== false, classUpdates: values.classUpdates !== false, photoReviewUpdates: values.photoReviewUpdates !== false };
+      return { assignmentReminders: values.assignmentReminders !== false, photoReviewUpdates: values.photoReviewUpdates !== false };
     } catch { return { ...DEFAULTS }; }
   }
   save(value: NotificationPreferences): void {
