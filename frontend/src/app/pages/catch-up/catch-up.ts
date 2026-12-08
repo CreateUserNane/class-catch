@@ -127,6 +127,7 @@ export class CatchUp implements OnInit {
           return;
         }
 
+        if (this.error() === 'Could not load your assignments.') this.error.set('');
         this.tasks.set(response.data);
         this.loading.set(false);
       },
@@ -161,6 +162,7 @@ export class CatchUp implements OnInit {
           return;
         }
 
+        if (this.error() === 'Could not load available recaps.') this.error.set('');
         this.recaps.set(response.data);
         this.recapsLoading.set(false);
       },
