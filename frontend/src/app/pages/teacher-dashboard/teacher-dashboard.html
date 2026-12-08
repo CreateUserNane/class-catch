@@ -100,7 +100,7 @@
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="create-class-title" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <h2 class="modal-title" id="create-class-title">Create New Class</h2>
-          <button type="button" class="modal-close" (click)="closeCreateModal()" aria-label="Close">×</button>
+          <button type="button" class="modal-close" [disabled]="creating()" (click)="closeCreateModal()" aria-label="Close">×</button>
         </div>
 
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -137,7 +137,7 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-outline" (click)="closeCreateModal()">Cancel</button>
+            <button type="button" class="btn btn-outline" [disabled]="creating()" (click)="closeCreateModal()">Cancel</button>
             <button type="submit" class="btn btn-dark" [disabled]="creating()">
               @if (creating()) {
                 <span class="spinner light"></span> Creating…

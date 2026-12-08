@@ -50,6 +50,7 @@ export class TeacherClasses implements OnInit {
   }
 
   protected closeCreateModal(): void {
+    if (this.creating()) return;
     this.modalOpen.set(false);
   }
 
@@ -72,6 +73,7 @@ export class TeacherClasses implements OnInit {
       })
       .subscribe({
         next: (schoolClass) => {
+          this.showArchived.set(false);
           this.classes.update((classes) => [schoolClass, ...classes]);
           this.creating.set(false);
           this.modalOpen.set(false);

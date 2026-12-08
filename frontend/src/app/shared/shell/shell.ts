@@ -107,6 +107,10 @@ export class AppShell implements OnInit {
     return this.normalizedPath().startsWith('/system-evaluation');
   }
 
+  protected isSettingsActive(): boolean {
+    return this.normalizedPath() === '/settings';
+  }
+
   protected isCalendarActive(): boolean {
     return this.normalizedPath() === '/calendar';
   }

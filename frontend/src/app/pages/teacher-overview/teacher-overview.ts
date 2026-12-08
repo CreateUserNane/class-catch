@@ -81,6 +81,7 @@ export class TeacherDashboard implements OnInit {
         );
         if (classes.length === 0) {
           this.recentLessons.set([]);
+          this.lessonPage.set(1);
           this.loading.set(false);
           return;
         }
@@ -89,6 +90,7 @@ export class TeacherDashboard implements OnInit {
           classId: lesson.class_id,
           className: classes.find((schoolClass) => schoolClass.id === lesson.class_id)?.name ?? '',
         })));
+        this.lessonPage.set(Math.min(this.lessonPage(), this.recentLessonLastPage()));
         this.loading.set(false);
       },
       error: (err) => {

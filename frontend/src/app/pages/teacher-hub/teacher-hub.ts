@@ -224,6 +224,7 @@ export class TeacherHub implements OnInit {
           this.realtime.watchClasses(workspace.classes.map((schoolClass) => schoolClass.id)).subscribe(() => this.load()),
         );
         this.lessons.set(workspace.lessons);
+        this.lessonPage.set(Math.min(this.lessonPage(), this.lessonLastPage()));
         Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
         this.photoPreviews.set({});
         workspace.lessons.flatMap(({ lesson }) => lesson.files ?? [])

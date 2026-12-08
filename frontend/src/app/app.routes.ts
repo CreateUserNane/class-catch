@@ -75,4 +75,5 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/lesson-page/lesson-page').then((m) => m.LessonPage),
     canActivate: [AnyAuthenticatedGuard],
   },
+  { path: '**', redirectTo: '' },
 ];
