@@ -50,6 +50,7 @@ export class TeacherClasses implements OnInit {
   }
 
   protected closeCreateModal(): void {
+    if (this.creating()) return;
     this.modalOpen.set(false);
   }
 
