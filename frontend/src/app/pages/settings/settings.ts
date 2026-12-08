@@ -10,6 +10,7 @@ export class SettingsPage {
   protected readonly role = inject(AuthService).user;
   protected readonly value = signal<NotificationPreferences>(this.preferences.get());
   protected readonly saved = signal(false);
-  protected update(key: keyof NotificationPreferences, checked: boolean): void { this.value.update((value) => ({ ...value, [key]: checked })); this.saved.set(false); }
-  protected save(): void { this.preferences.save(this.value()); this.saved.set(true); }
+  protected readonly saveFailed = signal(false);
+  protected update(key: keyof NotificationPreferences, checked: boolean): void { this.value.update((value) => ({ ...value, [key]: checked })); this.saved.set(false); this.saveFailed.set(false); }
+  protected save(): void { const didSave = this.preferences.save(this.value()); this.saved.set(didSave); this.saveFailed.set(!didSave); }
 }

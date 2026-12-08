@@ -15,8 +15,13 @@ export class NotificationPreferencesService {
       return { assignmentReminders: values.assignmentReminders !== false };
     } catch { return { ...DEFAULTS }; }
   }
-  save(value: NotificationPreferences): void {
-    try { localStorage.setItem(this.key(), JSON.stringify(value)); } catch { /* Preferences remain available until this page closes. */ }
+  save(value: NotificationPreferences): boolean {
+    try {
+      localStorage.setItem(this.key(), JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
   }
   private key(): string { return `classcatch_notification_preferences_${this.auth.user()?.id ?? 'guest'}`; }
 }
