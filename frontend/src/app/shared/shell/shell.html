@@ -149,6 +149,15 @@
       <span class="material-symbols-outlined">fact_check</span><span>Review</span>
     </a>
   }
+  <a class="mobile-nav-item" routerLink="/calendar" [class.active]="isCalendarActive()" [attr.aria-current]="isCalendarActive() ? 'page' : null">
+    <span class="material-symbols-outlined">calendar_month</span><span>Calendar</span>
+  </a>
+  <a class="mobile-nav-item" routerLink="/settings" [class.active]="isSettingsActive()" [attr.aria-current]="isSettingsActive() ? 'page' : null">
+    <span class="material-symbols-outlined">settings</span><span>Settings</span>
+  </a>
+  <a class="mobile-nav-item" routerLink="/system-evaluation" [class.active]="isEvaluationActive()" [attr.aria-current]="isEvaluationActive() ? 'page' : null">
+    <span class="material-symbols-outlined">rate_review</span><span>Feedback</span>
+  </a>
   <button type="button" class="mobile-nav-item logout" (click)="requestLogout()">
     <span class="material-symbols-outlined">logout</span><span>Logout</span>
   </button>
