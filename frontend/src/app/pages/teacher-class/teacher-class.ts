@@ -50,6 +50,7 @@ export class TeacherClass implements OnInit {
   protected readonly classAccent = classAccentToken;
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal('');
+  protected readonly refreshError = signal('');
 
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<TeacherLessonView[]>([]);
@@ -137,7 +138,7 @@ export class TeacherClass implements OnInit {
 
   protected readonly assignmentForm = this.formBuilder.group({
     title: ['', [Validators.required, Validators.maxLength(255)]],
-    instructions: ['', Validators.required],
+    instructions: ['', [Validators.required, Validators.maxLength(10000)]],
     due_date: [''],
     lesson_id: [''],
   });
@@ -648,8 +649,12 @@ export class TeacherClass implements OnInit {
   /* ---------- Loading ---------- */
 
   private loadClass(classId: number): void {
-    this.loading.set(true);
-    this.errorMessage.set('');
+    const isRefresh = this.schoolClass()?.id === classId;
+    if (!isRefresh) {
+      this.loading.set(true);
+      this.errorMessage.set('');
+    }
+    this.refreshError.set('');
 
     forkJoin({
       schoolClass: this.classService.getClass(classId),
@@ -668,6 +673,7 @@ export class TeacherClass implements OnInit {
         this.joinRequests.set(joinRequests);
         this.announcements.set(announcements);
         this.issueReports.set(issueReports);
+        this.refreshError.set('');
         this.loading.set(false);
         this.refreshLessons();
       },
@@ -677,7 +683,12 @@ export class TeacherClass implements OnInit {
         }
 
         this.loading.set(false);
-        this.errorMessage.set(error?.error?.message || 'Could not load this class.');
+        const message = error?.error?.message || 'Could not load this class.';
+        if (isRefresh) {
+          this.refreshError.set(message);
+        } else {
+          this.errorMessage.set(message);
+        }
       },
     });
   }

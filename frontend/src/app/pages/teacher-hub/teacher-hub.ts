@@ -41,6 +41,7 @@ export class TeacherHub implements OnInit {
   private readonly realtime = inject(RealtimeService);
   private readonly destroyRef = inject(DestroyRef);
   private realtimeSubscriptions = new Subscription();
+  private hasLoadedWorkspace = false;
 
   protected readonly page = signal<TeacherHubPage>('lessons');
   protected readonly loading = signal(true);
@@ -211,7 +212,7 @@ export class TeacherHub implements OnInit {
   }
 
   private load(): void {
-    this.loading.set(true);
+    if (!this.hasLoadedWorkspace) this.loading.set(true);
     this.error.set('');
     this.workspaceService.load().subscribe({
       next: (workspace) => {
@@ -236,9 +237,11 @@ export class TeacherHub implements OnInit {
             })),
           }));
         this.joinRequests.set(workspace.joinRequests);
+        this.hasLoadedWorkspace = true;
         this.loading.set(false);
       },
       error: (error) => {
+        this.hasLoadedWorkspace = true;
         this.error.set(error?.error?.message || 'Could not load your teaching workspace.');
         this.loading.set(false);
       },

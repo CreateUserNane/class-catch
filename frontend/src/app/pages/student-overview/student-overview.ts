@@ -45,6 +45,7 @@ export class StudentDashboard implements OnInit {
   protected readonly classAccent = classAccentToken;
   protected readonly loading = signal(true);
   protected readonly error = signal('');
+  protected readonly lessonLoadWarning = signal('');
   protected readonly classes = signal<SchoolClass[]>([]);
   protected readonly recentLessons = signal<RecentLesson[]>([]);
   protected readonly deadlineTasks = signal<Assignment[]>([]);
@@ -69,6 +70,7 @@ export class StudentDashboard implements OnInit {
   }
 
   private loadDashboard(): void {
+    this.lessonLoadWarning.set('');
     const userId = this.user()?.id;
     if (userId) this.recentLessonsService.loadForUser(userId);
 
@@ -89,13 +91,20 @@ export class StudentDashboard implements OnInit {
           this.loading.set(false);
           return;
         }
+        const failedClasses: string[] = [];
         forkJoin(approved.map((schoolClass) =>
           this.classService.getLessons(schoolClass.id).pipe(
             map((lessons) => lessons.map((lesson) => ({ lesson, classId: schoolClass.id, className: schoolClass.name }))),
-            catchError(() => of([] as RecentLesson[])),
+            catchError(() => {
+              failedClasses.push(schoolClass.name);
+              return of([] as RecentLesson[]);
+            }),
           ),
         )).subscribe({
           next: (groups) => {
+            this.lessonLoadWarning.set(failedClasses.length
+              ? `Could not load lessons from ${failedClasses.join(', ')}. ${failedClasses.length < approved.length ? 'Other classes loaded successfully.' : 'Try refreshing to load them.'}`
+              : '');
             const allLessons = groups.flat();
             this.totalLessonCount.set(allLessons.length);
             const sortedLessons = allLessons.sort((a, b) => b.lesson.created_at.localeCompare(a.lesson.created_at));

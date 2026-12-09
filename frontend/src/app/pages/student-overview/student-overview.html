@@ -7,6 +7,7 @@
     </div>
 
     @if (error()) { <div class="alert alert-error"><span class="material-symbols-outlined">error</span>{{ error() }}</div> }
+    @if (lessonLoadWarning()) { <div class="alert alert-info" role="status">{{ lessonLoadWarning() }}</div> }
 
     <section class="overview-stats" aria-label="Your learning overview">
       <article class="overview-stat paper-card"><span class="stat-icon"><span class="material-symbols-outlined">school</span></span><div><strong>{{ approvedCount() }}</strong><span>Enrolled classes</span></div></article>

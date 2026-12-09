@@ -30,6 +30,7 @@ export class StudentHub implements OnInit {
   private readonly realtime = inject(RealtimeService);
   private readonly destroyRef = inject(DestroyRef);
   private realtimeSubscriptions = new Subscription();
+  private hasLoadedWorkspace = false;
 
   protected readonly page = signal<StudentHubPage>('lessons');
   protected readonly loading = signal(true);
@@ -114,12 +115,16 @@ export class StudentHub implements OnInit {
   }
 
   protected toggleSaved(entry: StudentLessonEntry): void {
-    const saved = this.savedService.toggle(entry.lesson.id);
-    this.toast.show(saved ? 'Lesson saved for later.' : 'Lesson removed from Saved Lessons.');
+    const result = this.savedService.toggle(entry.lesson.id);
+    if (!result.persisted) {
+      this.toast.error('Could not update saved lessons in this browser.');
+      return;
+    }
+    this.toast.show(result.saved ? 'Lesson saved for later.' : 'Lesson removed from Saved Lessons.');
   }
 
   private load(): void {
-    this.loading.set(true);
+    if (!this.hasLoadedWorkspace) this.loading.set(true);
     this.error.set('');
     this.workspaceService.load().subscribe({
       next: (workspace) => {
@@ -132,9 +137,11 @@ export class StudentHub implements OnInit {
           this.realtime.watchClasses(workspace.classes.map((schoolClass) => schoolClass.id)).subscribe(() => this.load()),
         );
         this.lessons.set(workspace.lessons);
+        this.hasLoadedWorkspace = true;
         this.loading.set(false);
       },
       error: (err) => {
+        this.hasLoadedWorkspace = true;
         this.error.set(err?.error?.message || 'Could not load this page.');
         this.loading.set(false);
       },

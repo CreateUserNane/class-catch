@@ -30,6 +30,13 @@ class ClassMembershipController extends Controller
             ], 422);
         }
 
+        if ($schoolClass->is_archived) {
+            return response()->json([
+                'message' => 'This class is archived and no longer accepts join requests.',
+                'errors' => ['code' => ['This class is archived and no longer accepts join requests.']],
+            ], 422);
+        }
+
         $membership = ClassMembership::where('class_id', $schoolClass->id)
             ->where('student_id', $user->id)
             ->first();

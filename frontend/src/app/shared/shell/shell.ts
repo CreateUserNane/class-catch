@@ -6,6 +6,7 @@ import { ClassService } from '../../services/class.service';
 import { SchoolClass } from '../../models/class';
 import { NotificationCenterService } from '../../services/notification-center.service';
 import { DatePipe } from '@angular/common';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-shell',
@@ -19,6 +20,7 @@ export class AppShell implements OnInit {
   private readonly classService = inject(ClassService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private classListSubscription = new Subscription();
   protected readonly notificationCenter = inject(NotificationCenterService);
   protected readonly notificationsOpen = signal(false);
 
@@ -44,6 +46,12 @@ export class AppShell implements OnInit {
   ngOnInit(): void {
     if (this.role() !== 'teacher') return;
 
+    this.classListSubscription = this.classService.classListChanges.subscribe(() => this.loadTeacherClasses());
+    this.destroyRef.onDestroy(() => this.classListSubscription.unsubscribe());
+    this.loadTeacherClasses();
+  }
+
+  private loadTeacherClasses(): void {
     this.teacherClassesLoading.set(true);
     this.classService.getClasses().subscribe({
       next: (classes) => {

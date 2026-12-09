@@ -21,6 +21,7 @@
     </div>
   } @else {
     <div class="page page-narrow paper-grain">
+      @if (refreshError()) { <div class="alert alert-error" role="status">Could not refresh this class. Showing the last loaded data.</div> }
       <a routerLink="/dashboard/teacher/classes" class="back-link">Back to All Classes</a>
 
       <section class="card card-pad class-hero">
@@ -332,7 +333,7 @@
           <label class="field"><span>Assignment title <span class="tiny danger">*</span></span><input class="input" formControlName="title" required aria-required="true" />@if (assignmentForm.controls.title.touched && assignmentForm.controls.title.hasError('required')) { <span class="field-error" aria-live="polite">Enter an assignment title.</span> } @if (assignmentForm.controls.title.touched && assignmentForm.controls.title.hasError('maxlength')) { <span class="field-error" aria-live="polite">Keep the title to 255 characters or fewer.</span> }</label>
           <label class="field assignment-due-date"><span>Due date <span class="tiny muted">(optional)</span></span><input class="input" type="date" [min]="minAssignmentDueDate" formControlName="due_date" /></label>
           <label class="field"><span>Related recap (Optional)</span><select class="select" formControlName="lesson_id"><option value="">No specific recap</option>@for (view of lessons(); track view.lesson.id) { <option [value]="view.lesson.id">{{ view.lesson.title }}{{ view.lesson.session_date ? ' · ' + view.lesson.session_date : '' }}</option> }</select></label>
-          <label class="field assignment-instructions"><span>Instructions <span class="tiny danger">*</span></span><textarea class="textarea" rows="2" formControlName="instructions" required aria-required="true"></textarea>@if (assignmentForm.controls.instructions.touched && assignmentForm.controls.instructions.hasError('required')) { <span class="field-error" aria-live="polite">Add instructions for this assignment.</span> }</label>
+          <label class="field assignment-instructions"><span>Instructions <span class="tiny danger">*</span></span><textarea class="textarea" rows="2" maxlength="10000" formControlName="instructions" required aria-required="true"></textarea>@if (assignmentForm.controls.instructions.touched && assignmentForm.controls.instructions.hasError('required')) { <span class="field-error" aria-live="polite">Add instructions for this assignment.</span> } @if (assignmentForm.controls.instructions.touched && assignmentForm.controls.instructions.hasError('maxlength')) { <span class="field-error" aria-live="polite">Keep instructions to 10,000 characters or fewer.</span> }</label>
           <div class="row wrap"><button class="btn btn-dark btn-sm" type="submit" [disabled]="savingAssignment()">{{ editingAssignmentId() ? 'Save assignment' : 'Add assignment' }}</button>@if (editingAssignmentId()) { <button class="btn btn-outline btn-sm" type="button" (click)="editingAssignmentId.set(null); assignmentForm.reset()">Cancel edit</button> }</div>
         </form>
         @if (assignments().length === 0) { <p class="muted small">No assignments have been created for this class.</p> }
@@ -622,16 +623,11 @@
                 <span class="tiny muted strong" style="text-transform: uppercase; letter-spacing: 0.05em">Role Scope &amp; Access Controls</span>
                 <ul class="checklist">
                   <li><span class="material-symbols-outlined check-icon green">check_circle</span><span>Authorized to upload &amp; annotate classroom whiteboard photos</span></li>
-                  <li><span class="material-symbols-outlined check-icon green">check_circle</span><span>Whiteboard uploads sync automatically to peer AI summaries</span></li>
+                  <li><span class="material-symbols-outlined check-icon green">check_circle</span><span>Teachers must approve whiteboard photos and regenerate the lesson summary before those photos appear in peer AI summaries</span></li>
                   <li class="muted"><span class="material-symbols-outlined check-icon muted">cancel</span><span>Cannot edit or delete teacher lecture presentations or PDF files</span></li>
                   <li class="muted"><span class="material-symbols-outlined check-icon muted">cancel</span><span>Cannot alter the class roster or manage enrolled students</span></li>
                 </ul>
               </div>
-
-              <label class="notify-label">
-                <input type="checkbox" checked />
-                <span>Send notification email with upload guidelines and app access instructions</span>
-              </label>
 
               @if (representativeMessage()) {
                 <div class="alert alert-error">

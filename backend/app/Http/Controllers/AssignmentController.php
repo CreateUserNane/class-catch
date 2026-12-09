@@ -69,9 +69,11 @@ class AssignmentController extends Controller
                     if ($requestedStatus === 'overdue') {
                         $builder->whereNotNull('due_at')->where('due_at', '<', $now->utc());
                     } elseif ($requestedStatus === 'due_soon') {
-                        $builder->whereBetween('due_at', [$now->copy()->startOfDay()->utc(), $now->copy()->startOfDay()->addDays(3)->subSecond()->utc()]);
+                        $dueSoonCutoff = $now->copy()->startOfDay()->addDays(3)->subSecond()->utc();
+                        $builder->whereBetween('due_at', [$now->utc(), $dueSoonCutoff]);
                     } else {
-                        $builder->where('due_at', '>=', $now->copy()->startOfDay()->addDays(3)->utc());
+                        $upcomingCutoff = $now->copy()->startOfDay()->addDays(3)->subSecond()->utc();
+                        $builder->where('due_at', '>', $upcomingCutoff);
                     }
                 });
             } elseif ($requestedStatus === 'no_due_date') {

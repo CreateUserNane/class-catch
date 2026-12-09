@@ -17,23 +17,22 @@ export class SavedLessonsService {
     this.savedIds.set(this.read());
   }
 
-  toggle(lessonId: number): boolean {
+  toggle(lessonId: number): { saved: boolean; persisted: boolean } {
     if (!Number.isInteger(lessonId) || lessonId <= 0) {
-      return false;
+      return { saved: false, persisted: false };
     }
 
     const ids = this.read();
     const isSaved = ids.includes(lessonId);
     const next = isSaved ? ids.filter((id) => id !== lessonId) : [...ids, lessonId];
-    this.savedIds.set(next);
-
     try {
       localStorage.setItem(this.storageKey(), JSON.stringify(next));
     } catch {
-      // Keep the current session usable if browser storage is unavailable.
+      return { saved: isSaved, persisted: false };
     }
 
-    return !isSaved;
+    this.savedIds.set(next);
+    return { saved: !isSaved, persisted: true };
   }
 
   isSaved(lessonId: number): boolean {

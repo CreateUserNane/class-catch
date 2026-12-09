@@ -21,6 +21,7 @@
     </div>
   } @else {
     <div class="page page-narrow paper-grain">
+      @if (refreshError()) { <div class="alert alert-error" role="status">Could not refresh this class. Showing the last loaded data.</div> }
       <a routerLink="/dashboard/student/classes" class="back-link">&larr; Back to All Classes</a>
 
       <section class="card card-pad class-hero">
