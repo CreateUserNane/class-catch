@@ -57,6 +57,8 @@ class MissedClassDateController extends Controller
                 }),
                 'assignments',
             ])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->first();
 
         return response()->json([
