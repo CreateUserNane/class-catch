@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpEvent } from '@angular/common/http';
-import { Observable, filter, map, of, switchMap, take, timeout, timer } from 'rxjs';
+import { Observable, Subject, filter, map, of, switchMap, take, tap, timeout, timer } from 'rxjs';
 import { ClassJoinRequest, SchoolClass } from '../models/class';
 import { Lesson } from '../models/lesson';
 import { LessonFile } from '../models/lesson-file';
@@ -20,6 +20,8 @@ export class ClassService {
   private readonly apiUrl = environment.apiUrl;
   private readonly toast = inject(ToastService);
   private readonly auth = inject(AuthService);
+  private readonly classListChangedSubject = new Subject<void>();
+  readonly classListChanges = this.classListChangedSubject.asObservable();
 
   constructor(private readonly http: HttpClient) {}
 
@@ -87,11 +89,12 @@ export class ClassService {
   createClass(payload: { name: string; subject?: string; description?: string }): Observable<SchoolClass> {
     return this.http.post<SchoolClass>(`${this.apiUrl}/classes`, payload, {
       headers: this.authHeaders(),
-    });
+    }).pipe(tap(() => this.classListChangedSubject.next()));
   }
 
   updateClass(classId: number, payload: Partial<{ name: string; subject: string | null; description: string | null; is_archived: boolean }>): Observable<SchoolClass> {
-    return this.http.put<SchoolClass>(`${this.apiUrl}/classes/${classId}`, payload, { headers: this.authHeaders() });
+    return this.http.put<SchoolClass>(`${this.apiUrl}/classes/${classId}`, payload, { headers: this.authHeaders() })
+      .pipe(tap(() => this.classListChangedSubject.next()));
   }
 
   getAssignments(filters: Record<string, string | number> = {}): Observable<Paginated<Assignment>> {
