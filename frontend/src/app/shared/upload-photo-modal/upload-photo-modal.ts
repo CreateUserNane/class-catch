@@ -111,17 +111,12 @@ export class UploadPhotoModal {
     this.revokePreview();
     this.error.set('');
 
-    const type = file.type.toLowerCase();
-    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
-    const allowedTypes = new Set(['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/webp', 'image/gif']);
-    const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif']);
-
     if (file.size > this.maxBytes) {
       this.error.set('Photo is too large (maximum 5 MB).');
       return;
     }
 
-    if (!allowedTypes.has(type) && !allowedExtensions.has(extension) && !(await this.hasSupportedImageSignature(file))) {
+    if (!(await this.hasSupportedImageSignature(file))) {
       this.error.set('Only JPG, JPEG, PNG, WEBP and GIF photos are allowed.');
       return;
     }
@@ -132,15 +127,19 @@ export class UploadPhotoModal {
   }
 
   private async hasSupportedImageSignature(file: File): Promise<boolean> {
-    const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-    const startsWith = (...signature: number[]): boolean => signature.every((byte, index) => bytes[index] === byte);
-    const isJpeg = startsWith(0xff, 0xd8, 0xff);
-    const isPng = startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
-    const isGif = startsWith(0x47, 0x49, 0x46, 0x38);
-    const isWebp = startsWith(0x52, 0x49, 0x46, 0x46) &&
-      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    try {
+      const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      const startsWith = (...signature: number[]): boolean => signature.every((byte, index) => bytes[index] === byte);
+      const isJpeg = startsWith(0xff, 0xd8, 0xff);
+      const isPng = startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+      const isGif = startsWith(0x47, 0x49, 0x46, 0x38);
+      const isWebp = startsWith(0x52, 0x49, 0x46, 0x46) &&
+        bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
 
-    return isJpeg || isPng || isGif || isWebp;
+      return isJpeg || isPng || isGif || isWebp;
+    } catch {
+      return false;
+    }
   }
 
   protected removeFile(): void {
