@@ -38,6 +38,7 @@ export class StudentClass implements OnInit {
 
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal('');
+  protected readonly refreshError = signal('');
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<Lesson[]>([]);
   protected readonly classmates = signal<User[]>([]);
@@ -157,8 +158,12 @@ export class StudentClass implements OnInit {
   }
 
   private loadClass(classId: number): void {
-    this.loading.set(true);
-    this.errorMessage.set('');
+    const isRefresh = this.schoolClass()?.id === classId;
+    if (!isRefresh) {
+      this.loading.set(true);
+      this.errorMessage.set('');
+    }
+    this.refreshError.set('');
 
     forkJoin({
       schoolClass: this.classService.getClass(classId),
@@ -175,6 +180,7 @@ export class StudentClass implements OnInit {
         this.classmates.set(classmates);
         this.lessons.set(lessons);
         this.announcements.set(announcements);
+        this.refreshError.set('');
         this.loading.set(false);
 
       },
@@ -184,7 +190,12 @@ export class StudentClass implements OnInit {
         }
 
         this.loading.set(false);
-        this.errorMessage.set(error?.error?.message || 'Could not load this class.');
+        const message = error?.error?.message || 'Could not load this class.';
+        if (isRefresh) {
+          this.refreshError.set(message);
+        } else {
+          this.errorMessage.set(message);
+        }
       },
     });
   }
