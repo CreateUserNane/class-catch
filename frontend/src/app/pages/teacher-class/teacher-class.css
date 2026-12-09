@@ -462,20 +462,6 @@
   color: #d1d5db;
 }
 
-.notify-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  font-size: 0.76rem;
-  color: #4b5563;
-  cursor: pointer;
-}
-
-.notify-label input {
-  margin-top: 2px;
-  accent-color: #111827;
-}
-
 @media (max-width: 820px) {
   .hero-head,
   .lesson-card-head,
