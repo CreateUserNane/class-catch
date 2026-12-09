@@ -114,8 +114,12 @@ export class StudentHub implements OnInit {
   }
 
   protected toggleSaved(entry: StudentLessonEntry): void {
-    const saved = this.savedService.toggle(entry.lesson.id);
-    this.toast.show(saved ? 'Lesson saved for later.' : 'Lesson removed from Saved Lessons.');
+    const result = this.savedService.toggle(entry.lesson.id);
+    if (!result.persisted) {
+      this.toast.error('Could not update saved lessons in this browser.');
+      return;
+    }
+    this.toast.show(result.saved ? 'Lesson saved for later.' : 'Lesson removed from Saved Lessons.');
   }
 
   private load(): void {
