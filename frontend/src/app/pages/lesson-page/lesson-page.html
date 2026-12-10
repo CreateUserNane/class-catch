@@ -21,6 +21,7 @@
     </div>
   } @else {
     <div class="page page-narrow paper-grain">
+      @if (lessonRefreshError()) { <div class="alert alert-error" role="status">{{ lessonRefreshError() }}</div> }
       <a class="back-link" (click)="backToClass()">&larr; Back to class</a>
 
       <section class="card card-pad lesson-hero">

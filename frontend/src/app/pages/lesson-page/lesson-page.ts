@@ -42,6 +42,7 @@ export class LessonPage implements OnInit {
   protected readonly lesson = signal<Lesson | null>(null);
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal('');
+  protected readonly lessonRefreshError = signal('');
   protected readonly personalNote = signal('');
   protected readonly noteSaved = signal(false);
   protected readonly issueMessage = signal('');
@@ -512,7 +513,8 @@ export class LessonPage implements OnInit {
     }
   }
 
-  private loadLesson(lessonId: number): void {
+  private loadLesson(lessonId: number, silentRefresh = false): void {
+    this.lessonRefreshError.set('');
     if (this.lesson()?.id !== lessonId) {
       this.generatingSummary.set(false);
       this.summaryError.set('');
@@ -522,8 +524,10 @@ export class LessonPage implements OnInit {
       this.cancelPowerPointUpload();
     }
 
-    this.loading.set(true);
-    this.errorMessage.set('');
+    if (!silentRefresh) {
+      this.loading.set(true);
+      this.errorMessage.set('');
+    }
 
     this.classService.getLesson(lessonId).subscribe({
       next: (lesson) => {
@@ -534,6 +538,7 @@ export class LessonPage implements OnInit {
         Object.values(this.photoPreviews()).forEach((url) => URL.revokeObjectURL(url));
         this.photoPreviews.set({});
         this.lesson.set(lesson);
+        this.lessonRefreshError.set('');
         if (this.user()?.role === 'student') {
           try {
             this.personalNote.set(localStorage.getItem(`classcatch_lesson_note_${this.user()?.id}_${lesson.id}`) ?? '');
@@ -545,13 +550,13 @@ export class LessonPage implements OnInit {
           this.realtimeSubscription.unsubscribe();
           this.watchedClassId = lesson.class_id;
           this.realtimeSubscription = this.realtime.watchClass(lesson.class_id)
-            .subscribe(() => this.loadLesson(lessonId));
+            .subscribe(() => this.loadLesson(lessonId, true));
         }
         const user = this.user();
         if (user?.role === 'student') {
           this.recentLessons.record(lesson.id, user.id);
         }
-        this.loading.set(false);
+        if (!silentRefresh) this.loading.set(false);
 
         this.loadExplanations(lesson);
         (lesson.files ?? []).filter((file) => file.type === 'photo').forEach((file) => {
@@ -568,8 +573,12 @@ export class LessonPage implements OnInit {
           return;
         }
 
-        this.loading.set(false);
-        this.errorMessage.set(error?.error?.message || 'Could not load this lesson.');
+        if (silentRefresh) {
+          this.lessonRefreshError.set('Could not check for lesson updates. Showing the last loaded version.');
+        } else {
+          this.loading.set(false);
+          this.errorMessage.set(error?.error?.message || 'Could not load this lesson.');
+        }
       },
     });
   }
