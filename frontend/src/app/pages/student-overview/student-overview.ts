@@ -76,6 +76,7 @@ export class StudentDashboard implements OnInit {
 
     this.classService.getJoinedClasses().subscribe({
       next: (classes) => {
+        this.error.set('');
         this.classes.set(classes);
         this.loadDeadlineSummary();
         this.realtimeSubscriptions.unsubscribe();
