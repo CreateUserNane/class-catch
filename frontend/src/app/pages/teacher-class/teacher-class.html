@@ -403,7 +403,7 @@
             <form [formGroup]="classForm" (ngSubmit)="saveClassDetails()"><div class="modal-body stack">
               <label class="field"><span>Class name</span><input class="input" formControlName="name" /></label>
               <label class="field"><span>Subject</span><input class="input" formControlName="subject" placeholder="e.g. Biology" /></label>
-              <label class="field"><span>Description</span><textarea class="textarea" rows="3" formControlName="description"></textarea></label>
+              <label class="field"><span>Description</span><textarea class="textarea" rows="3" maxlength="1000" formControlName="description"></textarea></label>
             </div><div class="modal-footer"><button type="button" class="btn btn-outline" (click)="classEditOpen.set(false)">Cancel</button><button class="btn btn-dark" type="submit" [disabled]="savingClass()">Save Details</button></div></form>
           </div>
         </div>

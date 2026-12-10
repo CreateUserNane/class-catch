@@ -36,7 +36,7 @@ export class TeacherClasses implements OnInit {
   protected readonly form = this.formBuilder.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     subject: [''],
-    description: [''],
+    description: ['', [Validators.maxLength(1000)]],
   });
 
   ngOnInit(): void {
