@@ -177,7 +177,8 @@ export class StudentClass implements OnInit {
         }
 
         this.schoolClass.set(schoolClass);
-        this.classmates.set(classmates);
+        const currentStudentId = this.user()?.id;
+        this.classmates.set(classmates.filter((student) => student.id !== currentStudentId));
         this.lessons.set(lessons);
         this.announcements.set(announcements);
         this.refreshError.set('');
