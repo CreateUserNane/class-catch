@@ -3,7 +3,7 @@ import { HttpEventType } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { Observable, catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
 import { LessonFile } from '../../models/lesson-file';
@@ -656,12 +656,20 @@ export class TeacherClass implements OnInit {
     }
     this.refreshError.set('');
 
+    const failedSections: string[] = [];
+    const loadOptional = <T>(request: Observable<T>, section: string, fallback: T) => request.pipe(
+      catchError(() => {
+        failedSections.push(section);
+        return of(fallback);
+      }),
+    );
+
     forkJoin({
       schoolClass: this.classService.getClass(classId),
-      students: this.classService.getClassMembers(classId),
-      joinRequests: this.classService.getJoinRequests(classId),
-      announcements: this.classService.getAnnouncements(classId),
-      issueReports: this.classService.getIssueReports(classId),
+      students: loadOptional(this.classService.getClassMembers(classId), 'students', []),
+      joinRequests: loadOptional(this.classService.getJoinRequests(classId), 'join requests', []),
+      announcements: loadOptional(this.classService.getAnnouncements(classId), 'announcements', []),
+      issueReports: loadOptional(this.classService.getIssueReports(classId), 'issue reports', []),
     }).subscribe({
       next: ({ schoolClass, students, joinRequests, announcements, issueReports }) => {
         if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
@@ -673,7 +681,9 @@ export class TeacherClass implements OnInit {
         this.joinRequests.set(joinRequests);
         this.announcements.set(announcements);
         this.issueReports.set(issueReports);
-        this.refreshError.set('');
+        this.refreshError.set(failedSections.length
+          ? `Could not load ${failedSections.join(', ')}. Other class details are shown.`
+          : '');
         this.loading.set(false);
         this.refreshLessons();
       },
