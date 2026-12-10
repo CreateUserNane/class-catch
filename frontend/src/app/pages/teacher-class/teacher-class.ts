@@ -51,6 +51,7 @@ export class TeacherClass implements OnInit {
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal('');
   protected readonly refreshError = signal('');
+  protected readonly lessonsLoadError = signal('');
 
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<TeacherLessonView[]>([]);
@@ -700,6 +701,8 @@ export class TeacherClass implements OnInit {
       return;
     }
 
+    this.lessonsLoadError.set('');
+
     this.classService.getLessons(classId).subscribe({
       next: (lessons) => {
         if (Number(this.route.snapshot.paramMap.get('id')) !== classId) return;
@@ -712,7 +715,9 @@ export class TeacherClass implements OnInit {
         );
       },
       error: () => {
-        if (Number(this.route.snapshot.paramMap.get('id')) === classId) this.lessons.set([]);
+        if (Number(this.route.snapshot.paramMap.get('id')) === classId) {
+          this.lessonsLoadError.set('Could not load lessons. Try refreshing the class page.');
+        }
       },
     });
     this.loadAssignments(classId);

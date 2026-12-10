@@ -104,7 +104,10 @@
 
         @if (activeTab() === 'lessons') {
           <div class="lessons-pane stack">
-            @if (lessons().length === 0) {
+            @if (lessonsLoadError()) {
+              <div class="alert alert-error" role="status">{{ lessonsLoadError() }} @if (lessons().length > 0) { Previously loaded lessons are still shown below. }</div>
+            }
+            @if (lessons().length === 0 && !lessonsLoadError()) {
               <div class="card empty">
                 <span class="material-symbols-outlined">auto_stories</span>
                 <strong>Start with your first lesson</strong>
