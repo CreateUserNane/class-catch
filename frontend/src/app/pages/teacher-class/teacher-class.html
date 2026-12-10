@@ -429,7 +429,8 @@
 
                 <div class="field">
                   <label for="lessonDescription">Short Description (Optional)</label>
-                  <textarea id="lessonDescription" class="textarea" formControlName="description" rows="2" placeholder="Key learning objectives or agenda..."></textarea>
+                  <textarea id="lessonDescription" class="textarea" formControlName="description" rows="2" maxlength="2000" placeholder="Key learning objectives or agenda..."></textarea>
+                  @if (form.controls.description.touched && form.controls.description.hasError('maxlength')) { <span class="field-error">Keep the description to 2,000 characters or fewer.</span> }
                 </div>
 
                 <div class="field">
