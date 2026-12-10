@@ -51,6 +51,7 @@ export class TeacherClass implements OnInit {
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal('');
   protected readonly refreshError = signal('');
+  protected readonly assignmentsLoadError = signal('');
 
   protected readonly schoolClass = signal<SchoolClass | null>(null);
   protected readonly lessons = signal<TeacherLessonView[]>([]);
@@ -719,11 +720,13 @@ export class TeacherClass implements OnInit {
   }
 
   private loadAssignments(classId: number): void {
+    this.assignmentsLoadError.set('');
     this.classService.getAssignments({ class_id: classId, per_page: 100, page: 1 }).subscribe({
       next: (result) => {
         if (Number(this.route.snapshot.paramMap.get('id')) !== classId) return;
         if (result.last_page <= 1) {
           this.assignments.set(result.data);
+          this.assignmentsLoadError.set('');
           return;
         }
         forkJoin(Array.from({ length: result.last_page - 1 }, (_, index) =>
@@ -732,15 +735,22 @@ export class TeacherClass implements OnInit {
           next: (pages) => {
             if (Number(this.route.snapshot.paramMap.get('id')) === classId) {
               this.assignments.set([...result.data, ...pages.flatMap((page) => page.data)]);
+              this.assignmentsLoadError.set('');
             }
           },
           error: () => {
-            if (Number(this.route.snapshot.paramMap.get('id')) === classId) this.toast.show('Could not load class assignments.');
+            if (Number(this.route.snapshot.paramMap.get('id')) === classId) {
+              this.assignmentsLoadError.set('Could not load all class assignments. Try refreshing the class page.');
+              this.toast.show('Could not load class assignments.');
+            }
           },
         });
       },
       error: () => {
-        if (Number(this.route.snapshot.paramMap.get('id')) === classId) this.toast.show('Could not load class assignments.');
+        if (Number(this.route.snapshot.paramMap.get('id')) === classId) {
+          this.assignmentsLoadError.set('Could not load class assignments. Try refreshing the class page.');
+          this.toast.show('Could not load class assignments.');
+        }
       },
     });
   }
