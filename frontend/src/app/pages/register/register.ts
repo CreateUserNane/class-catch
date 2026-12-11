@@ -20,7 +20,7 @@ function emailDomainValidator(control: AbstractControl): ValidationErrors | null
   const labels = domain.split('.');
   const validDomain = labels.length >= 2 && labels.every((label) =>
     label.length > 0 && label.length <= 63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label),
-  ) && /^[a-z]{2,63}$/.test(labels[labels.length - 1]);
+  ) && /^(?:[a-z]{2,63}|xn--[a-z0-9](?:[a-z0-9-]{0,57}[a-z0-9])?)$/.test(labels[labels.length - 1]);
 
   return validDomain ? null : { emailDomain: true };
 }
