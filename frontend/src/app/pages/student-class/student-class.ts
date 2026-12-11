@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { Observable, catchError, forkJoin, of } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { ClassService } from '../../services/class.service';
 import { Lesson } from '../../models/lesson';
@@ -165,11 +165,19 @@ export class StudentClass implements OnInit {
     }
     this.refreshError.set('');
 
+    const failedSections: string[] = [];
+    const loadOptional = <T>(request: Observable<T>, section: string, fallback: T) => request.pipe(
+      catchError(() => {
+        failedSections.push(section);
+        return of(fallback);
+      }),
+    );
+
     forkJoin({
       schoolClass: this.classService.getClass(classId),
-      classmates: this.classService.getClassMembers(classId),
-      lessons: this.classService.getLessons(classId),
-      announcements: this.classService.getAnnouncements(classId),
+      classmates: loadOptional(this.classService.getClassMembers(classId), 'classmates', []),
+      lessons: loadOptional(this.classService.getLessons(classId), 'lessons', []),
+      announcements: loadOptional(this.classService.getAnnouncements(classId), 'announcements', []),
     }).subscribe({
       next: ({ schoolClass, classmates, lessons, announcements }) => {
         if (Number(this.route.snapshot.paramMap.get('id')) !== classId) {
@@ -181,7 +189,9 @@ export class StudentClass implements OnInit {
         this.classmates.set(classmates.filter((student) => student.id !== currentStudentId));
         this.lessons.set(lessons);
         this.announcements.set(announcements);
-        this.refreshError.set('');
+        this.refreshError.set(failedSections.length
+          ? `Could not load ${failedSections.join(', ')}. Other class details are shown.`
+          : '');
         this.loading.set(false);
 
       },
