@@ -72,6 +72,7 @@ export class TeacherDashboard implements OnInit {
   private loadDashboard(): void {
     this.classService.getWorkspace().subscribe({
       next: ({ classes, lessons }) => {
+        this.error.set('');
         this.classes.set(classes);
         this.loadDeadlineSummary();
         this.realtimeSubscriptions.unsubscribe();
