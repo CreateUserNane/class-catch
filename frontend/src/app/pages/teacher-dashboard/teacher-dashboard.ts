@@ -35,7 +35,7 @@ export class TeacherClasses implements OnInit {
 
   protected readonly form = this.formBuilder.group({
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
-    subject: [''],
+    subject: ['', [Validators.maxLength(100)]],
     description: ['', [Validators.maxLength(1000)]],
   });
 
