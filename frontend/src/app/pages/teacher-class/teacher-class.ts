@@ -133,7 +133,7 @@ export class TeacherClass implements OnInit {
     title: ['', [Validators.required, Validators.maxLength(255)]],
     description: ['', [Validators.maxLength(2000)]],
     session_date: ['', Validators.required],
-    instructions: ['', [Validators.required, Validators.maxLength(10000)]],
+    instructions: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(10000)]],
     published: [true],
   });
 
@@ -289,7 +289,7 @@ export class TeacherClass implements OnInit {
 
   protected openLessonModalCreate(): void {
     this.form.controls.session_date.setValidators(Validators.required);
-    this.form.controls.instructions.setValidators([Validators.required, Validators.maxLength(10000)]);
+    this.form.controls.instructions.setValidators([Validators.required, Validators.pattern(/\S/), Validators.maxLength(10000)]);
     this.form.controls.session_date.updateValueAndValidity();
     this.form.controls.instructions.updateValueAndValidity();
     this.form.reset();
@@ -376,7 +376,7 @@ export class TeacherClass implements OnInit {
     if (!view.lesson.instructions) {
       this.form.controls.instructions.clearValidators();
     } else {
-      this.form.controls.instructions.setValidators([Validators.required, Validators.maxLength(10000)]);
+      this.form.controls.instructions.setValidators([Validators.required, Validators.pattern(/\S/), Validators.maxLength(10000)]);
     }
     this.form.controls.session_date.updateValueAndValidity();
     this.form.controls.instructions.updateValueAndValidity();
