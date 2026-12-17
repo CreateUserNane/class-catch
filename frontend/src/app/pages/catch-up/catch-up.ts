@@ -208,6 +208,10 @@ export class CatchUp implements OnInit {
         this.loadTasks();
       },
       error: () => {
+        this.tasks.update((items) => items.map((item) => item.id === task.id
+          ? { ...item, status: previousStatus }
+          : item,
+        ));
         this.error.set('Could not update task progress. Please try again.');
         this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
       },
