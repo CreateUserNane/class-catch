@@ -34,7 +34,7 @@ export class TeacherClasses implements OnInit {
   protected readonly visibleClasses = computed(() => this.classes().filter((item) => !!item.is_archived === this.showArchived()));
 
   protected readonly form = this.formBuilder.group({
-    name: ['', [Validators.required, Validators.maxLength(255)]],
+    name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
     subject: [''],
     description: ['', [Validators.maxLength(1000)]],
   });
