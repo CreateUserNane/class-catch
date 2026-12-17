@@ -147,7 +147,7 @@ export class TeacherClass implements OnInit {
   protected readonly minAssignmentDueDate = this.formatLocalDate(new Date());
   protected readonly classForm = this.formBuilder.group({
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
-    subject: [''],
+    subject: ['', [Validators.maxLength(100)]],
     description: ['', [Validators.maxLength(1000)]],
   });
 
