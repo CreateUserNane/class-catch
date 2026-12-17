@@ -53,7 +53,7 @@ export class Register {
 
   protected readonly form = this.formBuilder.group(
     {
-      name: ['', [Validators.required, Validators.maxLength(255)]],
+      name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
       email: ['', [Validators.required, Validators.email, emailDomainValidator]],
       password: ['', [Validators.required, Validators.minLength(8)]],
       password_confirmation: ['', [Validators.required]],
