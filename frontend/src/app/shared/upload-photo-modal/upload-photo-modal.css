@@ -106,3 +106,12 @@
 .dropzone:focus-within {
   transform: translateY(-2px);
 }
+
+.preview-thumb {
+  animation: photo-preview-arrive 220ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes photo-preview-arrive {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
