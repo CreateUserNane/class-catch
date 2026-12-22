@@ -203,6 +203,7 @@ export class CatchUp implements OnInit {
     this.api.updateAssignmentProgress(task.id, status).subscribe({
       next: () => {
         this.savingProgressIds.update((ids) => ids.filter((id) => id !== task.id));
+        if (this.error() === 'Could not update task progress. Please try again.') this.error.set('');
         this.progressUndo.set(status === previousStatus ? null : { assignmentId: task.id, previous: previousStatus });
         this.notifications.add({ id: `progress-${task.id}-${status}-${Date.now()}`, title: 'Task progress updated', message: `${task.title} is now marked ${status.replace('_', ' ')}.` });
         this.loadTasks();
