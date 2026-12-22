@@ -147,3 +147,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+.class-grid > .class-card {
+  animation: teacher-class-arrive 360ms ease-out both;
+}
+
+.class-grid > .class-card:nth-child(2) { animation-delay: 55ms; }
+.class-grid > .class-card:nth-child(3) { animation-delay: 110ms; }
+.class-grid > .class-card:nth-child(4) { animation-delay: 165ms; }
+
+@keyframes teacher-class-arrive {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
