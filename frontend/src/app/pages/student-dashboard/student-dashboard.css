@@ -232,3 +232,16 @@
     width: auto;
   }
 }
+
+.class-grid > .class-card {
+  animation: student-class-arrive 400ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+.class-grid > .class-card:nth-child(2) { animation-delay: 65ms; }
+.class-grid > .class-card:nth-child(3) { animation-delay: 130ms; }
+.class-grid > .class-card:nth-child(4) { animation-delay: 195ms; }
+
+@keyframes student-class-arrive {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
