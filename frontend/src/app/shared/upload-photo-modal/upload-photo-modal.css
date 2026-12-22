@@ -97,3 +97,12 @@
 .dropzone.uploading { border-color: #c7d2fe; background: #f7f7ff; cursor: progress; }
 .upload-progress-stack { display: flex; flex-direction: column; gap: 7px; }
 .upload-copy-active { color: #4f46e5 !important; }
+
+.dropzone {
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.dropzone:hover,
+.dropzone:focus-within {
+  transform: translateY(-2px);
+}
