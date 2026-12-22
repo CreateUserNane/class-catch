@@ -517,3 +517,13 @@
   .class-switcher .switcher-icon { display: none; }
   .switcher-trigger { font-size: 0.64rem; }
 }
+
+.notification-panel {
+  transform-origin: top right;
+  animation: notification-panel-open 160ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes notification-panel-open {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
