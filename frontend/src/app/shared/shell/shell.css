@@ -527,3 +527,16 @@
   from { opacity: 0; transform: translateY(-5px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+.notification-item {
+  animation: notification-item-arrive 150ms ease-out both;
+}
+
+.notification-item:nth-of-type(2) { animation-delay: 35ms; }
+.notification-item:nth-of-type(3) { animation-delay: 70ms; }
+.notification-item:nth-of-type(4) { animation-delay: 105ms; }
+
+@keyframes notification-item-arrive {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
