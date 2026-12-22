@@ -20,3 +20,12 @@
 .researcher-results-link { justify-self:start; font-size:13px; color:#4338ca; }
 @media (max-width: 480px) { .rating-options { gap: 4px; } .rating-options span { font-size: 11px; } }
 @media (max-width: 600px) { .eval-page .paper-card { padding: 22px; } }
+
+.eval-page > .success {
+  animation: evaluation-success-arrive 380ms cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes evaluation-success-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
