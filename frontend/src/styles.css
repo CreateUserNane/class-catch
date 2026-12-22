@@ -1423,6 +1423,10 @@ textarea:focus-visible {
   width: 100%;
 }
 
+.toast.toast-exiting {
+  animation: toast-out 160ms ease-in forwards;
+}
+
 .toast .material-symbols-outlined {
   font-size: 18px;
   color: #86efac;
@@ -1458,6 +1462,10 @@ textarea:focus-visible {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(6px); }
 }
 
 /* ---------- Tables ---------- */
