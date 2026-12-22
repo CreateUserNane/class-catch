@@ -8,3 +8,16 @@
 .calendar-kind.assignment-kind { background: var(--amber-soft, #fff7ed); color: var(--amber, #b45309); }
 .calendar-copy { display: grid; gap: 3px; flex: 1; }
 @media (max-width: 600px) { .calendar-event { align-items: flex-start; flex-wrap: wrap; gap: 9px; } .calendar-copy { flex-basis: calc(100% - 95px); } .calendar-event .btn { margin-left: auto; } }
+
+.calendar-event {
+  animation: calendar-event-arrive 300ms ease-out both;
+}
+
+.calendar-event:nth-child(2) { animation-delay: 45ms; }
+.calendar-event:nth-child(3) { animation-delay: 90ms; }
+.calendar-event:nth-child(4) { animation-delay: 135ms; }
+
+@keyframes calendar-event-arrive {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
